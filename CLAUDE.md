@@ -12,6 +12,7 @@ Public source of the Lady Fitness Control Center (CRM) screens. Read this first;
 - Check content, not titles: PRs are squash-merged and branches kept, so "ahead of main" does not mean unmerged. Compare files with `main`.
 - One topic per branch and PR; never push to `main`.
 - Files saved on the owner's Mac go to `~/Downloads/LF/`; in a cloud session send files with the file tool.
+- File names are the same on Drive, Mac and in repos: `<ID>__<SHORT_DESCRIPTION>__<VARIANT>.<ext>` (for example `LF-CAM-009__PLAGAT_IMPULZ__V1.png`), no date in the name; campaign files carry `LF-CAM-###__`. Full rule: `lady-fitness-core` `03_PROJECT_INSTRUCTIONS.md`, section "Entity & Drive naming contract".
 <!-- LF-SHARED:END -->
 
 ## This repo
