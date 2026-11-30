@@ -31,7 +31,7 @@ export function entitlementView(e,today){
  return e.package.start_expired?{...packaged,tone:'danger',chip:'Nezačatá do '+skDate(e.package.start_by)}:packaged;
 }
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
-export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null}){
+export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null}){
  let live=true;const controller=new AbortController(),c=data.customer;
  const button=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
  const kv=(label,value)=>{const r=el('div',undefined,'crm-kv crm-kv-stack');r.append(el('span',label),el('strong',value||'—'));return r;};
@@ -67,7 +67,9 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
   if(rows.children.length)box.append(rows);
   if(Array.isArray(e.components)&&e.components.length){const inner=el('ul',undefined,'crm-ent-components');for(const k of e.components){const limited=k.total!==null&&k.total!==undefined&&Number.isFinite(Number(k.total)),total=Number(k.total),used=Number(k.used||0),li=el('li');li.append(el('span',String(k.name)),el('strong',limited?Math.max(total-used,0)+' z '+total:'Bez limitu'));inner.append(li);}box.append(el('p','Obsahuje','crm-kv-title'),inner);}
-  if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))box.append(button('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));ents.append(box);}
+  if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))box.append(button('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
+  // One button per sale: a package or a multi-line purchase is cancelled as a whole.
+  if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))box.append(button('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel'));ents.append(box);}
  if(onAddPass)ents.append(button('Pridať existujúcu službu',onAddPass,'crm-pass-add'));
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
  // history sections
