@@ -6,7 +6,7 @@ import {mountAccess} from './crm-access.mjs';
 import {mountCustomer} from './crm-customer.mjs';
 import {mountOpeningPass} from './crm-opening-pass.mjs';
 import {mountOwner,mountDayPrompt} from './crm-owner.mjs';
-import {mountCancellation} from './crm-cancel.mjs';
+import {mountCancellation,mountPurchaseCancellation} from './crm-cancel.mjs';
 import {showToast} from './crm-toast.mjs';
 import {mountPurchase} from './crm-purchase.mjs?v=20261021-customer-link';
 import {mountSingleEntry} from './crm-single-entry.mjs';
@@ -112,6 +112,7 @@ function customer(id){
   purchase=mountClientProfile({root:content,api,data,owner:role==='OWNER_ADMIN',onAuthFailure:code=>wipe(labels[code]),onBack:toList,
    onEdit:data.can_edit===true?()=>openCustomerForm(data.customer):null,
    onAddPass:data.can_manage_passes===true&&active?()=>openPassForm(data):null,onEditPass:data.can_manage_passes===true?e=>openPassForm(data,e):null,
+   onCancelPurchase:cancel=>openPurchaseCancel(data,cancel),
    onCard:data.card_codes_enabled===true?()=>openCard(data):null,
    onBody:data.body_measurements_enabled===true?()=>openBody(data):null,
    onVisit:active?()=>{visitFlow=true;clientVisit(data,{back:toProfile,backLabel:'Späť na klientku'});}:null,
@@ -131,6 +132,7 @@ function openCatalogue(kind,mode){
 }
 function priceList(after,kind='SERVICES'){openCatalogue(kind,'PRICE_LIST');}
 function catalogue(after,kind='services'){openCatalogue(kind==='products'?'PRODUCTS':'SERVICES','CATALOGUE');}
+function openPurchaseCancel(data,cancel){if(!active)return;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis.';return;}purchase?.dispose();epoch++;controller?.abort();const back=()=>{purchase?.dispose();purchase=null;customer(data.customer.id);};purchase=mountPurchaseCancellation({root:content,api,customer:data.customer,purchase:cancel,onAuthFailure:code=>wipe(labels[code]),onBack:back,onDone:back});}
 function openPassForm(data,entitlement=null){if(!active)return;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis.';return;}purchase?.dispose();epoch++;controller?.abort();purchase=mountOpeningPass({root:content,api,customer:data.customer,services:data.pass_services||[],entitlement,onAuthFailure:code=>wipe(labels[code]),onBack:()=>customer(data.customer.id),onSaved:()=>{purchase?.dispose();purchase=null;customer(data.customer.id);}});}
 function openCustomerForm(selected=null){if(!active)return;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis.';return;}purchase?.dispose();epoch++;controller?.abort();purchase=mountCustomer({root:content,api,customer:selected,onAuthFailure:code=>wipe(labels[code]),onBack:()=>selected?customer(selected.id):customerSearch(),onSaved:id=>{purchase?.dispose();purchase=null;customer(id);}});}
 function choice(label,title,hint,action,tone){const b=button('',action);b.className='crm-choice';b.dataset.tone=tone;b.setAttribute('aria-label',label);b.append(node('strong',title),node('span',hint));return b;}

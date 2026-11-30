@@ -1,7 +1,7 @@
 // Same-day cancellation of entries and sales (owner decision 2026-11-18, LF-CRM-CANCEL-2026-11).
 // Shown in "Dnešné záznamy". The section stays hidden while the server feature is off. No customer names are shown.
 import {showToast} from './crm-toast.mjs';
-export const CANCEL_REASON_LABELS=Object.freeze({ENTRY_ERROR:'Omyl pri zápise',WRONG_ITEM:'Zlý produkt alebo vstup',DUPLICATE:'Duplicitný zápis',CUSTOMER_LEFT:'Klientka neodišla alebo nevstúpila',CATALOGUE_CHANGED:'Zmenila sa cena alebo ponuka'});
+export const CANCEL_REASON_LABELS=Object.freeze({ENTRY_ERROR:'Omyl pri zápise',WRONG_ITEM:'Zlý produkt alebo vstup',DUPLICATE:'Duplicitný zápis',CUSTOMER_LEFT:'Klientka neodišla alebo nevstúpila',CATALOGUE_CHANGED:'Zmenila sa cena alebo ponuka',REFUND:'Vrátené peniaze'});
 const HIDDEN_CODES=['FORBIDDEN','POLICY_BLOCKED','CRM_NOT_ACTIVE'];
 const DEFINITE=['VALIDATION_ERROR','FORBIDDEN','POLICY_BLOCKED','BUSINESS_REJECTED','REVISION_CONFLICT'];
 const ERROR_TEXT={REVISION_CONFLICT:'Záznam sa medzitým zmenil. Zoznam sa obnoví, skús to znova.',BUSINESS_REJECTED:'Tento záznam sa už nedá stornovať (je stornovaný alebo z iného dňa).',POLICY_BLOCKED:'Storno nie je povolené.',FORBIDDEN:'Na storno nemáš oprávnenie.',VALIDATION_ERROR:'Skontroluj výber dôvodu.'};
@@ -89,3 +89,47 @@ export function mountCancellation({root,api,role,date,onAuthFailure=()=>{},onCha
  load();
  return {dispose(){live=false;controller.abort();section.remove();},hasPending:()=>Boolean(pending&&!pending.error)};
 }
+
+// Cancelling a purchased service, pass or package from the client profile. The server offers it only while nothing was used.
+const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
+const day=v=>{const [y,m,d]=String(v).split('-').map(Number);return d+'. '+m+'. '+y;};
+export const purchaseCancelText=c=>['Zruší sa celý nákup z '+day(c.sold_on)+': '+c.names+'.','Klientke vráť '+eur(c.total)+' cez pokladňu.','Záznam ostane v histórii ako stornovaný a z tržieb sa odpočíta v deň nákupu.'];
+export const purchaseCancelRequest=(c,reason,requestId)=>cancellationRequest({kind:'SALE',id:c.sale_id,revision:c.revision,line_fingerprint:c.line_fingerprint},c.business_date,reason,requestId);
+export function mountPurchaseCancellation({root,api,customer,purchase,onBack,onDone,onAuthFailure=()=>{}}){
+ let live=true,busy=false,pending=null,reason='REFUND';const controller=new AbortController();
+ function render(){
+  if(!live)return;const box=el('section',undefined,'crm-cancel crm-cancel-confirm');box.append(el('h2','Zrušiť nákup'),el('p',customer.name,'crm-note'));
+  for(const line of purchaseCancelText(purchase))box.append(el('p',line));
+  if(pending){
+   const state=el('div');state.setAttribute('role','status');state.append(el('p',pending.message,'crm-note'));
+   if(pending.unknown)state.append(btn('Overiť výsledok',()=>send(true)));
+   if(pending.error)state.append(btn('Späť na klientku',onBack));
+   box.append(state);root.replaceChildren(box);return;
+  }
+  const fs=el('fieldset',undefined,'crm-cancel-reasons');fs.append(el('legend','Dôvod'));
+  for(const [code,text] of Object.entries(CANCEL_REASON_LABELS)){const lab=el('label'),input=el('input');input.type='radio';input.name='cancel-reason';input.value=code;input.checked=reason===code;input.addEventListener('change',()=>{reason=code;});lab.append(input,el('span',text));fs.append(lab);}
+  const actions=el('div',undefined,'crm-cancel-actions');
+  actions.append(btn('Potvrdiť zrušenie',()=>{if(busy||pending)return;pending={request:purchaseCancelRequest(purchase,reason,crypto.randomUUID()),message:''};send(false);},'crm-cancel-go'),btn('Späť',onBack));
+  box.append(fs,actions);root.replaceChildren(box);
+ }
+ async function send(readback){
+  if(busy||!pending)return;busy=true;pending.message=readback?'Overujem výsledok…':'Ukladám storno…';pending.unknown=false;render();
+  try{
+   const data=await api(readback?'/api/crm/readback?request_id='+encodeURIComponent(pending.request.request_id):'/api/crm/operations',{...(readback?{}:{body:pending.request}),signal:controller.signal});
+   if(!live)return;
+   if(data.operation?.state==='REJECTED'){const code=data.operation.result_code==='REJECTED'?'BUSINESS_REJECTED':data.operation.result_code;pending={message:purchaseErrorText(code),error:true};render();return;}
+   if(data.operation?.state!=='COMPLETED'||data.projection?.status!=='CANCELLED')throw Error('UNVERIFIED');
+   pending=null;showToast({text:'Nákup bol zrušený · vráť '+eur(purchase.total)});onDone();
+  }catch(error){
+   if(!live||error?.name==='AbortError')return;
+   if(error?.code==='AUTH_REQUIRED'){onAuthFailure(error.code);return;}
+   if(readback&&error?.code==='BUSINESS_REJECTED')pending={message:NOT_RECORDED_TEXT,error:true};
+   else if(DEFINITE.includes(error?.code))pending={message:purchaseErrorText(error.code),error:true};
+   else pending={...pending,message:'Výsledok nie je potvrdený. Over ho, nezapisuj storno znova.',unknown:true};
+   render();
+  }finally{busy=false;}
+ }
+ render();
+ return {dispose(){live=false;controller.abort();root.replaceChildren();},hasPending:()=>Boolean(pending&&!pending.error)};
+}
+export const purchaseErrorText=code=>code==='BUSINESS_REJECTED'?'Tento nákup sa už nedá zrušiť (niečo sa z neho využilo, skončila platnosť alebo už je zrušený).':code==='REVISION_CONFLICT'?'Nákup sa medzitým zmenil. Otvor klientku znova.':errorText(code);
