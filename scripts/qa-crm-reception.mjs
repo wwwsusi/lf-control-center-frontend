@@ -9,8 +9,14 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  try{const file=path.resolve(root,'.'+(url.pathname==='/crm'?'/crm.html':url.pathname));if(!file.startsWith(root+'/'))throw Error();await route.fulfill({contentType:({'.mjs':'text/javascript','.css':'text/css','.html':'text/html'})[path.extname(file)]||'application/octet-stream',body:await fs.readFile(file)});}catch{await route.fulfill({status:404,body:''});}
  });
  await page.goto(base+'/crm');await page.getByRole('heading',{name:'CRM · Recepcia'}).waitFor();
- const cards=await page.locator('.crm-reception-grid>.crm-card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),b=n.querySelector('button').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,buttonBottom:r.bottom-b.bottom};}));
- assert.equal(cards.length,5);for(const c of cards){assert.ok(Math.abs(c.width-cards[0].width)<1);assert.ok(Math.abs(c.height-cards[0].height)<1);assert.ok(Math.abs(c.buttonBottom-cards[0].buttonBottom)<1);}
+ const measure=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),b=n.querySelector('button').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,buttonBottom:r.bottom-b.bottom};}));
+ // Audit C1: three big daily tiles (scan, came to train, came to shop), the rest smaller.
+ const big=await measure('.crm-reception-grid>.crm-reception-primary'),small=await measure('.crm-reception-grid>.crm-reception-small');
+ assert.equal(big.length,3);assert.equal(small.length,3);assert.equal(await page.locator('.crm-reception-grid>.crm-card').count(),6);
+ for(const group of [big,small])for(const c of group){assert.ok(Math.abs(c.height-group[0].height)<1||viewport.width<=1000);assert.ok(Math.abs(c.buttonBottom-group[0].buttonBottom)<1||viewport.width<=1000);}
+ for(const c of big)assert.ok(c.width>=small[0].width-1);assert.ok(big[0].height>small[0].height);
+ assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
+ assert.equal(await page.locator('.crm-reception-more').count(),0);
  if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.x>viewport.width/2);assert.ok(nav.y+nav.height<grid.y);}
  await page.getByRole('heading',{name:'Rozpracované predaje',exact:true}).waitFor();
 await page.locator('.crm-card').filter({has:page.getByRole('heading',{name:'Zoznam klientov',exact:true})}).getByRole('button').click();await page.getByLabel('Meno alebo kontakt').fill('Synthetic');await page.getByRole('button',{name:'Vyhľadať',exact:true}).click();await page.getByText('<img src=x onerror=alert(1)>',{exact:true}).waitFor();assert.equal(await page.locator('#crm-content img').count(),0);
