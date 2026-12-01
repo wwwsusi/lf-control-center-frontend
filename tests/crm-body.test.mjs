@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';
-import {FIELDS,parseField,readValues,summary,delta,bmi,fatBands,bandPosition,VISCERAL_BANDS} from '../web/crm-body-model.mjs';
+import {FIELDS,parseField,readValues,summary,delta,bmi,fatBands,bandPosition,VISCERAL_BANDS,visceralBand} from '../web/crm-body-model.mjs';
 const field=k=>FIELDS.find(f=>f[0]===k);
 test('input: comma accepted, typing errors and under-age refused, optional empty is null',()=>{
  assert.deepEqual(parseField(field('weight_kg'),' 68,4 '),{value:'68.4'});
@@ -14,13 +14,15 @@ test('summary distinguishes first measurement, missing values and a real change'
  assert.match(summary(now,{fat_pct:null,muscle_kg:'44.3'}),/niektoré hodnoty chýbajú/);
  assert.doesNotMatch(summary(now,{fat_pct:null}),/Prvé meranie/);
  assert.match(summary(now,{fat_pct:'31.6',muscle_kg:'44.3'}),/znížiť telesný tuk.*Celková skladba tela sa zlepšuje/);
- assert.match(summary({visceral:'14'},null),/nad odporúčaným rozsahom/);
+ for(const [v,words] of [['6',/v dobrom pásme/],['10',/v strednom pásme/],['14',/vo vysokom pásme/],['31',/v alarmujúcom pásme/]])assert.match(summary({visceral:v},null),words);
 });
 test('differences, BMI and range position',()=>{
  assert.deepEqual(delta(68.4,70.2,1),{sign:-1,text:'−1,8'});assert.deepEqual(delta(2.5,2.5,1),{sign:0,text:'±0,0'});assert.equal(delta(1,NaN,1),null);
  assert.equal(bmi({weight_kg:'68.4',height_cm:'165'}).toFixed(1),'25.1');
  assert.equal(fatBands(35).group,'20–39');assert.equal(fatBands(40).group,'40–59');assert.equal(fatBands(60).group,'60–79');
- assert.equal(bandPosition(VISCERAL_BANDS,12.5).index,0);assert.equal(bandPosition(VISCERAL_BANDS,13).index,1);assert.equal(bandPosition(VISCERAL_BANDS,NaN),null);
+ for(const [value,name] of [[1,'dobrý'],[6.5,'dobrý'],[7,'stredný'],[12.5,'stredný'],[13,'vysoký'],[30,'vysoký'],[30.5,'alarmujúci'],[59,'alarmujúci']])assert.equal(visceralBand(value).name,name,String(value));
+ assert.deepEqual(VISCERAL_BANDS.map(b=>b.label),['1 – 6','7 – 12','13 – 30','nad 30']);
+ assert.equal(bandPosition(VISCERAL_BANDS,59).percent,100);assert.equal(visceralBand(NaN),null);assert.equal(bandPosition(VISCERAL_BANDS,NaN),null);
 });
 test('body screens keep nothing in the browser and never parse markup',()=>{
  const src=['crm-body.mjs','crm-body-report.mjs','crm-body-model.mjs'].map(f=>readFileSync(new URL('../web/'+f,import.meta.url),'utf8')).join('\n');
