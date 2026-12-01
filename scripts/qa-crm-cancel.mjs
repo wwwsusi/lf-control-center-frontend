@@ -15,7 +15,7 @@ async function run({role,feature,outcome}){
   if(u.pathname==='/api/crm/session')return json(200,{active:true,actor_id:'synthetic',role,csrf_token:'synthetic',expires_at:new Date(Date.now()+600000).toISOString()});
   if(u.pathname==='/api/crm/read'){
    const b=route.request().postDataJSON();reads.push(b.view);
-   if(b.view==='TODAY')return json(200,{date:'2026-11-18',day:{opening_status:'OPEN',visits_completeness:'PARTIAL',sales_completeness:'PARTIAL',payments_completeness:'MISSING',revision:'1'},items:[],next:null});
+   if(b.view==='OWN_CHECKOUTS')return json(200,{items:[],next:null});if(b.view==='TODAY')return json(200,{date:'2026-11-18',day:{opening_status:'OPEN',visits_completeness:'PARTIAL',sales_completeness:'PARTIAL',payments_completeness:'MISSING',revision:'1'},items:[],next:null});
    if(b.view==='CANCEL_CANDIDATES')return feature?json(200,{date:'2026-11-18',items:candidates,reasons:[]}):json(403,{code:'FORBIDDEN'});
    if(b.view==='CANCELLED_TODAY')return role==='OWNER_ADMIN'?json(200,{date:'2026-11-18',items:[{kind:'VISIT',id:'x',cancelled_at:new Date().toISOString(),reason_code:'CUSTOMER_LEFT',label:'MultiSport'}]}):json(403,{code:'FORBIDDEN'});
    return json(200,{items:[],next:null});
