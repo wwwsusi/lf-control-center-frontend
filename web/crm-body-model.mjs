@@ -74,3 +74,5 @@ export function bandPosition(bands,value){
  return {index,percent:(index+part)/bands.length*100};
 }
 export const PHYSIQUE={1:'Skrytý nadbytok tuku',2:'Stredný rám, nadbytok tuku',3:'Robustná postava',4:'Nízka svalová hmota',5:'Štandardná postava',6:'Svalnatá postava',7:'Nízky tuk, nízka svalová hmota',8:'Štíhla a svalnatá (atlétka)',9:'Veľmi svalnatá (atlétka)'};
+// Body type grid: rows go from more to less body fat, columns from less to more muscle (Tanita physique rating 1–9).
+export const PHYSIQUE_TEXT={1:'Viac tuku a málo svalov.',2:'Viac tuku a priemerné množstvo svalov.',3:'Viac tuku a veľa svalov.',4:'Priemerný tuk a málo svalov.',5:'Priemerný tuk aj svaly.',6:'Priemerný tuk a veľa svalov.',7:'Málo tuku a málo svalov.',8:'Málo tuku a primerané množstvo svalov.',9:'Málo tuku a veľa svalov.'};

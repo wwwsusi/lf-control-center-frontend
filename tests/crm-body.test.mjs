@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';
-import {FIELDS,parseField,readValues,summary,delta,bmi,fatBands,bandPosition,VISCERAL_BANDS,visceralBand} from '../web/crm-body-model.mjs';
+import {FIELDS,parseField,readValues,summary,delta,bmi,fatBands,bandPosition,VISCERAL_BANDS,visceralBand,PHYSIQUE,PHYSIQUE_TEXT} from '../web/crm-body-model.mjs';
 const field=k=>FIELDS.find(f=>f[0]===k);
 test('input: comma accepted, typing errors and under-age refused, optional empty is null',()=>{
  assert.deepEqual(parseField(field('weight_kg'),' 68,4 '),{value:'68.4'});
@@ -36,4 +36,12 @@ test('a new measurement is offered only with an unused one when the server limit
  assert.match(src,/const credit=data\.measurement_credit,locked=Number\.isInteger\(credit\)&&credit<=0;/);
  assert.match(src,/if\(active&&locked\)nodes\.push\(el\('p','Nové meranie sa sprístupní po kúpe/);
  assert.match(src,/else if\(active\)nodes\.push\(actions\(button\('Nové meranie'/);
+});
+
+test('the report shows all nine body types once and marks the measured one',async()=>{
+ assert.deepEqual(Object.keys(PHYSIQUE),['1','2','3','4','5','6','7','8','9']);assert.deepEqual(Object.keys(PHYSIQUE_TEXT),Object.keys(PHYSIQUE));
+ const src=readFileSync(new URL('../web/crm-body-report.mjs',import.meta.url),'utf8');
+ assert.match(src,/\[1,2,3,4,5,6,7,8,9\]\.map\(n=>el\('div',n===rating\?'btc on':'btc'/);
+ assert.equal(src.match(/bodyType\(m,previous\)/g).length,2,'defined and used once');
+ assert.match(src,/scale\('Viscerálny tuk',Number\.isFinite\(p\('visceral'\)\)\?'\(minule '/,'the earlier visceral value stays visible');
 });

@@ -63,19 +63,16 @@
 .lf-report .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eadbe1;height:36px;font-size:11.5px}
 .lf-report .mrow b{font-weight:600;font-size:12px;white-space:nowrap}
 .lf-report .mrow span{white-space:nowrap;font-size:10.5px}
-.lf-report .seg{display:grid;grid-template-columns:430px 1fr;column-gap:16px;border-top:1px solid #e6d3db;padding-top:10px;min-height:0}
-.lf-report .segw{min-height:220px;display:grid;grid-template-columns:132px 1fr 132px;column-gap:8px}
-.lf-report .segcol{display:flex;flex-direction:column;justify-content:space-between;padding:2px 0 6px}
+.lf-report .seg{display:grid;grid-template-columns:270px 1fr;column-gap:16px;border-top:1px solid #e6d3db;padding-top:10px;min-height:0}
+.lf-report .segw{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.lf-report .segw .wide{grid-column:1/-1}
 .lf-report .sc{background:#fff;border:1px solid #eadbe1;border-radius:8px;padding:6px 8px;box-shadow:0 1px 3px rgba(120,60,90,.06)}
 .lf-report .sc b{display:block;font-size:11px;margin-bottom:3px}
 .lf-report .sl{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:6px;font-size:10.5px;height:16px}
 .lf-report .bar{height:6px;border-radius:3px;background:#ebe4e7;overflow:hidden}
 .lf-report .bar i{display:block;height:100%;border-radius:3px}
 .lf-report .bar i.m{background:#b0406f}.lf-report .bar i.f{background:#f3b8cc}
-.lf-report .sil{display:flex;justify-content:center}
 .lf-report .legend{font-size:9px;color:#6f6169;display:flex;gap:10px;margin:-2px 0 6px}
 .lf-report .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.lf-report .cmp .cr{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid #eadbe1;height:38px;font-size:12px}
 .lf-report .eval{display:grid;grid-template-columns:1.05fr 1fr;column-gap:0;border-top:1px solid #e6d3db;padding-top:10px}
 .lf-report .evl{padding-right:18px}
 .lf-report .evr{background:linear-gradient(135deg,#fdf6f8,#f7e6ed);border-radius:10px;padding:12px 16px}
@@ -99,10 +96,22 @@
 .lf-report .sum{display:grid;grid-template-columns:30px 1fr;gap:8px;background:#f9e8ee;border-radius:10px;padding:10px 12px;margin-top:6px;font-size:11.5px;line-height:1.4}
 .lf-report .sum i{width:26px;height:26px;border-radius:50%;background:#c9477b;color:#fff;font-style:normal;text-align:center;line-height:26px}
 .lf-report .disc{position:absolute;left:30px;bottom:6px;font-size:8px;color:#8a7b83}
-.lf-report .cmp-first{font-size:11.5px;color:#5b4b53;margin:8px 0 0;line-height:1.55}
 .lf-report h3,.lf-report b,.lf-report p{color:inherit}
-.lf-report .cmp-first{color:#5b4b53}
 /* The CRM heading styles must not reach into the report: screen preview and printed copy have to look the same. */
 :is(#lf-none,html) .lf-report h3{font:700 12.5px/1.35 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px;padding:0;color:inherit}
 :is(#lf-none,html) .lf-report .evr h3{font-size:13.5px}
 :is(#lf-none,html) .lf-report small{line-height:inherit}
+.lf-report .btg{display:grid;grid-template-columns:14px 1fr;column-gap:4px}
+.lf-report .bty{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0}
+.lf-report .bty span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:#6f6169}
+.lf-report .btm{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lf-report .btc{height:60px;background:#fff;border:1px solid #eadbe1;border-radius:8px;display:flex;align-items:center;gap:3px;padding:2px 5px 2px 3px;overflow:hidden}
+.lf-report .btc svg{flex:0 0 40px;width:40px;height:52px}
+.lf-report .btc div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lf-report .btc span{font-size:9.5px;color:#5b4b53;line-height:1.2}
+.lf-report .btc i{font-style:normal;font-weight:700;font-size:13px;color:#8a7b83;line-height:1.1}
+.lf-report .btc.on{background:#fbe0e7;border:2px solid #b0406f}
+.lf-report .btc.on i,.lf-report .btc.on span{color:#8a2a52;font-weight:700}
+.lf-report .btx{display:flex;justify-content:space-between;font-size:9px;color:#6f6169;margin-top:2px}
+.lf-report .btr{margin-top:3px;font-size:10px;line-height:1.35;color:#5b4b53}
+.lf-report .btr b{display:block;font-size:11.5px;color:#2b2327}
