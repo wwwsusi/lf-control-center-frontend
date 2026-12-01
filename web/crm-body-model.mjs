@@ -1,5 +1,6 @@
 // Pure rules of the body composition measurement: form fields, input checks and the texts and ranges of the client report.
-// The limits only reject typing errors and mirror the server; the report ranges come from the Tanita BC-545N fact sheet (BMI: WHO).
+// The limits only reject typing errors and mirror the server; the report ranges come from the Tanita BC-545N fact sheet (BMI: WHO),
+// except the visceral fat scale, which follows the owner's paper measurement form (owner decision 2026-12-01).
 export const SEGMENTS=[['la','Ľavá ruka'],['ra','Pravá ruka'],['tr','Trup'],['ll','Ľavá noha'],['rl','Pravá noha']];
 // [key, label, min, max, decimals, required]
 export const MAIN_FIELDS=[
@@ -37,7 +38,6 @@ export function delta(current,previous,decimals){
  const x=current-previous,zero=Math.abs(x)<10**-decimals/2;
  return {sign:zero?0:Math.sign(x),text:(zero?'±':x>0?'+':'−')+fmt(zero?0:Math.abs(x),decimals)};
 }
-export const VISCERAL_MAX=12;
 // previous===null means there is no earlier valid measurement of this client in the CRM.
 export function summary(current,previous){
  const text=[],f=num(current.fat_pct),m=num(current.muscle_kg),pf=num(previous?.fat_pct),pm=num(previous?.muscle_kg),v=num(current.visceral);
@@ -49,18 +49,22 @@ export function summary(current,previous){
  else if(dm>eps)text.push('Svalová hmota rastie. Telesný tuk sa zatiaľ nezmenšil.');
  else if(df>eps&&dm<-eps)text.push('Telesný tuk mierne stúpol a svalová hmota klesla. Pomôže pravidelný tréning a dodržiavanie plánu.');
  else text.push('Skladba tela sa oproti minulému meraniu výrazne nezmenila.');
- if(Number.isFinite(v))text.push(v<=VISCERAL_MAX?'Viscerálny tuk je v norme.':'Viscerálny tuk je nad odporúčaným rozsahom.');
+ const visceral=visceralBand(v);if(visceral)text.push('Viscerálny tuk je '+visceral.sentence+'.');
  if(comparable&&df<-eps&&dm>eps)text.push('Celková skladba tela sa zlepšuje.');
  return text.join(' ');
 }
-const LOW='#dbe7f3',OK='#d6edc3',HIGH='#f9d8de',VERY='#f5b5c6';
+const LOW='#dbe7f3',OK='#d6edc3',MIDDLE='#f3ecc4',HIGH='#f9d8de',VERY='#f5b5c6';
 const band=(lo,hi,color,label,name)=>({lo,hi,color,label,name});
 export function fatBands(age){
  const [t,group]=age>=60?[[24,36,42],'60–79']:age>=40?[[23,34,40],'40–59']:[[21,33,39],'20–39'];
  return {group,bands:[band(10,t[0],LOW,'< '+t[0]+' %','nízky'),band(t[0],t[1],OK,t[0]+' – '+t[1]+' %','zdravý'),band(t[1],t[2],HIGH,t[1]+' – '+t[2]+' %','zvýšený'),band(t[2],t[2]+10,VERY,'> '+t[2]+' %','vysoký')]};
 }
 export const BMI_BANDS=[band(14,18.5,LOW,'< 18,5','podváha'),band(18.5,25,OK,'18,5 – 25','norma'),band(25,30,HIGH,'25 – 30','zvýšené'),band(30,38,VERY,'> 30','vysoké')];
-export const VISCERAL_BANDS=[band(1,13,OK,'1 – 12','v norme'),band(13,25,HIGH,'13 a viac','zvýšený')];
+// 1–6, 7–12, 13–30, above 30; 30 itself is still 'vysoký' (values have at most one decimal).
+const visceralRange=(lo,hi,color,label,name,tone,sentence)=>({...band(lo,hi,color,label,name),tone,sentence});
+export const VISCERAL_BANDS=[visceralRange(1,7,OK,'1 – 6','dobrý','good','v dobrom pásme'),visceralRange(7,13,MIDDLE,'7 – 12','stredný','neu','v strednom pásme'),
+ visceralRange(13,30.05,HIGH,'13 – 30','vysoký','warn','vo vysokom pásme'),visceralRange(30.05,59,VERY,'nad 30','alarmujúci','warn','v alarmujúcom pásme')];
+export const visceralBand=value=>{const at=bandPosition(VISCERAL_BANDS,value);return at?VISCERAL_BANDS[at.index]:null;};
 export const WATER_BANDS=[band(35,45,LOW,'< 45 %','nižšia'),band(45,60,OK,'45 – 60 %','v norme'),band(60,70,HIGH,'> 60 %','vyššia')];
 // Which band a value falls into and where the marker sits (0–100 % of the whole scale).
 export function bandPosition(bands,value){
