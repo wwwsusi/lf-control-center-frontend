@@ -87,10 +87,10 @@ export function mountPurchase({root,api,onAuthFailure,onSaleConfirmed=()=>{},sav
   try{const data=await read({view:kind==='products'?'PRODUCT_CATALOGUE':'CATALOGUE',...(after?{after}:{})});if(!live||version!==generation)return;items=after?[...items,...data.items]:data.items;catalogueKind=kind;next=data.next;notice='';}catch(error){fail(error);}finally{if(live&&version===generation){busy=false;render();}}
  }
  async function savedSales(after){
-  if(!live||busy)return;busy=true;const version=++generation;root.replaceChildren(text('h2','Rozpracované predaje'));
+  if(!live||busy)return;busy=true;const version=++generation;root.replaceChildren(text('h2','Nedokončené predaje'));
   try{const data=await read({view:'OWN_CHECKOUTS',...(after?{after}:{})});if(!live||version!==generation)return;busy=false;
    if(!data.items.length)root.append(text('p','V tomto pohľade nie sú uložené predaje.'));
-   for(const sale of data.items){const row=document.createElement('article');row.className='crm-card';row.append(text('p',`${sale.customer_name||'Bez identifikovanej klientky'} · ${sale.business_date} · ${{DRAFT:'Rozpracované',CONFIRMED:'Potvrdené',CANCELLED:'Stornované'}[sale.status]||'Na kontrolu'} · ${eur(sale.total)}`),button('Otvoriť uložený predaj',()=>loadSale(sale.id)));root.append(row);}
+   for(const sale of data.items){const row=document.createElement('article');row.className='crm-card';row.append(text('p',`${sale.customer_name||'Bez identifikovanej klientky'} · ${sale.business_date} · ${{DRAFT:'Nedokončené',CONFIRMED:'Potvrdené',CANCELLED:'Stornované'}[sale.status]||'Na kontrolu'} · ${eur(sale.total)}`),button('Otvoriť uložený predaj',()=>loadSale(sale.id)));root.append(row);}
    if(data.next)root.append(button('Ďalšie predaje',()=>savedSales(data.next)));
   }catch(error){fail(error);if(live)root.append(text('p',notice));}finally{if(live&&version===generation)busy=false;}
  }
