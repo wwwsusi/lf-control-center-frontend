@@ -28,7 +28,7 @@ try{for(const width of [1280,768]){
   assert.equal(await page.locator('[data-view="staff"]').isVisible(),role==='OWNER_ADMIN');
   assert.equal(await page.getByRole('heading',{name:'Kontrola nedokončených predajov',exact:true}).count(),role==='OWNER_ADMIN'?1:0);
   assert.equal(await page.getByRole('heading',{name:'Zrušené dnes',exact:true}).count(),role==='OWNER_ADMIN'?1:0);
-  await page.getByRole('button',{name:'Odhlásiť sa',exact:true}).click();await page.getByRole('status').filter({hasText:'Bola si odhlásená.'}).waitFor();assert.ok(logout);
+  await page.locator('#crm-account').click();await page.getByRole('button',{name:'Odhlásiť sa',exact:true}).click();await page.getByRole('status').filter({hasText:'Bola si odhlásená.'}).waitFor();assert.ok(logout);
   assert.equal(await page.locator('#crm-content').textContent(),'');assert.equal(await page.locator('#crm-workspace').isVisible(),false);
  }
  assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();
