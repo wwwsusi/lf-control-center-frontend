@@ -30,6 +30,16 @@ export function entitlementView(e,today){
  if(e.package.not_yet_usable)return {...packaged,tone:'neutral',chip:'Využitie od '+skDate(e.package.usable_from)};
  return e.package.start_expired?{...packaged,tone:'danger',chip:'Nezačatá do '+skDate(e.package.start_by)}:packaged;
 }
+// "Klientka chce e-maily": the server sends data.email_consent only while the rule is on. No answer means "no".
+// Pure: what the card shows and whether the switch can be turned on.
+export function emailConsentView(consent,customer){
+ if(!consent||typeof consent!=='object')return null;
+ const wants=consent.wants_email===true,hasEmail=typeof customer?.email==='string'&&customer.email.trim()!=='',active=customer?.status==='ACTIVE';
+ const blocked=!wants&&(!hasEmail||!active);
+ return {wants,state:wants?'Áno, klientka chce e-maily.':'Nie, klientka e-maily nechce.',action:wants?'Vypnúť e-maily':'Zapnúť e-maily',blocked,
+  hint:blocked?(!active?'Klientka nie je aktívna.':'Najprv doplň e-mail klientky cez „Opraviť osobné údaje“.'):'Zapni len vtedy, keď o e-maily klientka sama požiadala.'};
+}
+
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
 export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null}){
  let live=true;const controller=new AbortController(),c=data.customer;
@@ -51,6 +61,30 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  if(onBody)headActions.append(button('Meranie tela',onBody,'crm-profile-edit'));
  if(headActions.children.length)who.append(headActions);
  head.append(who,ents);root.append(head);
+
+ // E-mail choice: one switch, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
+ if(emailConsentView(data.email_consent,c)){
+  let current=data.email_consent,busy=false,pending=null;
+  const box=card('E-maily','crm-email-consent'),line=el('p',undefined,'crm-email-state'),hint=el('p',undefined,'crm-note'),notice=el('p');notice.setAttribute('role','status');notice.className='crm-note';
+  const toggle=button('',()=>{if(busy)return;if(!pending){const v=emailConsentView(current,c);if(v.blocked)return;pending={request_id:crypto.randomUUID(),operation_type:'SET_EMAIL_CONSENT',payload:{customer_id:c.id,expected_revision:String(c.revision),wants_email:!v.wants}};}send();},'crm-profile-edit');
+  const draw=()=>{if(!live)return;const v=emailConsentView(current,c);line.textContent=v.state;hint.textContent=v.hint;toggle.textContent=pending?'Zopakovať uloženie':v.action;toggle.disabled=busy||(v.blocked&&!pending);toggle.setAttribute('aria-pressed',String(v.wants));};
+  async function send(){
+   busy=true;notice.textContent='Ukladám…';draw();
+   try{
+    const out=await api('/api/crm/operations',{body:pending,signal:controller.signal});if(!live)return;
+    const state=out.operation?.state;
+    if(state==='REJECTED'){pending=null;notice.textContent='Zmena sa neuložila. Skontroluj e-mail klientky a skús znova.';}
+    else if(state==='COMPLETED'&&out.operation?.target_type==='customer'){current={wants_email:pending.payload.wants_email,changed_at:null};pending=null;notice.textContent='Uložené.';}
+    else throw Error('UNVERIFIED');
+   }catch(error){
+    if(!live||error.name==='AbortError')return;
+    if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}
+    if(['VALIDATION_ERROR','POLICY_BLOCKED','BUSINESS_REJECTED','REVISION_CONFLICT'].includes(error.code)){pending=null;notice.textContent=error.code==='POLICY_BLOCKED'?'E-maily zatiaľ nie sú zapnuté.':'Zmena sa neuložila. Otvor klientku znova a skús to ešte raz.';}
+    else notice.textContent='Výsledok sa nepodarilo overiť. Skús uloženie zopakovať.';
+   }finally{busy=false;draw();}
+  }
+  box.append(line,hint,toggle,notice);root.append(box);draw();
+ }
  // actions in their own box below the details
  if(onVisit&&onShop){const box=el('section',undefined,'crm-card crm-profile-actions-box');box.append(el('h3','Čo robí klientka?'));const actions=el('div',undefined,'crm-profile-actions');actions.append(button('Prišla cvičiť',onVisit,'crm-profile-go'),button('Prišla nakupovať',onShop,'crm-profile-go'));box.append(actions);root.append(box);}
  else root.append(el('p','Klientka nie je aktívna. Vstup ani nákup sa nezapíše.','crm-note'));

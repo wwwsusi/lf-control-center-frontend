@@ -24,3 +24,17 @@ test('time passes are never labelled with a fixed length',async()=>{
  assert.equal(passName({type_at_purchase:'VISIT_COUNT'}),'Permanentka na vstupy');
  assert.equal(membershipView({type:'TIME_ACCESS',activated_on:null}).rows[0][0],'Časová permanentka');
 });
+
+test('e-mail switch: absent while the rule is off, default no, yes needs an active client with an e-mail',async()=>{
+ const {emailConsentView}=await import('../web/crm-client-view.mjs');
+ const c={status:'ACTIVE',email:'synthetic@example.invalid'};
+ assert.equal(emailConsentView(undefined,c),null);assert.equal(emailConsentView(null,c),null);
+ assert.deepEqual([emailConsentView({wants_email:false},c).wants,emailConsentView({wants_email:false},c).blocked,emailConsentView({wants_email:false},c).action],[false,false,'Zapnúť e-maily']);
+ assert.deepEqual([emailConsentView({wants_email:true},c).wants,emailConsentView({wants_email:true},c).action],[true,'Vypnúť e-maily']);
+ assert.equal(emailConsentView({},c).wants,false);assert.equal(emailConsentView({wants_email:'true'},c).wants,false);
+ assert.equal(emailConsentView({wants_email:false},{...c,email:null}).blocked,true);assert.equal(emailConsentView({wants_email:false},{...c,email:'  '}).blocked,true);
+ assert.equal(emailConsentView({wants_email:false},{...c,status:'INACTIVE'}).blocked,true);
+ // Switching off is never blocked, even for a client who lost her e-mail or became inactive.
+ assert.equal(emailConsentView({wants_email:true},{status:'INACTIVE',email:null}).blocked,false);
+ assert.doesNotMatch(JSON.stringify(emailConsentView({wants_email:false},c)),/draft/i);
+});
