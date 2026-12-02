@@ -32,8 +32,8 @@ try{
  {
   const {page,delay}=await fixture();await page.getByRole('button',{name:'Správa prístupov',exact:true}).click();await page.getByRole('button',{name:'Deaktivovať prístup'}).waitFor();
   const gate=delay('/api/crm/staff');await page.getByRole('button',{name:'Deaktivovať prístup'}).click();await gate.started.promise;
-  await page.getByRole('button',{name:'Reporting',exact:true}).click();gate.finish.resolve({status:200,data:{staff:{active:false}}});
-  await page.waitForTimeout(100);assert.equal(await page.getByRole('heading',{name:'Reporting',exact:true}).count(),1);assert.equal(await page.getByText('ID zamestnankyne:',{exact:false}).count(),0);await page.close();
+  await page.getByRole('button',{name:'Recepcia',exact:true}).click();gate.finish.resolve({status:200,data:{staff:{active:false}}});
+  await page.waitForTimeout(100);assert.equal(await page.getByRole('button',{name:'Deaktivovať prístup'}).count(),0);assert.equal(await page.getByText('ID zamestnankyne:',{exact:false}).count(),0);await page.close();
  }
  // Auth denial during mutation immediately clears the old authorized workspace.
  {
@@ -43,7 +43,7 @@ try{
  }
  // A login response arriving after an explicit hide must not reopen the workspace.
  {
-  const {page,delay}=await fixture();await page.getByRole('button',{name:'Skryť údaje',exact:true}).click();await page.locator('#crm-choice-admin').click();
+  const {page,delay}=await fixture();await page.getByRole('button',{name:'Skryť údaje'}).click();await page.locator('#crm-choice-admin').click();
   await page.getByLabel('E-mail',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Heslo',{exact:true}).fill('synthetic-password');
   const gate=delay('/api/crm/login');await page.getByRole('button',{name:'Prihlásiť sa',exact:true}).click();await gate.started.promise;
   await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));gate.finish.resolve({status:200,data:{active:true,csrf_token:'synthetic-csrf'}});
