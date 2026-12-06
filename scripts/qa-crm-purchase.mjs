@@ -60,7 +60,7 @@ try{
    await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).click();
    await expect(p.getByText('Nákup je zaznamenaný.',{exact:false})).toBeVisible();assert.equal(f.writes.length,2);
    assert.equal(await p.getByRole('button',{name:'Zaznamenať platbu'}).count(),0);
-   await p.reload();await f.card('Nedokončené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();
+   await p.reload();await f.card('Uložené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();
    await expect(p.getByText('Nákup je zaznamenaný.',{exact:false})).toBeVisible();assert.equal(f.writes.length,2);
    assert.ok(f.writes.every(w=>!JSON.stringify(w).includes('PAYMENT')));
    assert.deepEqual(await p.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(f.errors,[]);
@@ -70,7 +70,7 @@ try{
   await f.open();f.setHold();await p.getByRole('button',{name:'Uložiť rozpracovaný predaj'}).evaluate(el=>{el.click();el.click();});await f.held;
   assert.equal(f.writes.length,1);await expect(p.getByRole('button',{name:'Overiť tú istú operáciu'})).toBeDisabled();
   await p.getByRole('button',{name:'Skryť údaje',exact:true}).click();f.release();await p.waitForTimeout(100);assert.equal(await p.locator('#crm-content').textContent(),'');assert.equal(await p.locator('#crm-workspace').isVisible(),false);assert.equal(f.writes.length,1);
-  await p.reload();f.setBlocked();await f.card('Nedokončené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();await expect(p.getByText('Predaj vyžaduje kontrolu vlastníka.',{exact:false})).toBeVisible();assert.equal(await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).count(),0);assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
+  await p.reload();f.setBlocked();await f.card('Uložené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();await expect(p.getByText('Predaj vyžaduje kontrolu vlastníka.',{exact:false})).toBeVisible();assert.equal(await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).count(),0);assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
  }finally{f.release();await p.close();}
  console.log('PASS reconstructed purchase UI: frozen verified-backend payload validator, anonymous sale/CASH receipt, lost-response readback, reload recovery without replacement, paid read-only, stale catalogue blocked, in-flight controls disabled, late response wipe, no storage/overflow; desktop/tablet. Mock API only, no SQL/provider/deployment proof.');
 }finally{await browser.close();}
