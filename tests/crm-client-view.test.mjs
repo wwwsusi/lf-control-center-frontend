@@ -23,6 +23,7 @@ test('time passes are never labelled with a fixed length',async()=>{
  assert.equal(passName({type_at_purchase:'TIME_ACCESS'}),'Časová permanentka');
  assert.equal(passName({type_at_purchase:'VISIT_COUNT'}),'Permanentka na vstupy');
  assert.equal(membershipView({type:'TIME_ACCESS',activated_on:null}).rows[0][0],'Časová permanentka');
+ assert.equal(membershipView({type:'VISIT_COUNT',included_units:'1',consumed:'0',service_name:' Lady Fitness START — onboarding produkt '}).rows[0][0],'Lady Fitness START — onboarding produkt');assert.equal(membershipView({type:'VISIT_COUNT',included_units:'10',consumed:'0',service_name:null}).rows[0][0],'Permanentka na vstupy');
 });
 
 test('e-mail switch: absent while the rule is off, default no, yes needs an active client with an e-mail',async()=>{
