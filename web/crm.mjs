@@ -250,13 +250,9 @@ byId('crm-logout').addEventListener('click',async()=>{sessionChannel?.postMessag
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>show(b.dataset.view));byId('crm-hide').addEventListener('click',()=>wipe());byId('crm-refresh').addEventListener('click',boot);window.addEventListener('offline',()=>{if(pendingWrite()){status.textContent=HELD_TEXT;return;}wipe('Bez pripojenia. Údaje sú skryté.');});window.addEventListener('pagehide',()=>wipe());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(held)return;if(pendingWrite()){held=true;workspace.hidden=true;}else wipe(undefined,true);}else if(held&&active)resume();else boot();});boot();
 // Session bar (top right): identity, countdown to the inactivity logout, log-out and hide buttons. It follows the workspace visibility.
 const sessionBar=byId('crm-session'),idleTimer=byId('crm-idle-timer');
-const accountBtn=byId('crm-account'),accountMenu=byId('crm-account-menu'),backLink=byId('crm-back');
-function closeAccountMenu(focus=false){accountMenu.hidden=true;accountBtn.setAttribute('aria-expanded','false');if(focus)accountBtn.focus();}
-accountBtn.addEventListener('click',()=>{const open=accountMenu.hidden;accountMenu.hidden=!open;accountBtn.setAttribute('aria-expanded',String(open));});
-document.addEventListener('click',e=>{if(!accountMenu.hidden&&!byId('crm-session').contains(e.target))closeAccountMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!accountMenu.hidden){closeAccountMenu(true);}});
+const backLink=byId('crm-back');
 let idleTicker=null;
-function tickIdleTimer(){const remaining=active?logoutRemaining(lastUserActivityAt,expiryDeadline):null;if(remaining===null){idleTimer.textContent='—';idleTimer.dataset.state='ok';accountBtn.dataset.state='ok';return;}idleTimer.textContent=formatIdleRemaining(remaining);idleTimer.dataset.state=idleState(remaining);accountBtn.dataset.state=idleTimer.dataset.state;}
-function syncSessionBar(){sessionBar.hidden=workspace.hidden;backLink.hidden=!workspace.hidden;if(workspace.hidden)closeAccountMenu();clearInterval(idleTicker);idleTicker=null;if(!workspace.hidden){tickIdleTimer();idleTicker=setInterval(tickIdleTimer,1000);}}
+function tickIdleTimer(){const remaining=active?logoutRemaining(lastUserActivityAt,expiryDeadline):null;if(remaining===null){idleTimer.textContent='—';idleTimer.dataset.state='ok';return;}idleTimer.textContent=formatIdleRemaining(remaining);idleTimer.dataset.state=idleState(remaining);}
+function syncSessionBar(){sessionBar.hidden=workspace.hidden;backLink.hidden=!workspace.hidden;clearInterval(idleTicker);idleTicker=null;if(!workspace.hidden){tickIdleTimer();idleTicker=setInterval(tickIdleTimer,1000);}}
 new MutationObserver(syncSessionBar).observe(workspace,{attributes:true,attributeFilter:['hidden']});syncSessionBar();
 document.addEventListener('visibilitychange',()=>{if(!workspace.hidden)tickIdleTimer();});
