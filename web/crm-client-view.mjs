@@ -17,8 +17,10 @@ export function membershipView(m,today=new Date().toISOString().slice(0,10)){
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const ADMISSION={ENTITLEMENT:'Permanentka',SINGLE_ENTRY:'Jednorazový vstup',MULTISPORT:'MultiSport'};
-export const visitLabel=v=>ADMISSION[v.admission_code]??'Návšteva';
+export const visitLabel=v=>typeof v.service_name==='string'&&v.service_name.trim()?v.service_name.trim():ADMISSION[v.admission_code]??'Návšteva';
 export const purchaseLabel=p=>(p.lines??[]).map(l=>l.name+(Number(l.quantity)>1?' × '+Number(l.quantity):'')).join(', ')||'Nákup';
+// The profile box lists only services the client can use now. Cancelled, expired and used-up ones stay in the purchase history.
+export const isCurrentEntitlement=(e,today)=>(!e.status||e.status==='ENABLED')&&entitlementView(e,today).tone!=='danger';
 export function entitlementView(e,today){
  // Entries used before CRM start (opening balance) count together with the visits recorded in CRM.
  const consumed=String(Number(e.consumed||0)+Number(e.opening_used_units||0));
@@ -93,9 +95,10 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  const list=Array.isArray(data.entitlements)?data.entitlements:null;
  if(!list)ents.append(el('p','Údaje o zaplatených službách nie sú dostupné.','crm-note'));
  else if(!list.length)ents.append(el('p','Klientka zatiaľ nemá zaplatenú službu ani balíček.','crm-note'));
+ else if(!list.some(e=>isCurrentEntitlement(e)))ents.append(el('p','Klientka teraz nemá platnú službu. Staršie nákupy sú v histórii nákupov.','crm-note'));
  // One item per paid service or package. A package lists what it contains (e.components: [{name,total,used}]) when the server sends it;
  // a single pass has no components. Everything else (status, validity, remaining) is shown the same way for both.
- else for(const e of list){const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
+ else for(const e of list){if(!isCurrentEntitlement(e))continue;const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
   const top=el('div',undefined,'crm-ent-top'),chip=el('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;
   top.append(el('strong',view.rows[0]?.[0]??'Služba','crm-ent-title'),chip);box.append(top);
   const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
@@ -107,9 +110,9 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  if(onAddPass)ents.append(button('Pridať existujúcu službu',onAddPass,'crm-pass-add'));
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
  // history sections
- function history(title,kind,first,next,row,more,empty){
+ function history(title,kind,first,next,row,more,empty,columns=null){
   const box=card(title),body=el('div'),foot=el('div');box.append(body,foot);
-  const fill=(items,cursor,append)=>{if(!append)body.replaceChildren();const ul=body.querySelector('ul')??body.appendChild(el('ul',undefined,'crm-history'));for(const it of items)ul.append(row(it));
+  const fill=(items,cursor,append)=>{if(!append)body.replaceChildren();let ul=body.querySelector('ul,tbody');if(!ul){if(columns){const wrap=body.appendChild(el('div',undefined,'crm-table-scroll')),t=wrap.appendChild(el('table',undefined,'crm-report-table crm-purchase-history')),hr=el('tr');for(const h of columns)hr.append(el('th',h));t.append(el('thead'),el('tbody'));t.firstChild.append(hr);ul=t.lastChild;}else ul=body.appendChild(el('ul',undefined,'crm-history'));}for(const it of items)ul.append(row(it));
    foot.replaceChildren();if(cursor)foot.append(button('Ďalšie záznamy',()=>load(cursor,true)));};
   async function load(after,append){try{const page=await api('/api/crm/read',{body:{view:'CUSTOMER_HISTORY',customer_id:c.id,kind,...(after?{after}:{})},signal:controller.signal});if(live)fill(page.items,page.next,append);}
    catch(error){if(!live||error.name==='AbortError')return;if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}foot.replaceChildren(el('p','História sa nepodarila načítať.','crm-note'));}}
@@ -118,9 +121,9 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   return box;
  }
  const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));return li;};
- const buyRow=p=>{const li=el('li');li.append(el('strong',skDate(p.business_date)),el('span',purchaseLabel(p)),el('em',p.total!==undefined?eur(p.total):''));return li;};
+ const buyRow=p=>{const tr=el('tr');tr.append(el('td',skDate(p.business_date)),el('td',purchaseLabel(p)),el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
  grid.append(history('Posledné návštevy','VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.'));
- root.append(history('Nákupy v minulosti','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.'));
+ root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Suma']));
  root.append(button('Späť na zoznam',onBack,'crm-profile-back'));
  return {hasPending:()=>false,dispose(){live=false;controller.abort();root.replaceChildren();}};
 }
