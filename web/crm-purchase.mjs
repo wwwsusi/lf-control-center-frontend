@@ -91,7 +91,11 @@ export function mountPurchase({root,api,onAuthFailure,onSaleConfirmed=()=>{},sav
   try{const data=await read({view:'OWN_CHECKOUTS',...(after?{after}:{})});if(!live||version!==generation)return;busy=false;
    const shown=draftsOnly?data.items.filter(s=>s&&s.status==='DRAFT'):data.items;
    if(!shown.length)root.append(text('p',draftsOnly?(data.next?'Na tejto strane nie sú nedokončené predaje.':'Nie sú žiadne nedokončené predaje.'):'V tomto pohľade nie sú uložené predaje.'));
-   for(const sale of shown){const row=document.createElement('article');row.className='crm-card';row.append(text('p',`${sale.customer_name||'Bez identifikovanej klientky'} · ${sale.business_date} · ${{DRAFT:'Nedokončené',CONFIRMED:'Potvrdené',CANCELLED:'Stornované'}[sale.status]||'Na kontrolu'} · ${eur(sale.total)}`),button('Otvoriť uložený predaj',()=>loadSale(sale.id)));root.append(row);}
+   if(shown.length){const wrap=document.createElement('div'),table=document.createElement('table'),head=document.createElement('tr'),body=document.createElement('tbody');wrap.className='crm-table-scroll crm-sales-table';table.className='crm-report-table crm-sales-list';table.setAttribute('aria-label',draftsOnly?'Nedokončené predaje':'Uložené predaje');
+    for(const label of ['Dátum','Klientka','Stav','Suma',''])head.append(text('th',label));const thead=document.createElement('thead');thead.append(head);table.append(thead);
+    for(const sale of shown){const row=document.createElement('tr'),open=()=>loadSale(sale.id),action=document.createElement('td'),cell=value=>text('td',value);row.className='crm-sale-row';row.append(cell(sale.business_date),cell(sale.customer_name||'Bez identifikovanej klientky'),cell({DRAFT:'Nedokončené',CONFIRMED:'Potvrdené',CANCELLED:'Stornované'}[sale.status]||'Na kontrolu'),cell(eur(sale.total)));
+     const go=button('Otvoriť',open);go.setAttribute('aria-label','Otvoriť uložený predaj');action.append(go);row.append(action);row.addEventListener('click',event=>{if(!event.target.closest('button'))open();});body.append(row);}
+    table.append(body);wrap.append(table);root.append(wrap);}
    if(data.next)root.append(button('Ďalšie predaje',()=>savedSales(data.next)));
   }catch(error){fail(error);if(live)root.append(text('p',notice));}finally{if(live&&version===generation)busy=false;}
  }
