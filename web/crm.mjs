@@ -140,11 +140,16 @@ function choice(label,title,hint,action,tone){const b=button('',action);b.classN
 let visitFlow=false,cartFlow=false;
 // R1 (owner approval LF-CRM-R1-2026-11) has no permanentky: the entry is hidden until R2 enables entitlements.
 const PERMANENTKY_ENABLED=false;
-function admissions(){visitFlow=false;cartFlow=false;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis, nákup.';return;}purchase?.dispose();purchase=null;heading('Ako vstupuje?');const grid=node('div',undefined,'crm-choice-grid crm-choice-grid-'+(PERMANENTKY_ENABLED?3:2));if(PERMANENTKY_ENABLED)grid.append(choice('Má permanentku','Má permanentku','Nájdi ju v zozname a zapíš vstup.',()=>{visitFlow=true;customerSearch();},'pink'));grid.append(choice('Jednorazový vstup','Jednorazový vstup','Platba na pokladni. Bez zápisu mena.',openSingleEntry,'cyan'),choice('MultiSport','MultiSport','Zapíš vstup cez MultiSport.',openMultisport,'amber'));content.append(grid);if(!PERMANENTKY_ENABLED)content.append(passBanner());}
+// Both arrival tiles ask the same question first; the tile only remembers what reception came to do (LF-TASK-122).
+let arrivalIntent='visit';
+function arrival(intent){arrivalIntent=intent==='shop'?'shop':'visit';visitFlow=false;cartFlow=false;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis, nákup.';return;}purchase?.dispose();purchase=null;heading('Kto je to?');const grid=node('div',undefined,'crm-choice-grid crm-choice-grid-2');grid.append(choice('Klientka v evidencii','Klientka v evidencii','Vyhľadaj ju v zozname. Vstup alebo nákup sa zapíše na jej meno.',()=>{visitFlow=arrivalIntent==='visit';cartFlow=arrivalIntent==='shop';customerSearch();},'cyan'),choice('Bez registrácie','Bez registrácie','Jednorazový vstup, MultiSport alebo nákup. Meno sa nezapisuje.',walkIn,'amber'));content.append(grid);if(!PERMANENTKY_ENABLED&&arrivalIntent==='visit')content.append(passBanner());}
+function admissions(){arrival('visit');}
+function shopping(){arrival('shop');}
+function walkIn(){visitFlow=false;cartFlow=false;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis, nákup.';return;}purchase?.dispose();purchase=null;heading('Bez registrácie');const grid=node('div',undefined,'crm-choice-grid crm-choice-grid-3');grid.append(choice('Jednorazový vstup','Jednorazový vstup','Platba na pokladni. Bez zápisu mena.',openSingleEntry,'cyan'),choice('MultiSport','MultiSport','Zapíš vstup cez MultiSport.',openMultisport,'amber'),choice('Jednorazový nákup','Jednorazový nákup','Rýchly nákup produktu alebo služby. Meno sa nezapisuje.',openProducts,'pink'));content.append(grid,button('Späť',()=>arrival(arrivalIntent)));}
 // A client with a pass is recorded by name: both buttons lead straight to the check-in of the chosen client.
 function passBanner(){const box=node('section',undefined,'crm-card crm-pass-banner'),actions=node('div',undefined,'crm-pass-banner-actions');actions.append(button('Skenovať kartu',()=>scanScreen(true)),button('Vyhľadať klientku',()=>{visitFlow=true;cartFlow=false;customerSearch();}));box.append(node('h3','Má klientka permanentku?'),node('p','Pre zápis vstupu naskenuj jej QR kartu alebo ju vyhľadaj podľa mena.'),actions);return box;}
 const ENTRY_LEAD='Vyber vstup. Jedno kliknutie ho zapíše bez mena.',ENTRY_LEAD_CLIENT='Vyber vstup. Jedno kliknutie ho zapíše.';
-function entryScreen(title,{lead=ENTRY_LEAD,sub=null,extra=[],back=admissions,backLabel='Späť na výber',action=null}={}){content.classList.add('crm-big');content.dataset.mode='accent';content.replaceChildren();const box=node('section',undefined,'crm-card'),root=node('div',undefined,'crm-mode-box');if(action){const head=node('div',undefined,'crm-screen-head');head.append(node('h2',title),action);box.append(head);}else box.append(node('h2',title));if(sub)box.append(node('p',sub,'crm-sub'));box.append(node('p',lead,'crm-lead'),root);content.append(box,...extra,button(backLabel,back));return root;}
+function entryScreen(title,{lead=ENTRY_LEAD,sub=null,extra=[],back=walkIn,backLabel='Späť na výber',action=null}={}){content.classList.add('crm-big');content.dataset.mode='accent';content.replaceChildren();const box=node('section',undefined,'crm-card'),root=node('div',undefined,'crm-mode-box');if(action){const head=node('div',undefined,'crm-screen-head');head.append(node('h2',title),action);box.append(head);}else box.append(node('h2',title));if(sub)box.append(node('p',sub,'crm-sub'));box.append(node('p',lead,'crm-lead'),root);content.append(box,...extra,button(backLabel,back));return root;}
 function clientVisit(data,{back=customerSearch,backLabel='Späť na hľadanie'}={}){
  const failed=code=>wipe(labels[code]);let checkin;
  const toggle=button('Kúpiť permanentku alebo produkt',()=>clientCart(data,{back:()=>clientVisit(data,{back,backLabel})}));
@@ -153,15 +158,10 @@ function clientVisit(data,{back=customerSearch,backLabel='Späť na hľadanie'}=
  checkin=mountCheckin({root,api,customer:data.customer,only:['ENTITLEMENT'],quick:true,onDone:()=>show('reception'),onBack:()=>show('reception'),onAuthFailure:failed});
  purchase={hasPending:()=>checkin.hasPending(),dispose(){checkin.dispose();}};
 }
-function shopping(){
- visitFlow=false;cartFlow=false;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis, nákup.';return;}purchase?.dispose();purchase=null;
- heading('Kto nakupuje?');const grid=node('div',undefined,'crm-choice-grid crm-choice-grid-3');
- grid.append(choice('Klientka v evidencii','Klientka v evidencii','Vyber klientku zo zoznamu. Nákup sa zapíše na jej meno.',()=>{cartFlow=true;customerSearch();},'cyan'),choice('Jednorazový nákup bez registrácie','Jednorazový nákup bez registrácie','Rýchly nákup produktu. Klientka sa neregistruje a meno sa nezapisuje.',openProducts,'cyan'));content.append(grid);
-}
 function openProducts(){
  if(!active)return;if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný zápis, nákup.';return;}
  purchase?.dispose();purchase=null;epoch++;controller?.abort();visitFlow=false;cartFlow=false;
- const root=entryScreen('Jednorazový nákup',{lead:'Vyber, čo kupuje. Jedno kliknutie ho zapíše bez mena.',back:shopping,backLabel:'Späť na výber'});
+ const root=entryScreen('Jednorazový nákup',{lead:'Vyber, čo kupuje. Jedno kliknutie ho zapíše bez mena.',back:walkIn,backLabel:'Späť na výber'});
  purchase=mountSale({root,api,customer:null,cart:false,kinds:['products','services'],onAuthFailure:code=>wipe(labels[code]),onDone:()=>show('reception')});}
 function clientCart(data,{back}){
  purchase?.dispose();purchase=null;epoch++;controller?.abort();cartFlow=false;
