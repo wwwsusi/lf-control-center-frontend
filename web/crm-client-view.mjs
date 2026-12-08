@@ -11,7 +11,7 @@ export function membershipView(m,today=new Date().toISOString().slice(0,10)){
  const soon=!expired&&typeof m.expires_on==='string'&&Date.parse(m.expires_on)-Date.parse(today)<=7*86400000;
  const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&left>0&&left<=2;
  const tone=expired||exhausted?'danger':soon||low?'warning':'success';
- return {tone,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):'—'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
+ return {tone,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):'—'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
 }
 
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
@@ -22,7 +22,7 @@ export const purchaseLabel=p=>(p.lines??[]).map(l=>l.name+(Number(l.quantity)>1?
 export function entitlementView(e,today){
  // Entries used before CRM start (opening balance) count together with the visits recorded in CRM.
  const consumed=String(Number(e.consumed||0)+Number(e.opening_used_units||0));
- const view=membershipView({type:e.type_at_purchase,activated_on:e.activated_on,expires_on:e.expires_on,included_units:e.included_units_at_purchase,consumed},today);
+ const view=membershipView({type:e.type_at_purchase,activated_on:e.activated_on,expires_on:e.expires_on,included_units:e.included_units_at_purchase,service_name:e.service_name,consumed},today);
  const named=e.service_name?{...view,rows:[[e.service_name+(e.origin==='OPENING_BALANCE'?' · prevzatá':''),null],...view.rows.slice(1)]}:view;
  if(e.status&&e.status!=='ENABLED')return {...named,tone:'neutral',chip:'Zrušená'};
  if(!e.package)return named;
