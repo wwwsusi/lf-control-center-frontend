@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView} from '../web/crm-client-view.mjs';
+import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement} from '../web/crm-client-view.mjs';
 test('visit and purchase labels read like the counter speaks',()=>{
  assert.equal(visitLabel({admission_code:'ENTITLEMENT'}),'Permanentka');assert.equal(visitLabel({admission_code:'SINGLE_ENTRY'}),'Jednorazový vstup');assert.equal(visitLabel({admission_code:'MULTISPORT'}),'MultiSport');assert.equal(visitLabel({admission_code:'X'}),'Návšteva');
  assert.equal(purchaseLabel({lines:[{name:'PRO8 500 g',quantity:'2.000'},{name:'Shaker 600 ml',quantity:'1'}]}),'PRO8 500 g × 2, Shaker 600 ml');assert.equal(purchaseLabel({lines:[]}),'Nákup');
@@ -38,4 +38,14 @@ test('e-mail switch: absent while the rule is off, default no, yes needs an acti
  // Switching off is never blocked, even for a client who lost her e-mail or became inactive.
  assert.equal(emailConsentView({wants_email:true},{status:'INACTIVE',email:null}).blocked,false);
  assert.doesNotMatch(JSON.stringify(emailConsentView({wants_email:false},c)),/draft/i);
+});
+
+test('visit shows the paid service name; only usable services stay in the profile box',()=>{
+ assert.equal(visitLabel({admission_code:'ENTITLEMENT',service_name:'Lady Fitness START — onboarding produkt'}),'Lady Fitness START — onboarding produkt');
+ assert.equal(visitLabel({admission_code:'ENTITLEMENT',service_name:'  '}),'Permanentka');
+ const ok={type_at_purchase:'VISIT_COUNT',included_units_at_purchase:'1',consumed:'0',status:'ENABLED',activated_on:'2026-12-01',expires_on:null};
+ assert.equal(isCurrentEntitlement(ok),true);
+ assert.equal(isCurrentEntitlement({...ok,consumed:'1'}),false);
+ assert.equal(isCurrentEntitlement({...ok,status:'CANCELLED'}),false);
+ assert.equal(isCurrentEntitlement({...ok,activated_on:'2026-01-01',expires_on:'2026-02-01'},'2026-12-08'),false);
 });
