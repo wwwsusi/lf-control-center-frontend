@@ -108,7 +108,7 @@
 .crm-main .crm-reception-grid>.crm-card{min-height:240px;padding:24px}
 .crm-main .crm-reception-grid .crm-card p{margin:0 0 18px}
 .crm-main .crm-reception-grid .crm-card button{margin-top:auto}
-/* Choice cards (Ako vstupuje?) */
+/* Choice cards (Kto je to?, Bez registrácie) */
 .crm-main .crm-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:12px 0}
 .crm-main .crm-choice{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:180px;padding:26px 28px;text-align:left;border:1px solid var(--line,#304056);border-left:6px solid var(--tile-accent,#b2bfd0);border-radius:14px;background:#142238;color:var(--ink,#edf2fa);cursor:pointer}
 .crm-main .crm-choice strong{font:var(--rc-box)}
