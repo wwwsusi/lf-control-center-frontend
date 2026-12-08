@@ -74,6 +74,8 @@ jobs:
         env:
           LF_UX_BROWSER: ${{ matrix.browser }}
       - run: node scripts/qa-crm-reception.mjs
+        env:
+          LF_UX_BROWSER: ${{ matrix.browser }}
       - run: node scripts/qa-crm-arrival.mjs
         env:
           LF_UX_BROWSER: ${{ matrix.browser }}
