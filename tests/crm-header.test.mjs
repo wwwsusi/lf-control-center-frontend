@@ -2,19 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const html=fs.readFileSync(new URL('../web/crm.html',import.meta.url),'utf8'),js=fs.readFileSync(new URL('../web/crm.mjs',import.meta.url),'utf8'),css=fs.readFileSync(new URL('../web/crm.css',import.meta.url),'utf8');
-test('C4: logout and the auto-logout countdown live in one account menu; privacy toggle stays separate',()=>{
- const menu=html.match(/<div id="crm-account-menu"[\s\S]*?<\/div><\/div><\/div>/)[0];
- assert.ok(menu.includes('id="crm-logout"')&&menu.includes('id="crm-idle-timer"'));
- const outside=html.replace(menu,'');
- assert.ok(!outside.includes('id="crm-logout"')&&!outside.includes('id="crm-idle-timer"'),'logout/timer only in the menu');
- assert.match(html,/id="crm-account"[^>]*aria-haspopup="true"[^>]*aria-expanded="false"/);
+test('logout and the auto-logout countdown are always visible in the header, not in a menu; privacy toggle stays separate',()=>{
+ const panel=html.match(/<div id="crm-account-panel"[\s\S]*?<\/div>/)[0];
+ assert.ok(panel.includes('id="crm-logout"')&&panel.includes('id="crm-idle-timer"'));
+ assert.ok(!/<div id="crm-account-panel"[^>]*hidden/.test(html),'not hidden behind a toggle');
+ assert.ok(!html.includes('crm-account-menu')&&!html.includes('aria-haspopup'));
  assert.match(html,/id="crm-hide"[^>]*class="crm-privacy"[^>]*>Skryť údaje</);
 });
-test('C4: menu closes on Escape and outside click; timer warning is mirrored on the closed button; "Späť na úvod" only while signed out',()=>{
- assert.ok(js.includes("e.key==='Escape'")&&js.includes('closeAccountMenu'));
- assert.ok(js.includes('accountBtn.dataset.state=idleTimer.dataset.state'));
+test('the countdown warning colours the box; "Späť na úvod" only while signed out',()=>{
+ assert.ok(!js.includes('closeAccountMenu')&&!js.includes('accountBtn'));
  assert.ok(js.includes('backLink.hidden=!workspace.hidden'));
- assert.match(css,/\.crm-account-btn\[data-state=danger\]/);
+ assert.match(css,/\.crm-account-panel:has\(\.crm-idle-timer\[data-state=danger\]\)/);
 });
 test('C9: on a phone small reception tiles are two per row and every tile is fully clickable; no "draft" wording on screen',()=>{
  assert.match(css,/@media\(max-width:600px\)\{\s*\.crm-main \.crm-reception-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);

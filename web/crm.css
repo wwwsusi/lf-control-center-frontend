@@ -545,21 +545,16 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 @media(max-width:600px){.crm-today-strip{flex-direction:column}.crm-today-chip{width:100%}}
 
 
-/* C4: one account menu (identity, auto-logout countdown, logout) + a clear privacy toggle */
+/* Auto-logout countdown and logout: one always visible box in the header (owner decision 2026-12-08, replaces the C4 account menu) */
 .crm-session-bar{gap:10px;padding:0;border:0;background:none}
-.crm-account{position:relative}
-.crm-session-bar .crm-account-btn{display:inline-flex;align-items:center;gap:8px}
-.crm-account-btn[data-state=warn]{border-color:#f3ce89}.crm-account-btn[data-state=warn]::before{content:"";width:9px;height:9px;border-radius:50%;background:#f3ce89}
-.crm-account-btn[data-state=danger]{border-color:#ff9ca8}.crm-account-btn[data-state=danger]::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff9ca8}
-.crm-account-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:grid;gap:12px;min-width:260px;padding:14px;border:1px solid #304056;border-radius:12px;background:#142238;box-shadow:0 12px 30px #0006}
-.crm-account-menu[hidden]{display:none}
-.crm-account-menu .crm-idle{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;color:#a4b2c6;font-size:15px}
-.crm-account-menu .crm-idle-timer{min-width:4ch;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:#edf2fa}
-.crm-account-menu .crm-idle-timer[data-state=warn]{color:#f3ce89}.crm-account-menu .crm-idle-timer[data-state=danger]{color:#ff9ca8}
-.crm-account-menu button{width:100%}
+.crm-account-panel{display:inline-flex;align-items:center;gap:14px;padding:6px 6px 6px 14px;border:1px solid #304056;border-radius:12px;background:#142238}
+.crm-account-panel .crm-idle{margin:0;display:inline-flex;align-items:baseline;gap:6px;color:#a4b2c6;font-size:15px;white-space:nowrap}
+.crm-account-panel .crm-idle-timer{min-width:4ch;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:#edf2fa}
+.crm-account-panel .crm-idle-timer[data-state=warn]{color:#f3ce89}.crm-account-panel .crm-idle-timer[data-state=danger]{color:#ff9ca8}
+.crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}.crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#ff9ca8}
 .crm-session-bar .crm-privacy,#crm-refresh{border-color:#ED0D5B99}
 .crm-session-bar .crm-privacy::before{content:"🔒 "}
-@media(max-width:640px){.crm-session-bar{width:100%;justify-content:space-between}.crm-account-menu{min-width:0;width:min(260px,calc(100vw - 32px))}}
+@media(max-width:640px){.crm-session-bar{width:100%;justify-content:space-between}.crm-account-panel{width:100%;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:10px 12px}.crm-account-panel .crm-idle{white-space:normal}.crm-account-panel #crm-logout{flex:1 1 100%}}
 /* C9: on a phone the small reception tiles sit two per row; the big three stay full width. The whole tile is clickable. */
 .crm-reception-action{cursor:pointer}
 @media(max-width:600px){
@@ -821,15 +816,13 @@ html[data-theme=light] button.crm-today-chip:hover{border-color:#80808040}
 html[data-theme=light] .crm-today-chip-attention{border-color:#ED0D5B66}
 html[data-theme=light] .crm-today-chip-attention strong{color:var(--pink,#b30f48)}
 html[data-theme=light] .crm-session-bar{border:0;background:none}
-html[data-theme=light] .crm-account-btn[data-state=warn]{border-color:#f3ce89}
-html[data-theme=light] .crm-account-btn[data-state=warn]::before{background:#f3ce89}
-html[data-theme=light] .crm-account-btn[data-state=danger]{border-color:#b34d59}
-html[data-theme=light] .crm-account-btn[data-state=danger]::before{background:#ff9ca8}
-html[data-theme=light] .crm-account-menu{border:1px solid #ccd5e0;background:#f9fafc}
-html[data-theme=light] .crm-account-menu .crm-idle{color:#34537f}
-html[data-theme=light] .crm-account-menu .crm-idle-timer{color:#131f2f}
-html[data-theme=light] .crm-account-menu .crm-idle-timer[data-state=warn]{color:#78530c}
-html[data-theme=light] .crm-account-menu .crm-idle-timer[data-state=danger]{color:#b30f23}
+html[data-theme=light] .crm-account-panel{border:1px solid #ccd5e0;background:#f9fafc}
+html[data-theme=light] .crm-account-panel .crm-idle{color:#34537f}
+html[data-theme=light] .crm-account-panel .crm-idle-timer{color:#131f2f}
+html[data-theme=light] .crm-account-panel .crm-idle-timer[data-state=warn]{color:#78530c}
+html[data-theme=light] .crm-account-panel .crm-idle-timer[data-state=danger]{color:#b30f23}
+html[data-theme=light] .crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}
+html[data-theme=light] .crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#b34d59}
 html[data-theme=light] .crm-session-bar .crm-privacy,html[data-theme=light] #crm-refresh{border-color:#ED0D5B99}
 html[data-theme=light] .crm-main .crm-sale-row:hover td{background:#fdfdfe}
 html[data-theme=light] .crm-control-center{--ink:#131f2f;--muted:#34537f;--line:#ccd5e0;--paper:#f4f6f9;--bg:#f0f3f7;--surface:#f9fafc;--subtle:#fdfdfe;--danger:#b30f23;--danger-bg:#f2e8ed;--warning:#78530c;--warning-bg:#f3efe7;--success:#1b6943;--success-bg:#e6f4ef;--info:#0f57b3;--info-bg:#e1e8ef;--neutral:#34537f}

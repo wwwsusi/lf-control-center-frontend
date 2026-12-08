@@ -25,7 +25,7 @@ try{
  const hidden=async page=>{assert.equal(await page.locator('#crm-workspace').isVisible(),false);assert.equal(await page.locator('#crm-content').textContent(),'');};
  // Logout must hide sensitive projections before the server acknowledges revocation.
  {
-  const {page,delay}=await fixture(),gate=delay('/api/crm/logout');await page.locator('#crm-account').click();await page.getByRole('button',{name:'Odhlásiť sa',exact:true}).click();await gate.started.promise;
+  const {page,delay}=await fixture(),gate=delay('/api/crm/logout');await page.getByRole('button',{name:'Odhlásiť sa',exact:true}).click();await gate.started.promise;
   await hidden(page);gate.finish.resolve({status:204});await page.getByRole('status').filter({hasText:'Bola si odhlásená.'}).waitFor();await page.close();
  }
  // A late successful staff mutation cannot reopen staff details over a newer view.
