@@ -110,7 +110,7 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))box.append(button('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel'));ents.append(box);}
  // One row of three actions next to the services: came to train, came to shop, add a service bought earlier.
  if((onVisit&&onShop)||onAddPass){const actions=el('div',undefined,'crm-profile-actions crm-profile-actions-row');
-  if(onVisit&&onShop)actions.append(button('Prišla cvičiť',onVisit,'crm-profile-go'),button('Prišla nakupovať',onShop,'crm-profile-go'));
+  if(onVisit&&onShop){const v=button('Prišla cvičiť',onVisit,'crm-profile-go'),h=button('Prišla nakupovať',onShop,'crm-profile-go');v.dataset.tone='cyan';h.dataset.tone='pink';actions.append(v,h);}
   if(onAddPass)actions.append(button('Pridať zakúpenú službu',onAddPass,'crm-pass-add'));
   ents.append(actions);}
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));

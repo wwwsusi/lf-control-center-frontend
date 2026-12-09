@@ -77,8 +77,8 @@ export function mountCatalogue({root,api,onBack,onAuthFailure,kind:initialKind='
  function reset(){category='ALL';query='';onlyFavorites=false;search.value='';remember();filters();render();}
  function card(item,group){
   const c=el('article',undefined,'crm-price-card'),top=el('div',undefined,'crm-price-top'),pinned=state().favorites.includes(item.id),audience=catalogueAudience(item,kind);
-  const pin=button(pinned?'Pripnuté':'Pripnúť',()=>{const saved=state();saved.favorites=pinned?saved.favorites.filter(id=>id!==item.id):[...saved.favorites,item.id];remember();filters();render();const next=Array.from(body.querySelectorAll('[data-pin]')).find(b=>b.dataset.pin===item.id);(next??favoritesToggle).focus({preventScroll:true});});
-  pin.prepend(catalogueIcon('star'));pin.className='crm-pin';pin.dataset.pin=item.id;pin.setAttribute('aria-label',(pinned?'Odopnúť: ':'Pripnúť: ')+[item.name,item.category,item.variant_package].filter(Boolean).join(' · '));pin.setAttribute('aria-pressed',String(pinned));
+  const pin=button('',()=>{const saved=state();saved.favorites=pinned?saved.favorites.filter(id=>id!==item.id):[...saved.favorites,item.id];remember();filters();render();const next=Array.from(body.querySelectorAll('[data-pin]')).find(b=>b.dataset.pin===item.id);(next??favoritesToggle).focus({preventScroll:true});});
+  pin.prepend(catalogueIcon('star'));pin.className='crm-pin';pin.title=pinned?'Odopnúť':'Pripnúť';pin.dataset.pin=item.id;pin.setAttribute('aria-label',(pinned?'Odopnúť: ':'Pripnúť: ')+[item.name,item.category,item.variant_package].filter(Boolean).join(' · '));pin.setAttribute('aria-pressed',String(pinned));
   c.dataset.itemId=item.id;c.dataset.tone=group.tone;top.append(catalogueIcon(group.icon),pin);c.append(top,el('h4',item.name));
   const badge=el('p',audience.label,'crm-audience-badge crm-price-audience');badge.dataset.audience=audience.type;c.append(badge);
   if(audience.detail)c.append(el('p',audience.detail,'crm-price-detail'));
