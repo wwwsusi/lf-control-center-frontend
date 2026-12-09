@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement} from '../web/crm-client-view.mjs';
+import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState} from '../web/crm-client-view.mjs';
 test('visit and purchase labels read like the counter speaks',()=>{
  assert.equal(visitLabel({admission_code:'ENTITLEMENT'}),'Permanentka');assert.equal(visitLabel({admission_code:'SINGLE_ENTRY'}),'Jednorazový vstup');assert.equal(visitLabel({admission_code:'MULTISPORT'}),'MultiSport');assert.equal(visitLabel({admission_code:'X'}),'Návšteva');
  assert.equal(purchaseLabel({lines:[{name:'PRO8 500 g',quantity:'2.000'},{name:'Shaker 600 ml',quantity:'1'}]}),'PRO8 500 g × 2, Shaker 600 ml');assert.equal(purchaseLabel({lines:[]}),'Nákup');
@@ -48,4 +48,10 @@ test('visit shows the paid service name; only usable services stay in the profil
  assert.equal(isCurrentEntitlement({...ok,consumed:'1'}),false);
  assert.equal(isCurrentEntitlement({...ok,status:'CANCELLED'}),false);
  assert.equal(isCurrentEntitlement({...ok,activated_on:'2026-01-01',expires_on:'2026-02-01'},'2026-12-08'),false);
+});
+
+test('purchase history shows the state the server sends',()=>{
+ assert.deepEqual(purchaseState({state:'ACTIVE'}),['Platná','success']);
+ assert.deepEqual(purchaseState({state:'CANCELLED'}),['Zrušená','neutral']);
+ assert.equal(purchaseState({}),null);assert.equal(purchaseState({state:'X'}),null);
 });
