@@ -5,6 +5,7 @@ test('both arrival tiles open the same "Kto je to?" screen (LF-TASK-122)',()=>{
  assert.match(js,/function shopping\(\)\{arrival\('shop'\);\}/);
  assert.match(js,/heading\('Kto je to\?'\)/);
  assert.ok(!js.includes("heading('Ako vstupuje?')")&&!js.includes("heading('Kto nakupuje?')"),'old per-tile screens are gone');
+ assert.ok(js.includes("heading('Kto je to?');content.firstChild.before(node('p',arrivalIntent==='shop'?'Prišla nakupovať':'Prišla cvičiť','crm-arrival-activity'));"),'activity name above the question');
  assert.match(js,/visitFlow=arrivalIntent==='visit';cartFlow=arrivalIntent==='shop';customerSearch\(\);/);
 });
 test('without registration always offers the same three choices and returns to the question',()=>{

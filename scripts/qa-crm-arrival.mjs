@@ -22,6 +22,8 @@ try{for(const viewport of [{width:1440,height:900},{width:375,height:812}]){
  for(const [name,intent] of [['Prišla cvičiť','visit'],['Prišla nakupovať','shop']]){
   await tile(name).click();
   await page.getByRole('heading',{name:'Kto je to?',exact:true}).waitFor();
+  assert.equal(await page.locator('#crm-content>.crm-arrival-activity').textContent(),name);
+  assert.equal(await page.locator('#crm-content>.crm-arrival-activity+h2').textContent(),'Kto je to?');
   assert.equal(await page.getByRole('heading',{name:'Ako vstupuje?'}).count(),0);assert.equal(await page.getByRole('heading',{name:'Kto nakupuje?'}).count(),0);
   assert.deepEqual(await page.locator('.crm-choice strong').allTextContents(),['Klientka v evidencii','Bez registrácie']);
   assert.equal(await page.getByRole('heading',{name:'Má klientka permanentku?'}).count(),intent==='visit'?1:0);
