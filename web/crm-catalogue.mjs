@@ -4,6 +4,7 @@ const serviceGroups=[
  {key:'visits',label:'Vstupové permanentky',short:'Vstupové permanentky',tone:'pink',icon:'ticket',ids:['LF-SVC-005','LF-SVC-006','LF-SVC-007','LF-SVC-008']},
  {key:'time',label:'Časové permanentky',short:'Časové permanentky',tone:'violet',icon:'clock',ids:['LF-SVC-002','LF-SVC-012','LF-SVC-003','LF-SVC-004','LF-SVC-009','LF-SVC-010']},
  {key:'training',label:'Tréningy',short:'Tréningy',tone:'amber',icon:'training',ids:['LF-SVC-015','LF-SVC-030']},
+ {key:'packages',label:'Balíčky',short:'Balíčky',tone:'green',icon:'product',ids:['LF-SVC-036','LF-SVC-037','LF-SVC-038','LF-SVC-039']},
  {key:'other',label:'Ďalšie služby',short:'Ďalšie služby',tone:'slate',icon:'grid',ids:[]}
 ];
 // Exact catalogue IDs classify the display only; never infer entitlement rules from names.
@@ -11,6 +12,13 @@ export function catalogueGroup(item,kind){
  if(kind==='SERVICES')return serviceGroups.find(g=>g.ids.includes(item.business_id))??serviceGroups.at(-1);
  const label=String(item.category??'').trim()||'Ostatné produkty';let hash=0;for(const c of label)hash=(hash*31+c.charCodeAt(0))>>>0;
  return {key:label,label,short:label,tone:['cyan','pink','violet','amber','green'][hash%5],icon:'product'};
+}
+// Detail of a package: what is inside and from when it can be used. Everything comes from the server, nothing is guessed here.
+export function packageDetail(offer){
+ if(!offer||!Array.isArray(offer.contents)||!offer.contents.length)return null;
+ const [year,month,day]=String(offer.usable_from).split('-').map(Number),months=Number(offer.start_months);
+ return {contents:offer.contents.map(x=>x.units===null||x.units===undefined?x.name:x.units+'× '+x.name),
+  validity:['Využívať sa dá od '+day+'. '+month+'. '+year+'.','Začať treba do '+months+' mesiacov od nákupu.',...(offer.contents.some(x=>x.months)?['Permanentka v balíčku potom platí podľa svojej dĺžky.']:[])]};
 }
 const collator=new Intl.Collator('sk',{numeric:true,sensitivity:'base'});
 export const catalogueText=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('sk');
@@ -82,7 +90,10 @@ export function mountCatalogue({root,api,onBack,onAuthFailure,kind:initialKind='
   c.dataset.itemId=item.id;c.dataset.tone=group.tone;top.append(catalogueIcon(group.icon),pin);c.append(top,el('h4',item.name));
   const badge=el('p',audience.label,'crm-audience-badge crm-price-audience');badge.dataset.audience=audience.type;c.append(badge);
   if(audience.detail)c.append(el('p',audience.detail,'crm-price-detail'));
-  const price=cataloguePrice(item.current_price_eur);c.append(el('p',price??'Cena nie je uvedená',price?'crm-price-value':'crm-price-unknown'));if(item.unit)c.append(el('p','Jednotka: '+item.unit,'crm-price-unit'));return c;
+  const price=cataloguePrice(item.current_price_eur);c.append(el('p',price??'Cena nie je uvedená',price?'crm-price-value':'crm-price-unknown'));if(item.unit)c.append(el('p','Jednotka: '+item.unit,'crm-price-unit'));
+  const detail=packageDetail(item.package);
+  if(detail){const box=el('details',undefined,'crm-price-package'),list=el('ul');box.append(el('summary','Detail'));for(const line of detail.contents)list.append(el('li',line));box.append(el('strong','Obsahuje'),list,el('strong','Platnosť'));for(const line of detail.validity)box.append(el('p',line));c.append(box);}
+  return c;
  }
  function section(group,rows,isFavorites=false){
   const s=el('section',undefined,'crm-catalogue-section'+(isFavorites?' crm-favorites-section':''));s.dataset.tone=group.tone;
