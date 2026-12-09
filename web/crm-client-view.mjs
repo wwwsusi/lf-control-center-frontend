@@ -18,6 +18,9 @@ const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefi
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const ADMISSION={ENTITLEMENT:'Permanentka',SINGLE_ENTRY:'Jednorazový vstup',MULTISPORT:'MultiSport'};
 export const visitLabel=v=>typeof v.service_name==='string'&&v.service_name.trim()?v.service_name.trim():ADMISSION[v.admission_code]??'Návšteva';
+// State of a purchase, sent by the server (old servers send none: no chip).
+export const PURCHASE_STATE={ACTIVE:['Platná','success'],USED:['Využitá','neutral'],EXPIRED:['Vypršala','danger'],CANCELLED:['Zrušená','neutral'],SOLD:['Predané','neutral']};
+export const purchaseState=p=>PURCHASE_STATE[p?.state]??null;
 export const purchaseLabel=p=>(p.lines??[]).map(l=>l.name+(Number(l.quantity)>1?' × '+Number(l.quantity):'')).join(', ')||'Nákup';
 // The profile box lists only services the client can use now. Cancelled, expired and used-up ones stay in the purchase history.
 export const isCurrentEntitlement=(e,today)=>(!e.status||e.status==='ENABLED')&&entitlementView(e,today).tone!=='danger';
@@ -123,9 +126,9 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   return box;
  }
  const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));return li;};
- const buyRow=p=>{const tr=el('tr');tr.append(el('td',skDate(p.business_date)),el('td',purchaseLabel(p)),el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
+ const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';tr.append(el('td',skDate(p.business_date)),el('td',purchaseLabel(p)),state,el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
  grid.append(history('Posledné návštevy','VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.'));
- root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Suma']));
+ root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Stav','Suma']));
  root.append(button('Späť na zoznam',onBack,'crm-profile-back'));
  return {hasPending:()=>false,dispose(){live=false;controller.abort();root.replaceChildren();}};
 }
