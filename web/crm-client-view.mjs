@@ -87,8 +87,6 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   }
   box.append(line,hint,toggle,notice);root.append(box);draw();
  }
- // actions in their own box below the details
- if(onVisit&&onShop){const box=el('section',undefined,'crm-card crm-profile-actions-box');box.append(el('h3','Čo robí klientka?'));const actions=el('div',undefined,'crm-profile-actions');actions.append(button('Prišla cvičiť',onVisit,'crm-profile-go'),button('Prišla nakupovať',onShop,'crm-profile-go'));box.append(actions);root.append(box);}
  else root.append(el('p','Klientka nie je aktívna. Vstup ani nákup sa nezapíše.','crm-note'));
  const grid=el('div',undefined,'crm-profile-grid');root.append(grid);
  // permanentky and validity
@@ -107,7 +105,11 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))box.append(button('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
   // One button per sale: a package or a multi-line purchase is cancelled as a whole.
   if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))box.append(button('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel'));ents.append(box);}
- if(onAddPass)ents.append(button('Pridať existujúcu službu',onAddPass,'crm-pass-add'));
+ // One row of three actions next to the services: came to train, came to shop, add a service bought earlier.
+ if((onVisit&&onShop)||onAddPass){const actions=el('div',undefined,'crm-profile-actions crm-profile-actions-row');
+  if(onVisit&&onShop)actions.append(button('Prišla cvičiť',onVisit,'crm-profile-go'),button('Prišla nakupovať',onShop,'crm-profile-go'));
+  if(onAddPass)actions.append(button('Pridať zakúpenú službu',onAddPass,'crm-pass-add'));
+  ents.append(actions);}
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
  // history sections
  function history(title,kind,first,next,row,more,empty,columns=null){
