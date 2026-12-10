@@ -172,7 +172,7 @@
 .crm-main .crm-search{display:grid;grid-template-columns:minmax(260px,2fr) minmax(200px,1fr) auto;gap:14px;align-items:end;margin:8px 0 6px}
 .crm-main .crm-search label{display:grid;gap:6px;color:#c7d2e3}
 .crm-main .crm-search input,.crm-main .crm-search select{min-height:64px;padding:0 16px;font:var(--rc-text);border-radius:10px}
-.crm-main .crm-client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin:16px 0}
+.crm-main .crm-client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;margin:16px 0}
 .crm-main .crm-client-card{display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line,#304056);border-left:6px solid #64d8df;border-radius:14px;background:#142238}
 .crm-main .crm-client-card h3{margin:0;color:#fff}
 .crm-main .crm-kv-group{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line,#304056)}
@@ -192,7 +192,7 @@
 .crm-main .crm-big .crm-kv-title{color:#64d8df}
 .crm-main .crm-kv-stack{flex-direction:column;gap:0}.crm-main .crm-kv-stack strong{text-align:left;font-size:19px}
 /* Contact lines: same two-line layout in every card, regular weight, smallest allowed size, always inside the box */
-.crm-main .crm-client-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.crm-main .crm-client-grid{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
 .crm-main .crm-contact .crm-kv-stack{gap:0}
 .crm-main .crm-contact .crm-kv-stack span{font:400 18px/1.4 Inter,system-ui,sans-serif;color:var(--muted,#a4b2c6)}
 .crm-main .crm-contact .crm-kv-stack strong{font:400 18px/1.4 Inter,system-ui,sans-serif;color:#c7d2e3;min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -230,6 +230,8 @@
 .crm-main .crm-cart-line{grid-template-columns:minmax(160px,1fr) auto auto auto}
 .crm-main .crm-cart-line select{grid-column:1 / span 3}
 .crm-main .crm-cart-bar .crm-cart-go{margin-left:auto}
+/* Phone: the name takes its own row, then quantity and price, then activation and Odobrať. */
+@media(max-width:600px){.crm-main .crm-cart-line{grid-template-columns:auto minmax(0,1fr)}.crm-main .crm-cart-line strong,.crm-main .crm-cart-line select,.crm-main .crm-cart-line>button{grid-column:1 / -1}}
 
 /* Client profile */
 .crm-main .crm-profile-head{margin:0 0 16px}
