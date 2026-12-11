@@ -43,3 +43,12 @@ test('records table: one row per record with Prague time, client, amount and sta
  assert.equal(rows[3].cells[5],'Zrušený');assert.equal(rows[3].cancelled,true);
  assert.equal(todayRows(undefined),null);
 });
+
+test('today turnover tile appears only when the server sends it, right after the people tile',()=>{
+ const withTurnover=todaySummaryModel({...summary,turnover:'123.40'});
+ assert.equal(withTurnover.tiles.length,4);
+ assert.equal(withTurnover.tiles[1][0],'Dnešný obrat');
+ assert.match(withTurnover.tiles[1][1],/123,40/);
+ assert.equal(todaySummaryModel(summary).tiles.length,3);
+ assert.equal(todaySummaryModel({...summary,turnover:'abc'}).tiles.length,3);
+});

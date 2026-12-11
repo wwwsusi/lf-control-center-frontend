@@ -309,7 +309,8 @@ export function todaySummaryModel(s){
  const rows=list=>(Array.isArray(list)?list:[]).filter(x=>x&&typeof x.name==='string'&&Number.isFinite(x.count)&&x.count>0).map(x=>[x.name,x.count]);
  return {
   table:todayRows(s.records),truncated:s.records_truncated===true,
-  tiles:[['Ľudia dnes vo fitku',s.people],['Predané služby',s.services_total??0],['Predané produkty',s.products_total??0]],
+  // Dnešný obrat: server ho pošle len majiteľke; recepcia ho nevidí a dlaždica sa nezobrazí.
+  tiles:[['Ľudia dnes vo fitku',s.people],...(typeof s.turnover==='string'&&Number.isFinite(Number(s.turnover))?[['Dnešný obrat',formatEuro(Number(s.turnover))]]:[]),['Predané služby',s.services_total??0],['Predané produkty',s.products_total??0]],
   note:s.visits>s.people?'Vstupov spolu: '+s.visits+' (jedna klientka môže prísť viackrát).':'',
   sections:[
    {title:'Jednorazové vstupy',rows:[['Jednorazové vstupy',s.single_entry??0],['MultiSport vstupy',s.multisport??0]],empty:''},
