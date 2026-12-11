@@ -100,7 +100,6 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   }
   box.append(line,hint,toggle,notice);root.append(box);draw();
  }
- else root.append(el('p','Klientka nie je aktívna. Vstup ani nákup sa nezapíše.','crm-note'));
  const grid=el('div',undefined,'crm-profile-grid');root.append(grid);
  // permanentky and validity
  const list=Array.isArray(data.entitlements)?data.entitlements:null;
