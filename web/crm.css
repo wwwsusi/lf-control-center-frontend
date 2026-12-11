@@ -86,15 +86,21 @@
 .crm-toolbar{margin:8px 0 8px}
 
 
-/* ===== Reception type standard (counter screens: laptop and tablet) =====
-   Every reception box takes its type from these tokens; nothing on a counter screen is below 18 px.
-   Page title  --rc-page   Oswald 600 34px      screen headings (Recepcia, Jednorazový vstup)
-   Box title   --rc-box    Oswald 600 28px      card titles, choice titles, section titles
-   Body text   --rc-text   Inter 400 20px       descriptions, lists, forms, hints
-   Detail      --rc-meta   Inter 400 18px       secondary notes (smallest allowed size)
-   Button      --rc-btn    Inter 600 22px       min height 68px
-   Nav button  --rc-nav    Inter 600 18px       min height 52px
-   Price       --rc-price  Oswald 600 44px      amounts on price buttons */
+/* ===== Reception type standard (counter screens: laptop and tablet), updated 2026-12-11 =====
+   Every reception box takes its type from these tokens. Owner decision 2026-12-11: labels stay 15px and level-3 buttons 16px; everything else is 18px or more.
+   Page title  --rc-page     Oswald 600 34px   screen headings (Recepcia, client name); Oswald is used only here and on the six reception tile titles
+   Box title   --rc-box      Inter 600 28px    section titles
+   Card title  --rc-card     Inter 600 22px    box titles inside a card
+   Body text   --rc-text     Inter 400 18px    descriptions, lists, forms, hints
+   Detail      --rc-meta     Inter 400 18px    secondary notes
+   Label       --rc-label    Inter 400 15px    field labels (Tel., E-mail, Registrovana od); the smallest text allowed
+   Button 1    --rc-btnmain  Inter 700 24px    main action, 88px high (Prisla cvicit, Prisla nakupovat)
+   Button 2    --rc-btn      Inter 600 18px    other buttons, 56px high
+   Button 3    --rc-btnminor Inter 600 16px    record upkeep and filters, 44px high (the smallest button)
+   Nav button  --rc-nav      Inter 600 18px    navigation segments
+   Price       --rc-price    Inter 600 36px    amounts
+   Radius scale: --r-s 8px (buttons, inputs), --r-m 12px (cards, panels, menus), --r-l 20px (dialogs); pills 999px.
+   Colours: pink is brand, main action and selected state only; --pink-fill (#CF0A50) behind white text, --pink-text (#FF5C8F) for small pink text on dark. */
 .home-shell,.crm-main{--rc-page:600 34px/1.2 Oswald,system-ui,sans-serif;--rc-box:600 28px/1.25 Inter,system-ui,sans-serif;--rc-text:400 18px/1.5 Inter,system-ui,sans-serif;--rc-meta:400 18px/1.5 Inter,system-ui,sans-serif;--rc-btn:600 18px/1.3 Inter,system-ui,sans-serif;--rc-nav:600 18px/1.3 Inter,system-ui,sans-serif;--rc-price:600 36px/1.1 Inter,system-ui,sans-serif}
 .crm-main .crm-big{font:var(--rc-text)}
 .crm-main .crm-big h2{font:var(--rc-page);margin:8px 0 16px}
@@ -627,7 +633,7 @@ html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile
 .crm-main .crm-price-card .crm-price-package :is(li,p){font-size:15px;line-height:1.45}
 
 /* Type scale (2026-12-10): size follows importance and the same level looks the same on every screen.
-   Oswald only for headings and prices, Inter for everything else including every button.
+   Oswald only for page titles and the six reception tile titles, Inter for everything else including every button and price.
    Level 1 = main action (24px, 88px high), level 2 = other buttons (18px, 56px), level 3 = record upkeep and filters (16px, 44px). */
 .home-shell,.crm-main{--rc-card:600 22px/1.3 Inter,system-ui,sans-serif;--rc-label:400 15px/1.4 Inter,system-ui,sans-serif;--rc-btnmain:700 24px/1.25 Inter,system-ui,sans-serif;--rc-btnminor:600 16px/1.3 Inter,system-ui,sans-serif}
 .crm-main .crm-big button{min-height:56px;padding:12px 20px}
