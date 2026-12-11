@@ -188,7 +188,7 @@
 .crm-main .crm-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .crm-main .crm-segment{display:inline-flex;gap:4px;margin:0 0 10px;padding:4px;border:1px solid var(--line);border-radius:12px}
 .crm-main .crm-segment button{min-height:44px;border-radius:9px}
-.crm-main .crm-segment button[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+.crm-main .crm-segment button[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill)}
 .crm-main .crm-chart-empty{padding:16px;border:1px dashed var(--line);border-radius:14px}
 @media (max-width:560px){.crm-main .crm-kpi{padding:14px}.crm-main .crm-kpi-changes>div+div{padding-left:10px}.crm-main .crm-report-period-group select{min-width:0;width:100%}}
 
