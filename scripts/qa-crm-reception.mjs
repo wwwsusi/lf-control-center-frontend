@@ -19,7 +19,7 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  for(const c of big)assert.ok(c.width>=small[0].width-1);assert.ok(big[0].height>small[0].height);
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
  assert.equal(await page.locator('.crm-reception-more').count(),0);
- if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.x>viewport.width/2);assert.ok(nav.y+nav.height<grid.y);}
+ if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.width>viewport.width*0.8,'navigation is one full-width segmented control');assert.ok(nav.y+nav.height<grid.y);}
  await page.getByRole('heading',{name:'Uložené predaje',exact:true}).waitFor();
 await page.locator('.crm-card').filter({has:page.getByRole('heading',{name:'Zoznam klientov',exact:true})}).getByRole('button').click();await page.getByLabel('Meno alebo kontakt').fill('Synthetic');await page.getByRole('button',{name:'Vyhľadať',exact:true}).click();await page.getByText('<img src=x onerror=alert(1)>',{exact:true}).waitFor();assert.equal(await page.locator('#crm-content img').count(),0);
  await page.getByRole('button',{name:'Otvoriť klientku'}).click();await page.getByText('6 z 8 vstupov').waitFor();
