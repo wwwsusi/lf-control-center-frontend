@@ -6,7 +6,10 @@ test('logout and the auto-logout countdown are always visible in the header, not
  const panel=html.match(/<div id="crm-account-panel"[\s\S]*?<\/div>/)[0];
  assert.ok(panel.includes('id="crm-logout"')&&panel.includes('id="crm-idle-timer"'));
  assert.ok(!/<div id="crm-account-panel"[^>]*hidden/.test(html),'not hidden behind a toggle');
- assert.ok(!html.includes('crm-account-menu')&&!html.includes('aria-haspopup'));
+ assert.ok(!html.includes('crm-account-menu'));
+ const menu=html.match(/<div id="crm-more-menu"[\s\S]*?<\/div>/)[0];
+ assert.ok(!menu.includes('crm-logout')&&!menu.includes('crm-idle-timer')&&!menu.includes('crm-hide'),'logout, countdown and privacy stay outside the Viac menu');
+ assert.ok(menu.includes('id="crm-theme"')&&menu.includes('id="crm-refresh"')&&menu.includes('id="crm-back"'));
  assert.match(html,/id="crm-hide"[^>]*class="crm-privacy"[^>]*>Skryť údaje</);
 });
 test('the countdown warning colours the box; "Späť na úvod" only while signed out',()=>{
