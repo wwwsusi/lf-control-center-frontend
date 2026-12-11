@@ -21,6 +21,12 @@ Public source of the Lady Fitness Control Center (CRM) screens. Read this first;
 - Commands: `npm run check` (syntax check plus unit tests), `npm run build`, `npm run qa:ux` (Playwright browser QA). Node 22+.
 - Wording on screens is for reception staff: everyday Slovak, no technical words such as "draft".
 
+## CRM look (reception screens)
+- Full spec: `lady-fitness-core` `22_CRM.md` §19. The tokens live at the top of `web/crm.css` (`--rc-*`, `--r-*`, `--pink-fill`, `--pink-text`) and `tests/reception-type-standard.test.mjs` enforces them.
+- Fonts: Oswald only for page titles and the six reception tile titles; Inter for everything else, every button included. Text is 18px or more, except labels (15px) and level-3 buttons (16px), by owner decision 2026-12-11.
+- Buttons: the more important the action, the bigger the button (88px main, 56px other, 44px record upkeep). Radii 8 / 12 / 20px only. Pink means brand, main action or selected state, nothing else; status colours (green, amber, red) always come with text.
+- Header stays on one row from 375px; the idle countdown and "Odhlásiť sa" are always visible (PR 173). Change the look only with a screenshot at 1440, 768 and 375px, dark and light.
+
 ## How a change reaches production
 - The backend (`wwwsusi/lf-control-center-backend`) serves this source pinned by checksum in `service/frontend-pin.json`. Merging here does not change what is live.
 - A front-end change needs a PR here, then a pin update in the backend (workflow "Frontend pin — propose tested update", or inside the backend PR that needs the new screens). Never hand-edit the pin automation branch.
