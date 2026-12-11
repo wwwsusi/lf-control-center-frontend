@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState} from '../web/crm-client-view.mjs';
 test('visit and purchase labels read like the counter speaks',()=>{
@@ -54,4 +55,18 @@ test('purchase history shows the state the server sends',()=>{
  assert.deepEqual(purchaseState({state:'ACTIVE'}),['Platná','success']);
  assert.deepEqual(purchaseState({state:'CANCELLED'}),['Zrušená','neutral']);
  assert.equal(purchaseState({}),null);assert.equal(purchaseState({state:'X'}),null);
+});
+test('C5/C8: entry passes carry a gauge by the validity rule; time passes do not; empty values say what is missing',async()=>{
+ const {membershipView,gaugeLabel}=await import('../web/crm-client-view.mjs');
+ const base={type:'VISIT_COUNT',included_units:'8',activated_on:'2026-11-01',expires_on:'2027-05-01',service_name:'x'};
+ const g=n=>membershipView({...base,consumed:String(n)},'2026-12-01').gauge;
+ assert.deepEqual(g(2),{left:6,total:8,tone:'success'});assert.equal(g(6).tone,'warning');assert.equal(g(8).tone,'danger');assert.equal(g(8).left,0);
+ assert.equal(gaugeLabel(g(2)),'Zostáva 6 z 8 vstupov');
+ assert.equal(membershipView({...base,type:'TIME_ACCESS',consumed:'0'},'2026-12-01').gauge,null);
+ const row=(m,label)=>membershipView(m,'2026-12-01').rows.find(r=>r[0]===label)[1];
+ assert.equal(row({...base,activated_on:null,expires_on:null,consumed:'0'},'Do'),'Určí sa prvým vstupom');
+ assert.equal(row({...base,activated_on:null,consumed:'0'},'Od'),'Aktivuje sa prvým vstupom');
+ const src=fs.readFileSync(new URL('../web/crm-client-view.mjs',import.meta.url),'utf8');
+ assert.ok(src.includes("kv('Tel.',c.phone,'Nezadané')")&&src.includes("kv('E-mail',c.email,'Nezadané')"));
+ assert.ok(fs.readFileSync(new URL('../web/crm-today-strip.mjs',import.meta.url),'utf8').includes('Zatiaľ bez údajov'));
 });

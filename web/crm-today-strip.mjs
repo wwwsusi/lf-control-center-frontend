@@ -30,7 +30,7 @@ export function mountTodayStrip({root,api,onAuthFailure,onOpenSales=null,loadTas
    const open=c.key==='sales'&&onOpenSales,el=document.createElement(open?'button':'div');
    if(open){el.type='button';el.addEventListener('click',onOpenSales);}
    el.className='crm-today-chip'+(c.attention?' crm-today-chip-attention':'');el.dataset.key=c.key;
-   const n=document.createElement('strong');n.textContent=c.value??'—';const l=document.createElement('span');l.textContent=c.label;el.append(n,l);
+   const n=document.createElement('strong');n.textContent=c.value??(c.key==='visits'?'Zatiaľ bez údajov':'—');if(c.value==null&&c.key==='visits')n.className='crm-today-empty';const l=document.createElement('span');l.textContent=c.label;el.append(n,l);
    if(c.note){const s=document.createElement('small');s.textContent=c.note;el.append(s);}
    box.append(el);
   }

@@ -11,10 +11,20 @@ export function membershipView(m,today=new Date().toISOString().slice(0,10)){
  const soon=!expired&&typeof m.expires_on==='string'&&Date.parse(m.expires_on)-Date.parse(today)<=7*86400000;
  const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&left>0&&left<=2;
  const tone=expired||exhausted?'danger':soon||low?'warning':'success';
- return {tone,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):'—'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
+ const gauge=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>0?{left:Math.max(left,0),total,tone:exhausted?'danger':soon||low?'warning':'success'}:null;
+ return {tone,gauge,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým vstupom'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
 }
 
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
+// Entry gauge: remaining entries as segments (up to 12, then one bar), both ends labelled, colour by the same rule as the validity chip.
+export const gaugeLabel=g=>'Zostáva '+g.left+' z '+g.total+' vstupov';
+function gaugeEl(g){
+ const wrap=el('div',undefined,'crm-gauge-wrap'),track=el('div',undefined,'crm-gauge'),label=gaugeLabel(g);
+ track.setAttribute('role','meter');track.setAttribute('aria-label',label);track.setAttribute('aria-valuetext',label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(g.total));track.setAttribute('aria-valuenow',String(g.left));track.dataset.tone=g.tone;
+ if(g.total<=12){for(let i=0;i<g.total;i++){const seg=el('span',undefined,'crm-gauge-seg');if(i<g.left)seg.dataset.on='1';track.append(seg);}}
+ else{const fill=el('span',undefined,'crm-gauge-fill');fill.style.width=(g.left/g.total*100)+'%';track.append(fill);}
+ wrap.append(el('span','0','crm-gauge-end'),track,el('span',String(g.total),'crm-gauge-end'));return wrap;
+}
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const ADMISSION={ENTITLEMENT:'Permanentka',SINGLE_ENTRY:'Jednorazový vstup',MULTISPORT:'MultiSport'};
 export const visitLabel=v=>typeof v.service_name==='string'&&v.service_name.trim()?v.service_name.trim():ADMISSION[v.admission_code]??'Návšteva';
@@ -49,12 +59,12 @@ const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
 export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null}){
  let live=true;const controller=new AbortController(),c=data.customer;
  const button=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
- const kv=(label,value)=>{const r=el('div',undefined,'crm-kv crm-kv-stack');r.append(el('span',label),el('strong',value||'—'));return r;};
+ const kv=(label,value,empty='—')=>{const r=el('div',undefined,'crm-kv crm-kv-stack');r.append(el('span',label),el('strong',value||empty));return r;};
  const card=(title,cls)=>{const x=el('section',undefined,'crm-card '+(cls||''));x.append(el('h3',title));return x;};
  root.replaceChildren();
  // details box: name, contact, (owner/admin) registration and total spent, correction
  const head=el('section',undefined,'crm-card crm-profile-head'),who=el('div',undefined,'crm-profile-who');who.append(el('h2',c.name));
- const contact=el('div',undefined,'crm-kv-group crm-contact');contact.append(kv('Tel.',c.phone),kv('E-mail',c.email));who.append(contact);
+ const contact=el('div',undefined,'crm-kv-group crm-contact');contact.append(kv('Tel.',c.phone,'Nezadané'),kv('E-mail',c.email,'Nezadané'));who.append(contact);
  if(owner){const o=data.owner_summary,sum=el('div',undefined,'crm-kv-group crm-contact crm-owner-summary');
   sum.append(kv('Registrovaná od',o?.registered_on?skDate(o.registered_on):null),kv('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):null));
   if(!o)sum.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note'));who.append(sum);}
@@ -104,6 +114,7 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   top.append(el('strong',view.rows[0]?.[0]??'Služba','crm-ent-title'),chip);box.append(top);
   const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
   if(rows.children.length)box.append(rows);
+  if(view.gauge)box.append(gaugeEl(view.gauge));
   if(Array.isArray(e.components)&&e.components.length){const inner=el('ul',undefined,'crm-ent-components');for(const k of e.components){const limited=k.total!==null&&k.total!==undefined&&Number.isFinite(Number(k.total)),total=Number(k.total),used=Number(k.used||0),li=el('li');li.append(el('span',String(k.name)),el('strong',limited?Math.max(total-used,0)+' z '+total:'Bez limitu'));inner.append(li);}box.append(el('p','Obsahuje','crm-kv-title'),inner);}
   if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))box.append(button('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
   // One button per sale: a package or a multi-line purchase is cancelled as a whole.
