@@ -116,7 +116,7 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
  // history sections
  function history(title,kind,first,next,row,more,empty,columns=null){
-  const box=card(title),body=el('div'),foot=el('div');box.append(body,foot);
+  const box=card(title),body=el('div'),foot=el('div',undefined,'crm-history-foot');box.append(body,foot);
   const fill=(items,cursor,append)=>{if(!append)body.replaceChildren();let ul=body.querySelector('ul,tbody');if(!ul){if(columns){const wrap=body.appendChild(el('div',undefined,'crm-table-scroll')),t=wrap.appendChild(el('table',undefined,'crm-report-table crm-purchase-history')),hr=el('tr');for(const h of columns)hr.append(el('th',h));t.append(el('thead'),el('tbody'));t.firstChild.append(hr);ul=t.lastChild;}else ul=body.appendChild(el('ul',undefined,'crm-history'));}for(const it of items)ul.append(row(it));
    foot.replaceChildren();if(cursor)foot.append(button('Ďalšie záznamy',()=>load(cursor,true)));};
   async function load(after,append){try{const page=await api('/api/crm/read',{body:{view:'CUSTOMER_HISTORY',customer_id:c.id,kind,...(after?{after}:{})},signal:controller.signal});if(live)fill(page.items,page.next,append);}
