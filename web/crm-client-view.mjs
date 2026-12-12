@@ -9,7 +9,7 @@ export function membershipView(m,today=new Date().toISOString().slice(0,10)){
  if(m===null)return {tone:'neutral',chip:'Bez permanentky',rows:[]};
  const time=m.type==='TIME_ACCESS',total=Number(m.included_units),used=Number(m.consumed),left=time?null:total-used,expired=typeof m.expires_on==='string'&&m.expires_on<=today;
  const soon=!expired&&typeof m.expires_on==='string'&&Date.parse(m.expires_on)-Date.parse(today)<=7*86400000;
- const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&left>0&&left<=2;
+ const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>2&&left>0&&left<=2;
  const tone=expired||exhausted?'danger':soon||low?'warning':'success';
  const gauge=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>0?{left:Math.max(left,0),total,tone:exhausted?'danger':soon||low?'warning':'success'}:null;
  return {tone,gauge,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým vstupom'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
