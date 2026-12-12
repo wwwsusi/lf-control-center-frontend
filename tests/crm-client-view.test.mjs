@@ -70,3 +70,20 @@ test('C5/C8: entry passes carry a gauge by the validity rule; time passes do not
  assert.ok(src.includes("kv('Tel.',c.phone,'Nezadané')")&&src.includes("kv('E-mail',c.email,'Nezadané')"));
  assert.ok(fs.readFileSync(new URL('../web/crm-today-strip.mjs',import.meta.url),'utf8').includes('Zatiaľ bez údajov'));
 });
+
+test('"končí čoskoro" only for the last 7 days or the last 2 visits of a multi-visit pass; colours go green, yellow, red',()=>{
+ const today='2026-12-12';
+ const start=(over={})=>membershipView({type:'VISIT_COUNT',included_units:'1',consumed:'0',activated_on:'2026-11-30',expires_on:'2027-03-02',...over},today);
+ // one-visit service (START): green while unused, red once used
+ assert.deepEqual([start().chip,start().tone],['Platná','success']);
+ assert.deepEqual([start({consumed:'1'}).chip,start({consumed:'1'}).tone],['Neplatná · vyčerpaná','danger']);
+ // multi-visit pass: yellow with 2 or fewer left, green with more
+ const pass=(consumed)=>membershipView({type:'VISIT_COUNT',included_units:'10',consumed:String(consumed),activated_on:'2026-11-01',expires_on:'2027-06-01'},today);
+ assert.deepEqual([pass(7).chip,pass(7).tone],['Platná','success']);
+ assert.deepEqual([pass(8).chip,pass(8).tone],['Platná · končí čoskoro','warning']);
+ // end date: 7 days is yellow, 8 days green, passed is red
+ const timed=(expires)=>membershipView({type:'TIME_ACCESS',activated_on:'2026-11-01',expires_on:expires},today);
+ assert.deepEqual([timed('2026-12-19').chip,timed('2026-12-19').tone],['Platná · končí čoskoro','warning']);
+ assert.deepEqual([timed('2026-12-20').chip,timed('2026-12-20').tone],['Platná','success']);
+ assert.deepEqual([timed('2026-12-12').chip,timed('2026-12-12').tone],['Neplatná · vypršala','danger']);
+});
