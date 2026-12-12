@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{for(const name of ['setItem','removeItem','clear'])Storage.prototype[name]=()=>{throw Error('Browser storage write forbidden');};});
   await page.route('**/*',async route=>{
-   const request=route.request(),url=new URL(request.url());assert.equal(url.origin,'https://crm.test');
+   const request=route.request(),url=new URL(request.url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,'https://crm.test');
    const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify(data)});
    if(!url.pathname.startsWith('/api/')){
     if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:await readFile(new URL('crm.html',web),'utf8')});

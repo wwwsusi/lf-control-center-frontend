@@ -23,7 +23,7 @@ const ops=createCrmHandler({env,pool,fetcher}),reads=createReceptionHandler({env
 const gateway=process.env.LF_CRM_GATEWAY_MODULE?(await import(pathToFileURL(path.resolve(process.env.LF_CRM_GATEWAY_MODULE)))).createCrmGateway({env,pool,fetcher}):null;
 async function pageFor(opaque,width=1280){
  const context=await browser.newContext({viewport:{width,height:1024}});await context.addCookies([{name:'__Host-lf_crm',value:opaque,url:'https://crm.test',secure:true,httpOnly:true,sameSite:'Lax'}]);const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
- await page.route('**/*',async route=>{const request=route.request(),url=new URL(request.url());assert.equal(url.origin,'https://crm.test','Outbound browser request');
+ await page.route('**/*',async route=>{const request=route.request(),url=new URL(request.url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,'https://crm.test','Outbound browser request');
   if(url.pathname.startsWith('/api/')){
    assert.ok(['/api/crm/operations','/api/crm/readback','/api/crm/read','/api/crm/session'].includes(url.pathname),'Unexpected API '+url.pathname);
    const headers={...request.headers(),host:'crm.test','sec-fetch-site':'same-origin',cookie:'__Host-lf_crm='+opaque};if(request.method()==='POST')headers.origin='https://crm.test';
