@@ -20,7 +20,8 @@ async function fixture(width,known=false){
   if(url.pathname==='/api/crm/read'){
    const body=req.postDataJSON();if(body.view==='CUSTOMERS')return json(200,{items:[client],next:null});if(body.view==='CUSTOMER')return json(200,{customer:client,entitlements:[{type_at_purchase:'TIME_ACCESS',status:'ENABLED',consumed:'0',included_units_at_purchase:null},{type_at_purchase:'VISIT_COUNT',status:'ENABLED',consumed:'2',included_units_at_purchase:'10'}]});if(body.view==='PRODUCT_CATALOGUE')return json(200,{items:[product],next:null});
    if(body.view==='OWN_CHECKOUTS')return json(200,{items:sale?[{id:sale.id,business_date:'2026-10-18',status:sale.status,total:sale.total,paid:sale.paid}]:[],next:null});
-   assert.equal(body.view,'OWN_CHECKOUT');assert.equal(body.sale_id,sale.id);return json(200,snapshot());
+   // The Dnes row also reads the day summary and session activity; this fixture serves only sales, so any other read is a plain not-found.
+   if(body.view!=='OWN_CHECKOUT')return json(404,{code:'NOT_FOUND'});assert.equal(body.sale_id,sale.id);return json(200,snapshot());
   }
   if(url.pathname==='/api/crm/readback'){
    const op=ops.get(url.searchParams.get('request_id'));assert.ok(op);return json(200,{operation:{state:'COMPLETED'},projection:op.target==='sale'?sale:{id:'22222222-2222-4222-8222-222222222222',sale_id:sale.id}});
@@ -60,7 +61,7 @@ try{
    await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).click();
    await expect(p.getByText('Nákup je zaznamenaný.',{exact:false})).toBeVisible();assert.equal(f.writes.length,2);
    assert.equal(await p.getByRole('button',{name:'Zaznamenať platbu'}).count(),0);
-   await p.reload();await f.card('Uložené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();
+   await p.reload();await p.getByRole('button',{name:/Nedokončené predaje/}).click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();
    await expect(p.getByText('Nákup je zaznamenaný.',{exact:false})).toBeVisible();assert.equal(f.writes.length,2);
    assert.ok(f.writes.every(w=>!JSON.stringify(w).includes('PAYMENT')));
    assert.deepEqual(await p.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(f.errors,[]);
@@ -70,7 +71,7 @@ try{
   await f.open();f.setHold();await p.getByRole('button',{name:'Uložiť rozpracovaný predaj'}).evaluate(el=>{el.click();el.click();});await f.held;
   assert.equal(f.writes.length,1);await expect(p.getByRole('button',{name:'Overiť tú istú operáciu'})).toBeDisabled();
   await p.getByRole('button',{name:'Skryť údaje',exact:true}).click();f.release();await p.waitForTimeout(100);assert.equal(await p.locator('#crm-content').textContent(),'');assert.equal(await p.locator('#crm-workspace').isVisible(),false);assert.equal(f.writes.length,1);
-  await p.reload();f.setBlocked();await f.card('Uložené predaje').click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();await expect(p.getByText('Predaj vyžaduje kontrolu vlastníka.',{exact:false})).toBeVisible();assert.equal(await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).count(),0);assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
+  await p.reload();f.setBlocked();await p.getByRole('button',{name:/Nedokončené predaje/}).click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();await expect(p.getByText('Predaj vyžaduje kontrolu vlastníka.',{exact:false})).toBeVisible();assert.equal(await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).count(),0);assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
  }finally{f.release();await p.close();}
  console.log('PASS reconstructed purchase UI: frozen verified-backend payload validator, anonymous sale/CASH receipt, lost-response readback, reload recovery without replacement, paid read-only, stale catalogue blocked, in-flight controls disabled, late response wipe, no storage/overflow; desktop/tablet. Mock API only, no SQL/provider/deployment proof.');
 }finally{await browser.close();}

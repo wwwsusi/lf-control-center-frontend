@@ -14,13 +14,16 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  const measure=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),b=n.querySelector('button').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,buttonBottom:r.bottom-b.bottom};}));
  // Audit C1: three big daily tiles (scan, came to train, came to shop), the rest smaller.
  const big=await measure('.crm-reception-grid>.crm-reception-primary'),small=await measure('.crm-reception-grid>.crm-reception-small');
- assert.equal(big.length,3);assert.equal(small.length,3);assert.equal(await page.locator('.crm-reception-grid>.crm-card').count(),6);
+ assert.equal(big.length,3);assert.equal(small.length,2);assert.equal(await page.locator('.crm-reception-grid>.crm-card').count(),5);
  for(const group of [big,small])for(const c of group){assert.ok(Math.abs(c.height-group[0].height)<1||viewport.width<=1000);assert.ok(Math.abs(c.buttonBottom-group[0].buttonBottom)<1||viewport.width<=1000);}
- for(const c of big)assert.ok(c.width>=small[0].width-1);assert.ok(big[0].height>small[0].height);
+ // The two small tiles share the second row, so they may be wider than a big tile; the big ones stay taller.
+assert.ok(big[0].height>small[0].height);
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
  assert.equal(await page.locator('.crm-reception-more').count(),0);
  if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.width>viewport.width*0.8,'navigation is one full-width segmented control');assert.ok(nav.y+nav.height<grid.y);}
- await page.getByRole('heading',{name:'Uložené predaje',exact:true}).waitFor();
+ // "Uložené predaje" is no longer a tile: the "Nedokončené predaje" chip in the Dnes row opens that list.
+ assert.equal(await page.locator('.crm-reception-grid').getByRole('heading',{name:'Uložené predaje',exact:true}).count(),0);
+ await page.getByRole('button',{name:/Nedokončené predaje/}).waitFor();
 await page.locator('.crm-card').filter({has:page.getByRole('heading',{name:'Zoznam klientov',exact:true})}).getByRole('button').click();await page.getByLabel('Meno alebo kontakt').fill('Synthetic');await page.getByRole('button',{name:'Vyhľadať',exact:true}).click();await page.getByText('<img src=x onerror=alert(1)>',{exact:true}).waitFor();assert.equal(await page.locator('#crm-content img').count(),0);
  await page.getByRole('button',{name:'Otvoriť klientku'}).click();await page.getByText('6 z 8 vstupov').waitFor();
  await page.getByRole('button',{name:'Dnešné záznamy'}).click();await page.getByText('Otvorenosť a úplnosť dňa nie sú potvrdené.').waitFor();

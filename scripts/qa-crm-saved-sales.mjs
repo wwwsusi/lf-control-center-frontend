@@ -14,7 +14,7 @@ try{for(const width of [1280,375]){
  await page.route('**/*',async r=>{const u=new URL(r.request().url());assert.equal(u.origin,'https://crm.test');if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:html});return r.fulfill({contentType:'text/javascript',body:await readFile(new URL('.'+u.pathname,root),'utf8')});});
  await page.goto('https://crm.test/');await page.waitForFunction(()=>typeof window.open==='function');
  const rows=()=>page.locator('tr.crm-sale-row').allTextContents();
- // All saved sales (card "Uložené predaje").
+ // All saved sales (opened from the "Nedokončené predaje" chip).
  await page.evaluate(()=>window.open(false));await page.getByRole('heading',{name:'Uložené predaje',exact:true}).waitFor();
  let r=await rows();assert.equal(r.length,3);assert.ok(r[0].includes('Potvrdené')&&r[1].includes('Nedokončené')&&r[2].includes('Stornované'));
  // Table: header + each row is clickable (whole row and its button), opens that sale.
