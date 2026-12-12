@@ -10,7 +10,7 @@ async function run({role,feature,outcome}){
   {kind:'SALE',id:'22222222-2222-4222-8222-222222222222',revision:'4',occurred_at:new Date().toISOString(),label:'Predaj · Voda ×1 · 1.40 €',line_fingerprint:FP,linked_sale:false}];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
-  const u=new URL(route.request().url());assert.equal(u.origin,'https://crm.test');
+  const u=new URL(route.request().url());if(u.origin==='https://api.open-meteo.com'){assert.equal(route.request().method(),'GET');return route.abort();}assert.equal(u.origin,'https://crm.test');
   const json=(status,body)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   if(u.pathname==='/api/crm/session')return json(200,{active:true,actor_id:'synthetic',role,csrf_token:'synthetic',expires_at:new Date(Date.now()+600000).toISOString()});
   if(u.pathname==='/api/crm/read'){

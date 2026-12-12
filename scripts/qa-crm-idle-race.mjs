@@ -13,7 +13,7 @@ try{
   // Freeze before navigation: CI rendering may otherwise exceed base+1000.
   await page.clock.pauseAt(new Date(base+1000));
   await page.route('**/*',async route=>{
-   const req=route.request(),u=new URL(req.url());assert.equal(u.origin,'https://crm.test');
+   const req=route.request(),u=new URL(req.url());if(u.origin==='https://api.open-meteo.com'){assert.equal(route.request().method(),'GET');return route.abort();}assert.equal(u.origin,'https://crm.test');
    const json=(status,body)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
    if(u.pathname==='/api/crm/session'){
     const snapshot={active:true,actor_id:'synthetic',role:'RECEPTION',csrf_token:'synthetic',expires_at:new Date(expires).toISOString()};
