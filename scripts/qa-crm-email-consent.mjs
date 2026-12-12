@@ -16,7 +16,7 @@ try{
    const page=await browser.newPage({viewport:{width,height:900}});const writes=[],errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',async route=>{
-    const url=new URL(route.request().url());assert.equal(url.origin,'https://crm.test');
+    const url=new URL(route.request().url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,'https://crm.test');
     if(url.pathname==='/crm-client-view.mjs')return route.fulfill({contentType:'text/javascript',body:module});
     await route.fulfill({contentType:'text/html',body:`<meta name="viewport" content="width=device-width"><main id="root"></main><script type="module">
      import {mountClientProfile} from '/crm-client-view.mjs';

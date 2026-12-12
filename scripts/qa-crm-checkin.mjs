@@ -12,7 +12,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:1024},hasTouch:width===768});let writes=0;const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{
-   const url=new URL(route.request().url());assert.equal(url.origin,'https://crm.test');
+   const url=new URL(route.request().url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,'https://crm.test');
    if(url.pathname==='/crm-checkin.mjs')return route.fulfill({contentType:'text/javascript',body:module});
    if(url.pathname==='/crm-toast.mjs')return route.fulfill({contentType:'text/javascript',body:toastModule});
    assert.equal(url.pathname,'/');

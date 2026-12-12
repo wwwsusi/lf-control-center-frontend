@@ -14,7 +14,7 @@ async function fixture(width,known=false){
  page.on('pageerror',e=>errors.push(e.message));
  const snapshot=()=>({sale:structuredClone(sale),payment:structuredClone(payment),catalogue:blocked?[]:[{product_id:product.id,catalogue_fingerprint:product.catalogue_fingerprint}],resume_blocked:blocked});
  await page.route('**/*',async route=>{
-  const req=route.request(),url=new URL(req.url());assert.equal(url.origin,base);
+  const req=route.request(),url=new URL(req.url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,base);
   const json=(status,data)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
   if(url.pathname==='/api/crm/session')return json(200,{active:true,actor_id:'synthetic-reception',role:'RECEPTION',expires_at:new Date(Date.now()+120000).toISOString(),csrf_token:'synthetic-csrf'});
   if(url.pathname==='/api/crm/read'){

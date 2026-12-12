@@ -3,7 +3,7 @@ const root=path.resolve(import.meta.dirname,'../dist');const engine=process.env.
 let scenarios=0;
 try{for(const width of [1280,768,375]){
  const context=await browser.newContext({viewport:{width,height:1024}}),page=await context.newPage(),errors=[],calls=[];page.on('pageerror',e=>errors.push(e.message));let logged=false,stage='MFA_ENROLL',release,late=null;
- await page.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());assert.equal(u.origin,'https://crm.test');if(u.pathname.startsWith('/api/')){
+ await page.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());if(u.origin==='https://api.open-meteo.com'){assert.equal(route.request().method(),'GET');return route.abort();}assert.equal(u.origin,'https://crm.test');if(u.pathname.startsWith('/api/')){
   const body=req.postData()?req.postDataJSON():null;calls.push({path:u.pathname,body});const json=(status,data)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
   if(u.pathname==='/api/crm/session')return json(logged?200:401,logged?{active:true,role:'RECEPTION',actor_id:'synthetic',expires_at:new Date(Date.now()+120000).toISOString(),csrf_token:'business-csrf'}:{code:'AUTH_REQUIRED'});
   if(u.pathname==='/api/crm/login'){assert.equal(body.mfa_code,'654321');assert.equal(body.password,'Synthetic-password-123');logged=true;return json(200,{csrf_token:'business-csrf'});}

@@ -11,7 +11,7 @@ window.open=(draftsOnly,source=pages)=>{if(source!==pages)Object.assign(pages,so
 </script>`;
 try{for(const width of [1280,375]){
  const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',async r=>{const u=new URL(r.request().url());assert.equal(u.origin,'https://crm.test');if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:html});return r.fulfill({contentType:'text/javascript',body:await readFile(new URL('.'+u.pathname,root),'utf8')});});
+ await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin==='https://api.open-meteo.com'){assert.equal(route.request().method(),'GET');return route.abort();}assert.equal(u.origin,'https://crm.test');if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:html});return r.fulfill({contentType:'text/javascript',body:await readFile(new URL('.'+u.pathname,root),'utf8')});});
  await page.goto('https://crm.test/');await page.waitForFunction(()=>typeof window.open==='function');
  const rows=()=>page.locator('tr.crm-sale-row').allTextContents();
  // All saved sales (opened from the "Nedokončené predaje" chip).

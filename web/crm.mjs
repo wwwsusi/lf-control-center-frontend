@@ -1,5 +1,6 @@
 import {mountCatalogue,catalogueIcon,cataloguePreferences,clearCataloguePreferences} from './crm-catalogue.mjs';
 import {mountPrivacySummary} from './crm-privacy-summary.mjs';
+import {mountHeaderInfo} from './crm-header-info.mjs';
 import {mountReporting} from './crm-reporting.mjs';
 import {mountCheckin,membershipValidityLabel} from './crm-checkin.mjs';
 import {mountAccess} from './crm-access.mjs';
@@ -265,6 +266,7 @@ const sessionBar=byId('crm-session'),idleTimer=byId('crm-idle-timer');
 const backLink=byId('crm-back');
 let idleTicker=null;
 function tickIdleTimer(){const remaining=active?logoutRemaining(lastUserActivityAt,expiryDeadline):null;if(remaining===null){idleTimer.textContent='—';idleTimer.dataset.state='ok';return;}idleTimer.textContent=formatIdleRemaining(remaining);idleTimer.dataset.state=idleState(remaining);}
-function syncSessionBar(){sessionBar.hidden=workspace.hidden;backLink.hidden=!workspace.hidden;clearInterval(idleTicker);idleTicker=null;if(!workspace.hidden){tickIdleTimer();idleTicker=setInterval(tickIdleTimer,1000);}}
+const headerInfo=mountHeaderInfo({roots:[byId('crm-info'),byId('crm-info-line')]}),infoLine=byId('crm-info-line');
+function syncSessionBar(){sessionBar.hidden=workspace.hidden;infoLine.hidden=workspace.hidden;if(workspace.hidden)headerInfo.stop();else headerInfo.start();backLink.hidden=!workspace.hidden;clearInterval(idleTicker);idleTicker=null;if(!workspace.hidden){tickIdleTimer();idleTicker=setInterval(tickIdleTimer,1000);}}
 new MutationObserver(syncSessionBar).observe(workspace,{attributes:true,attributeFilter:['hidden']});syncSessionBar();
 document.addEventListener('visibilitychange',()=>{if(!workspace.hidden)tickIdleTimer();});
