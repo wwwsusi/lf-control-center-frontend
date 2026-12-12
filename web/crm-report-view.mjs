@@ -330,6 +330,6 @@ export function todayRows(records){
  if(!Array.isArray(records))return null;
  return records.map(r=>{
   const at=new Date(r.time),sale=r.type==='SALE',total=r.total===null||r.total===undefined?null:Number(r.total);
-  return {cancelled:r.status==='CANCELLED',cells:[Number.isFinite(at.getTime())?clock.format(at):'—',sale?'Predaj':'Vstup',r.client||(r.known?'Klientka':'Bez mena'),r.detail||'—',sale&&total!==null?eur.format(total):'—',STATE_LABEL[r.status]??r.status]};
+  return {cancelled:r.status==='CANCELLED',kind:sale?'SALE':'VISIT',unfinished:r.status==='DRAFT',cells:[Number.isFinite(at.getTime())?clock.format(at):'—',sale?'Predaj':'Vstup',r.client||(r.known?'Klientka':'Bez mena'),r.detail||'—',sale&&total!==null?eur.format(total):'—',STATE_LABEL[r.status]??r.status]};
  });
 }

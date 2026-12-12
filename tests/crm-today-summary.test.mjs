@@ -52,3 +52,8 @@ test('today turnover tile appears only when the server sends it, right after the
  assert.equal(todaySummaryModel(summary).tiles.length,3);
  assert.equal(todaySummaryModel({...summary,turnover:'abc'}).tiles.length,3);
 });
+
+test('day records carry their kind and an unfinished flag for the filters',()=>{
+ const rows=todayRows([{type:'SALE',time:'2026-12-12T13:49:00Z',status:'CONFIRMED',client:null,known:false,detail:'Voda',total:'1.50'},{type:'SALE',time:'2026-12-12T12:00:00Z',status:'DRAFT',client:null,known:false,detail:'Karta',total:'20.00'},{type:'VISIT',time:'2026-12-12T11:00:00Z',status:'POSTED',client:null,known:false,detail:'Jednorazový vstup'}]);
+ assert.deepEqual(rows.map(r=>[r.kind,r.unfinished]),[['SALE',false],['SALE',true],['VISIT',false]]);
+});

@@ -6,7 +6,7 @@ const count=value=>Number.isInteger(value)&&value>=0;
 export function todayStripModel({today=null,checkouts=null,tasks=undefined}={}){
  const people=today?.summary?.people;
  const complete=today?.day?.visits_completeness==='COMPLETE';
- const chips=[{key:'visits',label:'Návštevy dnes',value:count(people)?String(people):null,note:count(people)&&!complete?'údaje môžu byť neúplné':''}];
+ const chips=[{key:'visits',label:'Ľudia dnes',value:count(people)?String(people):null,note:count(people)&&!complete?'údaje môžu byť neúplné':''}];
  const drafts=Array.isArray(checkouts?.items)?checkouts.items.filter(s=>s&&s.status==='DRAFT').length:null;
  chips.push({key:'sales',label:'Nedokončené predaje',value:drafts===null?null:String(drafts)+(checkouts.next?'+':''),note:'',attention:drafts>0});
  // Tasks have no reception source yet: undefined hides the chip; null means "asked, failed".
@@ -20,15 +20,16 @@ export function openTaskCount(result){
  return Array.isArray(items)?items.filter(i=>i&&i.kind==='task'&&OPEN_TASK.has(i.fields?.task_status)).length:null;
 }
 
-export function mountTodayStrip({root,api,onAuthFailure,onOpenSales=null,loadTasks=null}){
+export function mountTodayStrip({root,api,onAuthFailure,onOpenSales=null,onOpenToday=null,loadTasks=null}){
  let live=true;const controller=new AbortController(),{signal}=controller;
  const box=document.createElement('section');box.className='crm-today-strip';box.setAttribute('aria-label','Dnes');root.append(box);
  const read=body=>api('/api/crm/read',{body,signal});
  const draw=model=>{
   if(!live)return;box.replaceChildren();
   for(const c of model){
-   const open=c.key==='sales'&&onOpenSales,el=document.createElement(open?'button':'div');
-   if(open){el.type='button';el.addEventListener('click',onOpenSales);}
+   // Both numbers are shortcuts, not second copies: people opens Dnešné záznamy, unfinished sales opens the list to resume them.
+   const go=c.key==='sales'?onOpenSales:c.key==='visits'?onOpenToday:null,el=document.createElement(go?'button':'div');
+   if(go){el.type='button';el.addEventListener('click',go);}
    el.className='crm-today-chip'+(c.attention?' crm-today-chip-attention':'');el.dataset.key=c.key;
    const n=document.createElement('strong');n.textContent=c.value??(c.key==='visits'?'Zatiaľ bez údajov':'—');if(c.value==null&&c.key==='visits')n.className='crm-today-empty';const l=document.createElement('span');l.textContent=c.label;el.append(n,l);
    if(c.note){const s=document.createElement('small');s.textContent=c.note;el.append(s);}
