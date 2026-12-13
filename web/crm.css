@@ -729,7 +729,8 @@ html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile
 /* Header info (2026-12-12): weather for today and tomorrow plus name days. In the header from 1200px, otherwise one quiet line under it. */
 .crm-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-width:0;color:var(--muted)}
 .crm-info:empty{display:none}
-.crm-info-day{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.crm-info-day{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;max-width:100%}
+.crm-info-day>span{white-space:nowrap}
 .crm-info-label{font-size:15px;font-weight:600;color:var(--muted)}
 .crm-info-weather{display:inline-flex;align-items:center;gap:6px}
 .crm-info-icon{font-size:20px;line-height:1}
