@@ -510,19 +510,16 @@ tr[aria-current="true"] td{background:#102b33}
 
 
 
-/* Reception home (audit C1): three big tiles for the daily actions, the rest smaller, rare owner items under "Ďalšie". */
+/* Reception home (audit C1): three big tiles for the daily actions, the rest smaller. */
 .crm-main .crm-reception-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto}
 .crm-main .crm-reception-grid>.crm-reception-primary{grid-column:span 2;min-height:300px}
 .crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 3;min-height:0;padding:16px 20px}
 .crm-main .crm-reception-grid .crm-reception-small>.crm-tile-icon{width:40px;height:40px;margin-bottom:10px}
 .crm-main .crm-reception-grid .crm-reception-small h3{font-size:22px;margin-bottom:6px}
 .crm-main .crm-reception-grid .crm-reception-small p{margin:0 0 12px}
-.crm-reception-more{grid-column:1/-1}
-.crm-reception-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:18px;font-weight:700;color:var(--muted)}
-.crm-reception-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
 /* Scan, Prišla cvičiť and Prišla nakupovať stay side by side on a tablet; only a narrow window stacks them. */
 @media(max-width:700px){.crm-main .crm-reception-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-main .crm-reception-grid>.crm-reception-primary,.crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 1}.crm-main .crm-reception-grid>.crm-reception-primary:nth-child(3){grid-column:1/-1}}
-@media(max-width:600px){.crm-main .crm-reception-grid{grid-template-columns:1fr}.crm-main .crm-reception-grid>.crm-reception-primary{min-height:0}.crm-reception-more-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.crm-main .crm-reception-grid{grid-template-columns:1fr}.crm-main .crm-reception-grid>.crm-reception-primary{min-height:0}}
 
 
 /* Reception tiles: the whole tile is the button (the real button stretches over the tile), tiles are lower. */
@@ -575,7 +572,6 @@ button.crm-today-chip:hover{border-color:#ffffff40}
  .crm-main .crm-reception-grid .crm-reception-small h3{font-size:19px}
  .crm-main .crm-reception-grid .crm-reception-small p{font-size:14px;line-height:1.35;margin-bottom:12px}
  .crm-main .crm-reception-grid .crm-reception-small button{min-height:48px;font-size:16px;padding:0 8px}
- .crm-reception-more-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 .crm-main .crm-sales-table .crm-sales-list{min-width:0;font-size:15px}.crm-main .crm-sales-table .crm-sales-list td,.crm-main .crm-sales-table .crm-sales-list th{padding:12px 10px;vertical-align:middle}.crm-main .crm-sale-row{cursor:pointer}.crm-main .crm-sale-row:hover td{background:#192a40}.crm-main .crm-sales-table .crm-sales-list td:last-child{width:1%;white-space:nowrap}.crm-main .crm-sales-table .crm-sales-list td button{min-height:44px;padding:8px 16px}@media(max-width:600px){.crm-main .crm-sales-table .crm-sales-list{font-size:13px}.crm-main .crm-sales-table .crm-sales-list td,.crm-main .crm-sales-table .crm-sales-list th{padding:8px 4px}.crm-main .crm-sales-table .crm-sales-list td:first-child{white-space:nowrap}.crm-main .crm-sales-table .crm-sales-list td button{font-size:0;width:36px;min-height:44px;padding:0}.crm-main .crm-sales-table .crm-sales-list td button::after{content:'\203A';font-size:24px;line-height:1}}
@@ -977,7 +973,6 @@ html[data-theme=light] .crm-today-records th{color:var(--muted,#34537f);border-b
 html[data-theme=light] .crm-today-records td{border-bottom:1px solid var(--line,#ccd5e0)}
 html[data-theme=light] .crm-today-records tr:last-child td{border-bottom:0}
 html[data-theme=light] .crm-today-records .crm-today-cancelled td{color:var(--muted,#34537f)}
-html[data-theme=light] .crm-reception-more>summary{color:var(--muted)}
 html[data-theme=light] .crm-main .crm-reception-grid .crm-reception-action:focus-within{outline:3px solid var(--tile-accent)}
 html[data-theme=light] .crm-main .crm-client-card:focus-within,html[data-theme=light] .crm-calc-card:focus-within{outline:3px solid #64d8df}
 html[data-theme=light][data-theme=light] .crm-main .crm-client-card:focus-within,html[data-theme=light][data-theme=light] .crm-calc-card:focus-within{outline-color:#ccdfe0}
