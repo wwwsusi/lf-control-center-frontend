@@ -19,7 +19,7 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  // The two small tiles share the second row, so they may be wider than a big tile; the big ones stay taller.
 assert.ok(big[0].height>small[0].height);
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
- assert.equal(await page.locator('.crm-reception-more').count(),0);
+ assert.equal(await page.getByRole('heading',{name:'Kontrola nedokončených predajov',exact:true}).count(),0);// owner tiles only
  if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.width>viewport.width*0.8,'navigation is one full-width segmented control');assert.ok(nav.y+nav.height<grid.y);}
  // "Uložené predaje" is no longer a tile: the "Nedokončené predaje" chip in the Dnes row opens that list.
  assert.equal(await page.locator('.crm-reception-grid').getByRole('heading',{name:'Uložené predaje',exact:true}).count(),0);
