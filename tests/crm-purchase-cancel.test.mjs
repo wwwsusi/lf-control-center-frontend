@@ -12,3 +12,13 @@ test('cancelling sends the sale cancellation dated today with a listed reason',(
  assert.equal(CANCEL_REASON_LABELS.REFUND,'Vrátené peniaze');
  assert.match(purchaseErrorText('BUSINESS_REJECTED'),/nedá zrušiť/);
 });
+test('an earlier sale with entries says the entries go with it',()=>{
+ const text=purchaseCancelText({...c,entries:2}).join(' ');
+ assert.match(text,/zapísané vstupy.*počet: 2/);
+ assert.doesNotMatch(purchaseCancelText({...c,entries:0}).join(' '),/zapísané vstupy/);
+});
+test('cancelling an earlier standalone entry sends the entry cancellation dated today',()=>{
+ const v={visit_id:'22222222-2222-4222-8222-222222222222',revision:'3',visit_on:'2026-12-01',business_date:'2026-12-14'};
+ assert.match(purchaseCancelText(v).join(' '),/vstup zo 1\. 12\. 2026/);
+ assert.deepEqual(purchaseCancelRequest(v,'ENTRY_ERROR','r'),{request_id:'r',operation_type:'CANCEL_VISIT',payload:{visit_id:v.visit_id,business_date:'2026-12-14',expected_revision:'3',reason_code:'ENTRY_ERROR'}});
+});

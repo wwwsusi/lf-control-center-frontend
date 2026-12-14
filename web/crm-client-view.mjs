@@ -135,8 +135,8 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   else{if(!first.length)body.append(el('p',empty,'crm-note'));else fill(first,null,false);if(next||first.length)foot.append(button(more,()=>load(undefined,false)));}
   return box;
  }
- const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));return li;};
- const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';tr.append(el('td',skDate(p.business_date)),el('td',purchaseLabel(p)),state,el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
+ const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));if(onCancelPurchase&&v.cancel)li.append(button('Zrušiť vstup',()=>onCancelPurchase(v.cancel),'crm-pass-edit crm-history-cancel'));return li;};
+ const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';const what=el('td',purchaseLabel(p));if(onCancelPurchase&&p.cancel)what.append(button('Zrušiť predaj',()=>onCancelPurchase(p.cancel),'crm-pass-edit crm-history-cancel'));tr.append(el('td',skDate(p.business_date)),what,state,el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
  grid.append(history('Posledné návštevy','VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.'));
  root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Stav','Suma']));
  root.append(button('Späť na zoznam',onBack,'crm-profile-back'));
