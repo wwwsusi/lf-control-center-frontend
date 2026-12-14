@@ -126,7 +126,9 @@ ${SCOPE} #crm-content svg text{fill:#3a475a}`;
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = path.join(root, 'web/crm.css');
-  const base = withoutBlock(fs.readFileSync(file, 'utf8')).replace(/\n+$/, '');
-  fs.writeFileSync(file, base + '\n\n' + generate() + '\n');
+  // Rules written after the block (old browser fallbacks) stay after it, otherwise the light rules would override them.
+  const css = fs.readFileSync(file, 'utf8'), a = css.indexOf(BEGIN);
+  const base = (a < 0 ? css : css.slice(0, a)).replace(/\n+$/, ''), tail = a < 0 ? '' : css.slice(css.indexOf(END, a) + END.length).trim();
+  fs.writeFileSync(file, base + '\n\n' + generate() + '\n' + (tail ? '\n' + tail + '\n' : ''));
   console.log('light mode written: ' + generate().split('\n').length + ' lines');
 }
