@@ -16,8 +16,9 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  const big=await measure('.crm-reception-grid>.crm-reception-primary'),small=await measure('.crm-reception-grid>.crm-reception-small');
  assert.equal(big.length,3);assert.equal(small.length,2);assert.equal(await page.locator('.crm-reception-grid>.crm-card').count(),5);
  // Wide screens: scanning stands alone in the top row beside the today numbers; the four daily tiles share one equal row below.
- if(viewport.width>1000){const [scan,...daily]=[...big,...small];for(const c of daily){assert.ok(Math.abs(c.height-daily[0].height)<1);assert.ok(Math.abs(c.y-daily[0].y)<1);assert.ok(Math.abs(c.width-daily[0].width)<1);}
-  const strip=await page.locator('.crm-reception-grid>.crm-today-strip').boundingBox();assert.ok(Math.abs(scan.y-strip.y)<1&&scan.y<daily[0].y&&scan.height<daily[0].height);assert.ok(Math.abs(scan.x-daily[3].x)<1&&scan.x>strip.x+strip.width,'scan tile is at the right end');}
+ if(viewport.width>1000){// One snapshot: the header weather loads late and may move the whole grid between two measurements.
+  const [strip,scan,...daily]=await page.locator('.crm-reception-grid>*').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));assert.equal(daily.length,4);for(const c of daily){assert.ok(Math.abs(c.height-daily[0].height)<1);assert.ok(Math.abs(c.y-daily[0].y)<1);assert.ok(Math.abs(c.width-daily[0].width)<1);}
+  assert.ok(Math.abs(scan.y-strip.y)<1&&scan.y<daily[0].y&&scan.height<daily[0].height);assert.ok(Math.abs(scan.x-daily[3].x)<1&&scan.x>strip.x+strip.width,'scan tile is at the right end');}
  else assert.ok(big[0].height>small[0].height);
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
  assert.equal(await page.getByRole('heading',{name:'Kontrola nedokončených predajov',exact:true}).count(),0);// owner tiles only
