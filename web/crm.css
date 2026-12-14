@@ -563,6 +563,8 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 .crm-account-panel .crm-idle-timer{min-width:4ch;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:#edf2fa}
 .crm-account-panel .crm-idle-timer[data-state=warn]{color:#f3ce89}.crm-account-panel .crm-idle-timer[data-state=danger]{color:#ff9ca8}
 .crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}.crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#ff9ca8}
+/* The button must never get narrower than its text; the weather and name day line shortens instead. */
+.crm-session-bar .crm-privacy{flex:0 0 auto}
 .crm-session-bar .crm-privacy,#crm-refresh{border-color:#ED0D5B99}
 .crm-session-bar .crm-privacy::before{content:"🔒 "}
 @media(max-width:640px){.crm-session-bar{width:100%;justify-content:space-between}.crm-account-panel{width:100%;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:10px 12px}.crm-account-panel .crm-idle{white-space:normal}.crm-account-panel #crm-logout{flex:1 1 100%}}
@@ -583,6 +585,8 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 .crm-main .crm-profile-head{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;padding:16px 20px}
 .crm-main .crm-profile-head h2{font-size:28px;margin:0 0 4px}
 .crm-main .crm-profile-head .crm-kv-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;padding:6px 0}
+/* Phone and e-mail each get the whole width, so an address does not break in the middle on a tablet. */
+.crm-main .crm-profile-head .crm-kv-group.crm-contact:not(.crm-owner-summary){grid-template-columns:minmax(0,1fr)}
 .crm-main .crm-profile-head .crm-contact .crm-kv-stack span,.crm-main .crm-profile-head .crm-contact .crm-kv-stack strong{font-size:15px;line-height:1.35}
 .crm-main .crm-profile-head .crm-profile-head-actions{gap:8px;margin-top:8px}
 .crm-main .crm-profile-head .crm-profile-head-actions .crm-profile-edit{min-height:40px;padding:6px 14px;font-size:15px}
@@ -1162,3 +1166,21 @@ html[data-theme=light] .home-shell{background:none}
 html[data-theme=light] .brand{box-shadow:0 0 0 1px #d9e0e9}
 html[data-theme=light] #crm-content svg text{fill:#3a475a}
 /* light:end */
+
+/* Older browsers (for example an old Chrome on a tablet) do not know color-mix(). There the whole declaration is lost,
+   including the border of a button. Plain colours for exactly those rules. Stays after the generated light block. */
+@supports not (color:color-mix(in srgb,red 50%,blue)){
+.crm-tile-icon,html[data-theme=light] .crm-tile-icon{background:transparent}
+.crm-reception-grid .crm-reception-action{background:#15243a}
+.crm-reception-action button{border-color:#6B7D95}
+.crm-catalogue-filters button[aria-pressed=true]{background:#233953}
+.crm-price-card{background:#15243a}
+.crm-main .crm-card .crm-profile-actions-row .crm-profile-go{border:1px solid var(--tile-accent);border-top-width:3px;background:#15243a}
+.crm-main .crm-card .crm-profile-actions-row .crm-profile-go:hover{background:#1c404a}
+html[data-theme=light] .crm-reception-grid .crm-reception-action{background:#fafbfc}
+html[data-theme=light] .crm-reception-action button{border-color:#acb6c3}
+html[data-theme=light] .crm-catalogue-filters button[aria-pressed=true]{background:#e7ecf3}
+html[data-theme=light] .crm-price-card{background:#fafbfc}
+html[data-theme=light][data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go{border:1px solid var(--tile-accent);border-top-width:3px;background:#fafbfc}
+html[data-theme=light][data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go:hover{background:#eef2f7}
+}
