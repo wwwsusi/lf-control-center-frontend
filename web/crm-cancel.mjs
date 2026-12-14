@@ -93,12 +93,16 @@ export function mountCancellation({root,api,role,date,onAuthFailure=()=>{},onCha
 // Cancelling a purchased service, pass or package from the client profile. The server offers it only while nothing was used.
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const day=v=>{const [y,m,d]=String(v).split('-').map(Number);return d+'. '+m+'. '+y;};
-export const purchaseCancelText=c=>['Zruší sa celý nákup z '+day(c.sold_on)+': '+c.names+'.','Klientke vráť '+eur(c.total)+' cez pokladňu.','Záznam ostane v histórii ako stornovaný a z tržieb sa odpočíta v deň nákupu.'];
-export const purchaseCancelRequest=(c,reason,requestId)=>cancellationRequest({kind:'SALE',id:c.sale_id,revision:c.revision,line_fingerprint:c.line_fingerprint},c.business_date,reason,requestId);
+export const purchaseCancelText=c=>c.visit_id
+ ?['Zruší sa vstup zo '+day(c.visit_on)+'.','Záznam ostane v histórii ako stornovaný.']
+ :['Zruší sa celý nákup z '+day(c.sold_on)+': '+c.names+'.',...(Number(c.entries)>0?['Zrušia sa aj zapísané vstupy z tohto nákupu (počet: '+Number(c.entries)+').']:[]),'Klientke vráť '+eur(c.total)+' cez pokladňu.','Záznam ostane v histórii ako stornovaný a z tržieb sa odpočíta v deň nákupu.'];
+export const purchaseCancelRequest=(c,reason,requestId)=>c.visit_id
+ ?cancellationRequest({kind:'VISIT',id:c.visit_id,revision:c.revision},c.business_date,reason,requestId)
+ :cancellationRequest({kind:'SALE',id:c.sale_id,revision:c.revision,line_fingerprint:c.line_fingerprint},c.business_date,reason,requestId);
 export function mountPurchaseCancellation({root,api,customer,purchase,onBack,onDone,onAuthFailure=()=>{}}){
  let live=true,busy=false,pending=null,reason='REFUND';const controller=new AbortController();
  function render(){
-  if(!live)return;const box=el('section',undefined,'crm-cancel crm-cancel-confirm');box.append(el('h2','Zrušiť nákup'),el('p',customer.name,'crm-note'));
+  if(!live)return;const box=el('section',undefined,'crm-cancel crm-cancel-confirm');box.append(el('h2',purchase.visit_id?'Zrušiť vstup':'Zrušiť nákup'),el('p',customer.name,'crm-note'));
   for(const line of purchaseCancelText(purchase))box.append(el('p',line));
   if(pending){
    const state=el('div');state.setAttribute('role','status');state.append(el('p',pending.message,'crm-note'));
@@ -119,7 +123,7 @@ export function mountPurchaseCancellation({root,api,customer,purchase,onBack,onD
    if(!live)return;
    if(data.operation?.state==='REJECTED'){const code=data.operation.result_code==='REJECTED'?'BUSINESS_REJECTED':data.operation.result_code;pending={message:purchaseErrorText(code),error:true};render();return;}
    if(data.operation?.state!=='COMPLETED'||data.projection?.status!=='CANCELLED')throw Error('UNVERIFIED');
-   pending=null;showToast({text:'Nákup bol zrušený · vráť '+eur(purchase.total)});onDone();
+   pending=null;showToast({text:purchase.visit_id?'Vstup bol zrušený':'Nákup bol zrušený · vráť '+eur(purchase.total)});onDone();
   }catch(error){
    if(!live||error?.name==='AbortError')return;
    if(error?.code==='AUTH_REQUIRED'){onAuthFailure(error.code);return;}

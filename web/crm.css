@@ -356,6 +356,9 @@
 /* Existing passes: add/edit buttons and form hints */
 .crm-main .crm-pass-add{margin-top:14px;align-self:flex-start}
 .crm-main .crm-pass-edit{justify-self:start}
+.crm-main .crm-history-cancel{margin:0;min-height:44px;white-space:nowrap;width:auto}
+.crm-main .crm-purchase-history td .crm-history-cancel{margin:6px 0 0;display:block;width:fit-content}
+@media (max-width:520px){.crm-main .crm-history li .crm-history-cancel{grid-column:1/-1;justify-self:start}}
 .crm-main .crm-pass-form select,.crm-main .crm-pass-form input{min-height:52px;font-size:18px}
 .crm-main .crm-pass-preview{font-weight:600;color:#64d8df;margin:0}
 .crm-main .crm-pass-form small{font-weight:400}
