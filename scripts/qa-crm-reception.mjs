@@ -15,9 +15,10 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  // Audit C1: three big daily tiles (scan, came to train, came to shop), the rest smaller.
  const big=await measure('.crm-reception-grid>.crm-reception-primary'),small=await measure('.crm-reception-grid>.crm-reception-small');
  assert.equal(big.length,3);assert.equal(small.length,2);assert.equal(await page.locator('.crm-reception-grid>.crm-card').count(),5);
- for(const group of [big,small])for(const c of group){assert.ok(Math.abs(c.height-group[0].height)<1||viewport.width<=1000);assert.ok(Math.abs(c.buttonBottom-group[0].buttonBottom)<1||viewport.width<=1000);}
- // The two small tiles share the second row, so they may be wider than a big tile; the big ones stay taller.
-assert.ok(big[0].height>small[0].height);
+ // Wide screens: scanning stands alone in the top row beside the today numbers; the four daily tiles share one equal row below.
+ if(viewport.width>1000){const [scan,...daily]=[...big,...small];for(const c of daily){assert.ok(Math.abs(c.height-daily[0].height)<1);assert.ok(Math.abs(c.y-daily[0].y)<1);assert.ok(Math.abs(c.width-daily[0].width)<1);}
+  const strip=await page.locator('.crm-reception-grid>.crm-today-strip').boundingBox();assert.ok(Math.abs(scan.y-strip.y)<1&&scan.y<daily[0].y&&scan.height<daily[0].height);assert.ok(Math.abs(scan.x-daily[3].x)<1&&scan.x>strip.x+strip.width,'scan tile is at the right end');}
+ else assert.ok(big[0].height>small[0].height);
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
  assert.equal(await page.getByRole('heading',{name:'Kontrola nedokončených predajov',exact:true}).count(),0);// owner tiles only
  if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.width>viewport.width*0.8,'navigation is one full-width segmented control');assert.ok(nav.y+nav.height<grid.y);}
