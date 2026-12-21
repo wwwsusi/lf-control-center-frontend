@@ -39,6 +39,15 @@ export function changes(weeks,key,allWeeks=weeks){
  const index=allWeeks.findIndex(w=>w.period_start===last.period_start),prev=index>0?allWeeks[index-1]:null,first=index>=0?allWeeks[0]:null;
  return {weekly:prev?percentChange(last[key],prev[key]):null,cumulative:first?percentChange(last[key],first[key]):null,latest:last.label,previous:prev?.label??null,first:first?.label??null};
 }
+// Same as changes(), but per month (owner request): the last selected month against the month before it in all data, and against the first month.
+// Months follow the Thursday rule of aggregateByMonth; a month with fewer than 4 weeks says so in its label, because it is not a full month.
+export function monthChanges(weeks,key,allWeeks=weeks){
+ const part=m=>m.label.split(' ')[0].slice(0,3)+(m.weeks<4?' ('+m.weeks+' týž.)':''),sel=aggregateByMonth(weeks),all=aggregateByMonth(allWeeks),last=sel.at(-1);
+ if(!last)return {weekly:null,cumulative:null,latest:null,previous:null,first:null,rows:[['Zmena mesačná',null,''],['Zmena kum',null,'']]};
+ const index=all.findIndex(m=>m.key===last.key),prev=index>0?all[index-1]:null,first=index>0?all[0]:null;
+ const weekly=prev?percentChange(last[key],prev[key]):null,cumulative=first?percentChange(last[key],first[key]):null;
+ return {weekly,cumulative,latest:part(last),previous:prev?part(prev):null,first:first?part(first):null,rows:[['Zmena mesačná',weekly,prev?part(last)+' / '+part(prev):''],['Zmena kum',cumulative,first?part(last)+' / '+part(first):'']]};
+}
 const weekdayIndex=date=>(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
 export function dailySeries(facts,weeks){
  const win=new Map(weeks.map(w=>[w.period_start,w]));
