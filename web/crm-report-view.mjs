@@ -80,7 +80,7 @@ export function aggregateByMonth(weeks){
  for(const w of weeks){const key=monthKeyOfWeek(w.period_start);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w);}
  return [...groups.entries()].sort(([a],[b])=>a<b?-1:1).map(([key,rows])=>{
   const sum=name=>rows.every(r=>finite(r[name]))?rows.reduce((n,r)=>n+r[name],0):null;
-  return {key,label:monthLabel(key),weeks:rows.length,visits:sum('visits'),membership:sum('membership'),single:sum('single'),multisport:sum('multisport'),total:sum('total'),productUnits:sum('productUnits'),trainingUnits:sum('trainingUnits'),passUnits:sum('passUnits')};
+  return {key,label:monthLabel(key),weeks:rows.length,visits:sum('visits'),membership:sum('membership'),single:sum('single'),multisport:sum('multisport'),total:sum('total'),cost:sum('cost'),profit:sum('profit'),sales:sum('sales'),reach:sum('reach'),igReach:sum('igReach'),productUnits:sum('productUnits'),trainingUnits:sum('trainingUnits'),passUnits:sum('passUnits')};
  });
 }
 export function visitsSeries(weeks,daily,grain){
@@ -180,6 +180,7 @@ export function kpiCard({title,value,note,hint,change,neutral=false}){
 // Charts are drawn at the real pixel width of their container (ResizeObserver), so text keeps a constant 12 px
 // whatever the card width is, and value labels are shown whenever they fit without overlapping.
 const CHAR_W=7; // average glyph width in px at 12 px Inter (digits)
+const ROT_CHAR_W=8.4; // bold digits and the thin gap in 11 156 are wider than the average glyph; vertical numbers need this much headroom
 const LABEL_CHAR_W=6.4; // letters are narrower than digits
 export const formatNumberRound=v=>finite(v)?nf().format(Math.round(v)):'N/A';
 // Short form for small charts: 64, 153, 1,5k, 2,2k.
@@ -208,13 +209,14 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
   // Numbers are written flat above the bar when they all fit; otherwise (3 bars next to each other, many weeks)
   // every number of this chart is written vertically above its bar, and a very narrow screen scrolls sideways
   // instead of letting numbers overlap.
-  const flatSlot=(W0-padL-padR)/Math.max(labels.length,1),flatRoom=stacked?flatSlot-2:flatSlot*0.7/group,flat=(stacked?[...sumTexts]:[...texts]).every(t=>t.length*CHAR_W+2<=flatRoom);
-  const rotated=!flat&&longest>0,needW=padL+padR+Math.max(labels.length,1)*(group*MIN_BAR/0.7),W=rotated?Math.max(W0,Math.ceil(needW)):W0;
-  const padT=rotated?Math.min(110,longest*CHAR_W+12):24,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
+  const flatSlot=(W0-padL-padR)/Math.max(labels.length,1),flatRoom=stacked||group===1?flatSlot-2:flatSlot*0.7/group,flat=(stacked?[...sumTexts]:[...texts]).every(t=>t.length*CHAR_W+2<=flatRoom);
+  const minBar=compact?12:MIN_BAR,needW=padL+padR+Math.max(labels.length,1)*(group*minBar/0.7),rotated=!flat&&longest>0&&(!compact||needW<=W0+2),W=rotated&&!compact?Math.max(W0,Math.ceil(needW)):W0; // small charts never scroll: they drop the numbers (hover shows them) when 12 px per bar is not available
+  const padT=rotated?Math.min(130,Math.ceil(longest*ROT_CHAR_W)+14):24,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
   const innerW=W-padL-padR,svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':ariaLabel,class:'crm-chart-svg'});
   if(W>W0)svg.style.width=W+'px';
   wrap.style.overflowX=W>W0?'auto':'';
   ticks.forEach((t,i)=>{const yy=y(t);svg.append(svgNode('line',{x1:padL,x2:W-padR,y1:yy,y2:yy,class:'crm-chart-grid'}),svgNode('text',{x:padL-6,y:yy+4,'text-anchor':'end',class:'crm-chart-axis'},tickText[i]));});
+  if(!all.length){svg.append(svgNode('text',{x:padL+innerW/2,y:padT+innerH/2,'text-anchor':'middle',class:'crm-chart-na'},'N/A · údaje zatiaľ nemáme'));wrap.replaceChildren(...(series.length>1?[legend]:[]),svg);return;}
   const slot=innerW/Math.max(labels.length,1),useShort=shortLabels&&Math.max(...labels.map(l=>String(l).length))*LABEL_CHAR_W+8>slot,shown=useShort?shortLabels:labels,labelW=Math.max(...shown.map(l=>String(l).length))*LABEL_CHAR_W+8,every=Math.max(1,Math.ceil(labelW/slot)),bar=Math.max(2,Math.min(56,slot*0.7/group));
   const fits=(text,room)=>text.length*CHAR_W+2<=room;
   // Writes one value above (or, for a negative bar, below) its bar: flat if the chart is flat, else vertical.
@@ -228,7 +230,7 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
    let stack=0;
    series.forEach((s,k)=>{
     const val=s.values[i],x=stacked?x0-bar/2:x0-(group*bar)/2+k*bar;
-    if(!finite(val)){const nx=x+bar/2,ny=y(0)-4;svg.append(rotated&&bar<28?svgNode('text',{x:nx+4,y:ny,transform:'rotate(-90 '+(nx+4)+' '+ny+')','text-anchor':'start',class:'crm-chart-na'},'N/A'):svgNode('text',{x:nx,y:ny,'text-anchor':'middle',class:'crm-chart-na'},'N/A'));return;}
+    if(!finite(val)){const nx=x+bar/2,ny=y(0)-4;svg.append(bar<28?svgNode('text',{x:nx+4,y:ny,transform:'rotate(-90 '+(nx+4)+' '+ny+')','text-anchor':'start',class:'crm-chart-na'},'N/A'):svgNode('text',{x:nx,y:ny,'text-anchor':'middle',class:'crm-chart-na'},'N/A'));return;}
     const top=stacked?stack+val:val,base=stacked?stack:0,yTop=y(Math.max(top,base)),yBase=y(Math.min(top,base)),h=Math.max(1,yBase-yTop);
     const rect=svgNode('rect',{x,y:yTop,width:bar,height:h,rx:3,fill:s.colors?.[i]??s.color});rect.append(svgNode('title',{},label+' · '+s.name+': '+format(val)));svg.append(rect);
     const text=vf(val);
