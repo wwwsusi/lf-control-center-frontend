@@ -45,7 +45,8 @@ export function mountStock({root,api,onAuthFailure=()=>{}}){
   show(...[head,actions,hint,row(filter),empty??ul].filter(Boolean));
  }
  // One form for all owner records. kind: RECEIPT, COUNT, SAMPLE (tasting or write-off chosen inside).
- function form(kind,productId=null,back=()=>list()){
+ function form(kind,productId=null,fromDetail=false){
+  const back=fromDetail?()=>detail(productId):()=>list();
   if(busy||pending)return;notice.textContent='';
   const titles={RECEIPT:'Dorazil tovar',COUNT:'Inventúra',SAMPLE:'Ochutnávka alebo odpis'};
   const box=el('form',undefined,'crm-stock-form');box.noValidate=true;
@@ -82,7 +83,8 @@ export function mountStock({root,api,onAuthFailure=()=>{}}){
    const out=movementPayload(k,select.value,{quantity:qty.value,price:price?.value,supplier:supplier?.value,note:note?.value});
    if(out.error){error.textContent=out.error;return;}error.textContent='';
    const name=productLabel(items.find(i=>i.id===select.value));
-   begin('RECORD_STOCK_MOVEMENT',out.payload,()=>load('Uložené: '+KIND_LABEL[k]+' · '+name+'.'));
+   const saved='Uložené: '+KIND_LABEL[k]+' · '+name+'.',savedId=select.value;
+   begin('RECORD_STOCK_MOVEMENT',out.payload,fromDetail?()=>{load().then(()=>detail(savedId,saved));}:()=>load(saved));
   }
   show(box);(productId?qty:select).focus();
  }
@@ -101,8 +103,7 @@ export function mountStock({root,api,onAuthFailure=()=>{}}){
     begin('SET_STOCK_MINIMUM',{product_id:id,min_quantity:v},()=>{load().then(()=>detail(id,'Minimum je uložené.'));});};
    minBox.addEventListener('submit',e=>{e.preventDefault();saveMin();});
    minBox.append(minLabel,minError,row(button('Uložiť minimum',saveMin,'crm-stock-minor')));
-   const again=()=>detail(id);
-   const actions=row(button('Dorazil tovar',()=>form('RECEIPT',id,again),'crm-stock-main'),button('Inventúra',()=>form('COUNT',id,again),'crm-stock-other'),button('Ochutnávka alebo odpis',()=>form('SAMPLE',id,again),'crm-stock-other'));
+   const actions=row(button('Dorazil tovar',()=>form('RECEIPT',id,true),'crm-stock-main'),button('Inventúra',()=>form('COUNT',id,true),'crm-stock-other'),button('Ochutnávka alebo odpis',()=>form('SAMPLE',id,true),'crm-stock-other'));
    const hist=el('ul',undefined,'crm-stock-history');
    for(const m of out.items){const li=el('li',historyText(m,unit));li.dataset.kind=m.kind;hist.append(li);}
    show(head,actions,minBox,el('h3','História pohybov'),out.items.length?hist:el('p','Zatiaľ bez pohybu.','crm-note'),

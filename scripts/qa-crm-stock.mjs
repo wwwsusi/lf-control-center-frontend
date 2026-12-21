@@ -96,6 +96,10 @@ try{
    await page.getByLabel('Minimum (pod ním sa ukáže „Dochádza“)').fill('8');await page.getByRole('button',{name:'Uložiť minimum'}).click();
    await expect(page.getByText('Minimum je uložené.')).toBeVisible();
    assert.deepEqual(writes[3],{request_id:writes[3].request_id,operation_type:'SET_STOCK_MINIMUM',payload:{product_id:id(2),min_quantity:'8'}});
+   // Saving from the product detail returns to that detail, not to the list.
+   await page.getByRole('button',{name:'Dorazil tovar'}).click();await page.getByLabel('Počet kusov, ktoré dorazili').fill('2');await page.getByRole('button',{name:'Uložiť'}).click();
+   await expect(page.getByText(/Uložené: Dorazil tovar/)).toBeVisible();await expect(page.getByRole('heading',{name:'História pohybov'})).toBeVisible();
+   assert.deepEqual(writes[4].payload,{product_id:id(2),kind:'RECEIPT',quantity:'2'});
    assert.equal(new Set(writes.map(w=>w.request_id)).size,writes.length);
   }
   assert.deepEqual(errors,[]);await page.close();
