@@ -19,6 +19,8 @@
 .crm-main .crm-stock button.crm-stock-open[data-tone=warning]{--tile-accent:#f5cb77}
 .crm-main .crm-stock button.crm-stock-open[data-tone=danger]{--tile-accent:#ff8a8a}
 .crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df;border-top-color:var(--tile-accent)}
+.crm-main .crm-stock-open .crm-stock-name{min-height:3.75em}
+.crm-main .crm-stock-meta-line{display:block}
 .crm-main .crm-stock-name{font:600 19px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
 .crm-main .crm-stock-open .crm-stock-badge{max-width:100%;white-space:normal}
 .crm-main .crm-stock-qty{font:600 clamp(24px,2vw,28px)/1.1 Inter,sans-serif;margin:0;overflow-wrap:anywhere}
