@@ -198,26 +198,43 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
  const all=series.flatMap(s=>s.values.filter(finite)),sums=stacked?labels.map((_,i)=>series.every(s=>finite(s.values[i]))?series.reduce((n,s)=>n+s.values[i],0):null):[];
  const scale=niceScale(all.length?Math.min(...all):0,Math.max(1,...sums.filter(finite),...all)),min=scale.min,span=(scale.max-scale.min)||1;
  const ticks=[];for(let t=scale.min;t<=scale.max+scale.step/2;t+=scale.step)ticks.push(Math.round(t*100)/100);
- const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=8,padT=24,padB=28,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
- const draw=W=>{
+ const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=8,padB=28;
+ // Value texts of the bars (and of the column totals when stacked), used to decide how to write them.
+ const texts=series.flatMap(s=>s.values.filter(finite).map(v=>vf(v))),sumTexts=sums.filter(finite).map(v=>vf(v));
+ const longest=Math.max(0,...texts.map(t=>t.length),...sumTexts.map(t=>t.length));
+ const group=stacked?1:series.length,MIN_BAR=14; // 14 px is the narrowest bar that can carry a 12 px vertical number
+ const draw=W0=>{
+  // Numbers are written flat above the bar when they all fit; otherwise (3 bars next to each other, many weeks)
+  // every number of this chart is written vertically above its bar, and a very narrow screen scrolls sideways
+  // instead of letting numbers overlap.
+  const flatSlot=(W0-padL-padR)/Math.max(labels.length,1),flatRoom=stacked?flatSlot-2:flatSlot*0.7/group,flat=(stacked?[...sumTexts]:[...texts]).every(t=>t.length*CHAR_W+2<=flatRoom);
+  const rotated=!flat&&longest>0,needW=padL+padR+Math.max(labels.length,1)*(group*MIN_BAR/0.7),W=rotated?Math.max(W0,Math.ceil(needW)):W0;
+  const padT=rotated?Math.min(110,longest*CHAR_W+12):24,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
   const innerW=W-padL-padR,svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':ariaLabel,class:'crm-chart-svg'});
+  if(W>W0)svg.style.width=W+'px';
+  wrap.style.overflowX=W>W0?'auto':'';
   ticks.forEach((t,i)=>{const yy=y(t);svg.append(svgNode('line',{x1:padL,x2:W-padR,y1:yy,y2:yy,class:'crm-chart-grid'}),svgNode('text',{x:padL-6,y:yy+4,'text-anchor':'end',class:'crm-chart-axis'},tickText[i]));});
-  const slot=innerW/Math.max(labels.length,1),useShort=shortLabels&&Math.max(...labels.map(l=>String(l).length))*LABEL_CHAR_W+8>slot,shown=useShort?shortLabels:labels,labelW=Math.max(...shown.map(l=>String(l).length))*LABEL_CHAR_W+8,every=Math.max(1,Math.ceil(labelW/slot)),group=stacked?1:series.length,bar=Math.max(2,Math.min(56,slot*0.7/group));
+  const slot=innerW/Math.max(labels.length,1),useShort=shortLabels&&Math.max(...labels.map(l=>String(l).length))*LABEL_CHAR_W+8>slot,shown=useShort?shortLabels:labels,labelW=Math.max(...shown.map(l=>String(l).length))*LABEL_CHAR_W+8,every=Math.max(1,Math.ceil(labelW/slot)),bar=Math.max(2,Math.min(56,slot*0.7/group));
   const fits=(text,room)=>text.length*CHAR_W+2<=room;
+  // Writes one value above (or, for a negative bar, below) its bar: flat if the chart is flat, else vertical.
+  const put=(text,cx,yTop,yBase,neg,room)=>{
+   if(rotated){const t=svgNode('text',{x:cx+4,y:neg?yBase+5:yTop-5,transform:'rotate(-90 '+(cx+4)+' '+(neg?yBase+5:yTop-5)+')','text-anchor':neg?'end':'start',class:'crm-chart-value'},text);svg.append(t);}
+   else if(fits(text,room))svg.append(svgNode('text',{x:cx,y:neg?yBase+14:yTop-6,'text-anchor':'middle',class:'crm-chart-value'},text));
+  };
   labels.forEach((label,i)=>{
    const x0=padL+slot*i+slot/2;
    if(bands.includes(i))svg.append(svgNode('rect',{x:padL+slot*i,y:padT,width:slot,height:innerH,class:'crm-chart-band'}));
    let stack=0;
    series.forEach((s,k)=>{
     const val=s.values[i],x=stacked?x0-bar/2:x0-(group*bar)/2+k*bar;
-    if(!finite(val)){svg.append(svgNode('text',{x:x+bar/2,y:y(0)-4,'text-anchor':'middle',class:'crm-chart-na'},'N/A'));return;}
+    if(!finite(val)){const nx=x+bar/2,ny=y(0)-4;svg.append(rotated&&bar<28?svgNode('text',{x:nx+4,y:ny,transform:'rotate(-90 '+(nx+4)+' '+ny+')','text-anchor':'start',class:'crm-chart-na'},'N/A'):svgNode('text',{x:nx,y:ny,'text-anchor':'middle',class:'crm-chart-na'},'N/A'));return;}
     const top=stacked?stack+val:val,base=stacked?stack:0,yTop=y(Math.max(top,base)),yBase=y(Math.min(top,base)),h=Math.max(1,yBase-yTop);
     const rect=svgNode('rect',{x,y:yTop,width:bar,height:h,rx:3,fill:s.colors?.[i]??s.color});rect.append(svgNode('title',{},label+' · '+s.name+': '+format(val)));svg.append(rect);
     const text=vf(val);
     if(stacked){if(h>=16&&fits(text,bar))svg.append(svgNode('text',{x:x+bar/2,y:yTop+h/2+4,'text-anchor':'middle',class:'crm-chart-seg'},text));stack+=val;}
-    else if(fits(text,group===1?slot-2:bar))svg.append(svgNode('text',{x:x+bar/2,y:val<0?yBase+14:yTop-6,'text-anchor':'middle',class:'crm-chart-value'},text));
+    else put(text,x+bar/2,yTop,yBase,val<0,group===1?slot-2:bar);
    });
-   if(stacked&&finite(sums[i])){const text=vf(sums[i]);if(fits(text,slot-2))svg.append(svgNode('text',{x:x0,y:y(sums[i])-6,'text-anchor':'middle',class:'crm-chart-value'},text));}
+   if(stacked&&finite(sums[i])){const yt=y(sums[i]);put(vf(sums[i]),x0,yt,yt,false,slot-2);}
    if(i%every===0)svg.append(svgNode('text',{x:x0,y:H-8,'text-anchor':'middle',class:'crm-chart-axis'},shown[i]));
   });
   wrap.replaceChildren(...(series.length>1?[legend]:[]),svg);
