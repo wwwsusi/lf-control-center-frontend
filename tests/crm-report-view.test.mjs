@@ -99,12 +99,12 @@ const sheet=[[40,'2026-09-28',216,1472.5,18,21,11],[41,'2026-10-05',242,2234.9,2
 test('table reproduces the original report: changes follow the selected metric',()=>{
  const weeks=weekModel(sheet);
  const model=tableModel(weeks,[],'week','passUnits');
- assert.deepEqual(model.rows.map(r=>r.label),['W40','W41','W42','W43','W44']);
- assert.deepEqual(model.rows[0].values,{visits:216,total:1472.5,productUnits:18,trainingUnits:21,passUnits:11});
- assert.equal(model.rows[0].changePrev,null);assert.equal(model.rows[0].changeFirst,0);
+ assert.deepEqual(model.rows.map(r=>r.label),['W44','W43','W42','W41','W40']);   // newest week first
+ assert.deepEqual(model.rows[4].values,{visits:216,total:1472.5,productUnits:18,trainingUnits:21,passUnits:11});
+ assert.equal(model.rows[4].changePrev,null);assert.equal(model.rows[4].changeFirst,0);
  const prev=model.rows.map(r=>r.changePrev===null?null:Math.round(r.changePrev*100)/100),first=model.rows.map(r=>Math.round(r.changeFirst*100)/100);
- assert.deepEqual(prev,[null,45.45,12.5,5.56,-36.84]);
- assert.deepEqual(first,[0,45.45,63.64,72.73,9.09]);
+ assert.deepEqual(prev,[-36.84,5.56,12.5,45.45,null]);
+ assert.deepEqual(first,[9.09,72.73,63.64,45.45,0]);
  assert.deepEqual(model.headers,{prev:'Zmena týždenná',first:'Zmena kum'});
  assert.match(model.note,/Zmena kum = oproti W40/);
  assert.equal(tableModel(weeks,[],'week','visits').metricKey,'visits');
@@ -114,14 +114,14 @@ test('table reproduces the original report: changes follow the selected metric',
 test('table in month grain sums whole weeks; in day grain only visits exist',()=>{
  const weeks=weekModel(sheet.concat([row(45,'2026-11-02',{visits:285,report_value:2110.3,product_units:16,training_units:42,pass_units:10})]));
  const months=tableModel(weeks,[],'month','visits');
- assert.deepEqual(months.rows.map(r=>[r.label,r.values.visits,r.values.passUnits]),[['október 2026',1195,76],['november 2026',285,10]]);
+ assert.deepEqual(months.rows.map(r=>[r.label,r.values.visits,r.values.passUnits]),[['november 2026',285,10],['október 2026',1195,76]]);
  assert.equal(months.headers.prev,'Zmena mesačná');
- assert.equal(Math.round(months.rows[1].changePrev*100)/100,Math.round((285-1195)/1195*10000)/100);
+ assert.equal(Math.round(months.rows[0].changePrev*100)/100,Math.round((285-1195)/1195*10000)/100);
  const daily=[{date:'2026-10-26',label:'26.10.2026',value:51,weekend:false},{date:'2026-10-31',label:'31.10.2026',value:20,weekend:true}];
  const days=tableModel(weeks,daily,'day','passUnits');
  assert.equal(days.metricKey,'visits');
  assert.deepEqual(days.columns.map(c=>c.key),['visits']);
- assert.deepEqual(days.rows.map(r=>r.label),['Po 26.10','So 31.10']);
+ assert.deepEqual(days.rows.map(r=>r.label),['So 31.10','Po 26.10']);
  assert.equal(days.headers.prev,'Zmena denná');
 });
 
@@ -162,8 +162,8 @@ test('day-grain table gains the three entry types and lets the change follow any
  assert.equal(tableMetricsFor('week').length,5);
  const model=tableModel(weeks,daily,'day','membershipEntries',mix);
  assert.equal(model.metricKey,'membershipEntries');
- assert.deepEqual(model.rows[1].values,{visits:43,membershipEntries:20,singleEntries:15,multisportEntries:8});
- assert.equal(Math.round(model.rows[1].changePrev*100)/100,-33.33);
+ assert.deepEqual(model.rows[0].values,{visits:43,membershipEntries:20,singleEntries:15,multisportEntries:8});
+ assert.equal(Math.round(model.rows[0].changePrev*100)/100,-33.33);
  assert.equal(tableModel(weeks,daily,'day','membershipEntries').metricKey,'visits');   // without daily mix only visits exist
 });
 
@@ -188,14 +188,14 @@ test('table rows of a short selection still get their change from the full histo
  assert.equal(Math.round(only45.rows[0].changeFirst*100)/100,Math.round((285-216)/216*10000)/100);
  assert.match(only45.note,/Zmena kum = oproti W40/);
  const w42to44=tableModel(all.slice(2,5),[],'week','passUnits',[],{weeks:all});
- assert.deepEqual(w42to44.rows.map(r=>r.label),['W42','W43','W44']);
- assert.equal(Math.round(w42to44.rows[0].changePrev*100)/100,12.5);          // W42 vs W41, although W41 is not shown
- assert.equal(Math.round(w42to44.rows[0].changeFirst*100)/100,63.64);        // vs W40
+ assert.deepEqual(w42to44.rows.map(r=>r.label),['W44','W43','W42']);
+ assert.equal(Math.round(w42to44.rows[2].changePrev*100)/100,12.5);          // W42 vs W41, although W41 is not shown
+ assert.equal(Math.round(w42to44.rows[2].changeFirst*100)/100,63.64);        // vs W40
  const fullDaily=[{date:'2026-10-26',label:'26.10.2026',value:51,weekend:false},{date:'2026-10-27',label:'27.10.2026',value:43,weekend:false},{date:'2026-10-28',label:'28.10.2026',value:38,weekend:false}];
  const day=tableModel(all,fullDaily.slice(1,3),'day','visits',[],{weeks:all,daily:fullDaily});
- assert.deepEqual(day.rows.map(r=>r.label),['Ut 27.10','St 28.10']);
- assert.equal(Math.round(day.rows[0].changePrev*100)/100,Math.round((43-51)/51*10000)/100);
- assert.equal(Math.round(day.rows[1].changeFirst*100)/100,Math.round((38-51)/51*10000)/100);
+ assert.deepEqual(day.rows.map(r=>r.label),['St 28.10','Ut 27.10']);
+ assert.equal(Math.round(day.rows[1].changePrev*100)/100,Math.round((43-51)/51*10000)/100);
+ assert.equal(Math.round(day.rows[0].changeFirst*100)/100,Math.round((38-51)/51*10000)/100);
 });
 
 test('compact number format keeps small chart labels short',()=>{

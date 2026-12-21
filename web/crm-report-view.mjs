@@ -123,6 +123,7 @@ export function tableModel(weeks,daily,grain,metric,dailyMixRows=[],context={}){
  const metricKey=columns.some(m=>m.key===metric)?metric:'visits';
  const out=[];
  full.forEach((r,i)=>{if(!shown.has(r.id))return;out.push({label:r.label,values:Object.fromEntries(columns.map(c=>[c.key,r[c.key]??null])),changePrev:i===0?null:percentChange(r[metricKey],full[i-1][metricKey]),changeFirst:percentChange(r[metricKey],full[0][metricKey])});});
+ out.reverse(); // newest first; full is ordered by period_start, so year boundaries sort correctly; changes were computed above
  const words=GRAIN_WORDS[grain]??GRAIN_WORDS.week;
  return {rows:out,columns,metricKey,headers:{prev:'Zmena '+words.adj,first:'Zmena kum'},note:'Zmena '+words.adj+' = oproti predchádzajúcemu '+(grain==='month'?'mesiacu':grain==='day'?'dňu':'týždňu')+'; Zmena kum = oproti '+(full[0]?.label??'prvému riadku')+'. Oba stĺpce sa vzťahujú na ukazovateľ vybraný nad tabuľkou. N/A = chýbajúci alebo nulový základ.',firstLabel:full[0]?.label??null};
 }
