@@ -1186,6 +1186,22 @@ html[data-theme=light] .crm-pack-field span{color:var(--muted)}
 html[data-theme=light] .crm-pack-table th{color:var(--muted)}
 html[data-theme=light] .crm-pack-table th,html[data-theme=light] .crm-pack-table td{border-bottom:1px solid #6d7b9259}
 html[data-theme=light] .crm-pack-pilot{border:1px solid var(--pink)}
+html[data-theme=light] .crm-main .crm-stock .crm-note{color:var(--muted)}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-main{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open{border:1px solid #acb5c4;background:#fafbfc;color:var(--text)}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df}
+html[data-theme=light] .crm-main .crm-stock-meta{color:var(--muted)}
+html[data-theme=light] .crm-main .crm-stock-badge{border:1px solid #667c99;background:#e1e7ef;color:#131f2f}
+html[data-theme=light] .crm-main .crm-stock-badge[data-tone=success]{border-color:#4db381;background:#e5f5ef;color:#1a6b3f}
+html[data-theme=light] .crm-main .crm-stock-badge[data-tone=warning]{border-color:#f5cb77;background:#f3efe7;color:#7b550a}
+html[data-theme=light] .crm-main .crm-stock-badge[data-tone=danger]{border-color:#b34d4d;background:#f4e7e9;color:#131f2f}
+html[data-theme=light] .crm-main .crm-stock-badge[data-tone=neutral]{border-color:#667c99;background:#e1e7ef;color:#3e5b84}
+html[data-theme=light] .crm-main .crm-stock-label{color:var(--muted)}
+html[data-theme=light] .crm-main .crm-stock-choice [aria-checked=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
+html[data-theme=light] .crm-main .crm-stock-error{color:#b30f0f}
+html[data-theme=light] .crm-main .crm-stock-min{border-top:1px solid #a6b6c9}
+html[data-theme=light] .crm-main .crm-stock-history li{border:1px solid #a6b6c9}
 html[data-theme=light] .home-shell{background:none}
 html[data-theme=light] .brand{box-shadow:0 0 0 1px #d9e0e9}
 html[data-theme=light] #crm-content svg text{fill:#3a475a}
