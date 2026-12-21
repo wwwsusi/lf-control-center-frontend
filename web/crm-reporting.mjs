@@ -1,5 +1,5 @@
 import {weekContextRows,fetchWeather,weekdayName,RAIN_DAY_MM} from './crm-report-context.mjs';
-import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,normalizeFacts,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
+import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,aggregateByMonth,normalizeFacts,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
 import {selectHistoricalPeriods,liveReportingRanges,mergeLiveReports,historicalPeriods,partialVisitRows} from './crm-report-history.mjs';
 import {renderSocial,validateSocialReport,socialWeeks,SOCIAL_COLORS} from './crm-social.mjs';
 // Owner-only live CRM reporting. The backend independently enforces OWNER_ADMIN and UAT denial.
@@ -110,7 +110,11 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   weekSelect.onchange=()=>{const v=weekSelect.value;if(v==='all'){range=monthSel?monthRange(monthSel):{from:first.period_start,to:currentMonth().to};load();}else{const w=allWeeks.find(x=>'w'+x.week===v);if(w){range={from:w.period_start,to:w.period_end};load();}}};
   const form=node('form',undefined,'crm-report-period'),fromLabel=node('label','Od'),from=node('input'),toLabel=node('label','Do'),to=node('input'),submit=node('button','Zobraziť obdobie'),notice=node('p',undefined,'crm-error');
   for(const [input,value,label] of [[from,range.from,fromLabel],[to,range.to,toLabel]]){input.type='date';input.required=true;input.value=value;label.append(input);}submit.type='submit';notice.setAttribute('role','alert');form.append(fromLabel,toLabel,submit,notice);form.onsubmit=event=>{event.preventDefault();const error=reportingPeriodError(from.value,to.value);if(error){notice.textContent=error;return;}range={from:from.value,to:to.value};load();};
-  period.append(monthLabel,weekLabel,form);bar.append(nav,period);root.append(bar);
+  // Overview only: one drop-down in front of the others switches every chart of the screen between weeks and months.
+  const grainLabel=node('label'),grainSelect=node('select');grainSelect.setAttribute('aria-label','Mesiace alebo týždne');grainLabel.append(node('span','Mesiace alebo týždne','crm-sr-only'),grainSelect);
+  grainSelect.append(optionFor('week','Týždne'),optionFor('month','Mesiace'));grainSelect.value=timeGrain==='month'?'month':'week';
+  grainSelect.onchange=()=>{timeGrain=grainSelect.value;draw();};
+  period.append(...(selectedSection==='overview'?[grainLabel]:[]),monthLabel,weekLabel,form);bar.append(nav,period);root.append(bar);
   if(selectedSection==='social'){period.hidden=true;drawSocial();return;}
   const sources=new Map((snapshot.week_sources??[]).map(s=>[s.week,s.source_kind]));
   // Explanatory notes live in the tooltip of one short status chip instead of paragraphs above the data.
@@ -152,7 +156,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   if(section==='overview'&&(weeks.length||visitWeeks.length)){
    // Part 1: each box gets the chart of the same metric directly under it.
    const minis=[[[['Návštevy po týždňoch','visits',SERIES_COLORS.visits]],formatCount,undefined,formatCount,'Návštevy po týždňoch'],[[['Predaj a MultiSport po týždňoch','total',SERIES_COLORS.sales]],formatEuro,formatEuroShort,formatCompactNumber,'Predaj a MultiSport po týždňoch'],[[['Náklady','cost',SERIES_COLORS.cost],['Zisk','profit',SERIES_COLORS.profit]],formatEuro,formatEuroShort,formatCompactNumber,'Náklady a zisk po týždňoch'],[[['Facebook','reach',SOCIAL_COLORS.facebook],['Instagram','igReach',SOCIAL_COLORS.instagram]],formatCount,undefined,formatCount,'Dosah sociálnych sietí po týždňoch']];
-   cards.replaceChildren(...[...cards.children].map((card,i)=>{const [defs,format,axisFormat,valueFormat,label]=minis[i],src=defs[0][1]==='visits'?visitWeeks:weeks,col=node('div',undefined,'crm-kpi-col'),box=node('div',undefined,'crm-chart-card crm-mini-chart');box.append(columnChart({labels:src.map(w=>w.label),series:defs.map(([name,key,color])=>({name,color,values:src.map(w=>w[key])})),format,axisFormat,valueFormat,ariaLabel:label,size:'compact'}));col.append(card,box);return col;}));
+   cards.replaceChildren(...[...cards.children].map((card,i)=>{const [defs,format,axisFormat,valueFormat,label]=minis[i],monthly=timeGrain==='month',src0=defs[0][1]==='visits'?visitWeeks:weeks,src=monthly?aggregateByMonth(src0).map(m=>({...m,label:m.label})):src0,col=node('div',undefined,'crm-kpi-col'),box=node('div',undefined,'crm-chart-card crm-mini-chart');box.append(columnChart({labels:src.map(w=>w.label),series:defs.map(([name,key,color])=>({name,color,values:src.map(w=>w[key])})),format,axisFormat,valueFormat,ariaLabel:label,size:'compact'}));col.append(card,box);return col;}));
   }
   if(section==='catalogue'){
    const units=sum('product_units');
