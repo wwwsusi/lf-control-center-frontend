@@ -1,6 +1,6 @@
 /* Sklad (owner only). Type and sizes follow 22_CRM §19: main action 88px, other buttons 56px, record upkeep 44px;
    radii 8/12/20 only; pink only for the main action and the selected filter; every status colour comes with words. */
-.crm-main .crm-stock{font:var(--rc-text);max-width:1200px}
+.crm-main .crm-stock{font:var(--rc-text);max-width:1700px}
 .crm-main .crm-stock h2{font:var(--rc-page);margin:8px 0 12px}
 .crm-main .crm-stock h3{font:var(--rc-box);margin:24px 0 12px}
 .crm-main .crm-stock .crm-note{font:var(--rc-meta);color:var(--muted);margin:8px 0}
@@ -19,9 +19,9 @@
 .crm-main .crm-stock button.crm-stock-open[data-tone=warning]{--tile-accent:#f5cb77}
 .crm-main .crm-stock button.crm-stock-open[data-tone=danger]{--tile-accent:#ff8a8a}
 .crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df;border-top-color:var(--tile-accent)}
-.crm-main .crm-stock-name{font:600 22px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
+.crm-main .crm-stock-name{font:600 19px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
 .crm-main .crm-stock-open .crm-stock-badge{max-width:100%;white-space:normal}
-.crm-main .crm-stock-qty{font:600 clamp(28px,2.6vw,36px)/1.1 Inter,sans-serif;margin:0;overflow-wrap:anywhere}
+.crm-main .crm-stock-qty{font:600 clamp(24px,2vw,28px)/1.1 Inter,sans-serif;margin:0;overflow-wrap:anywhere}
 .crm-main .crm-stock-meta{color:var(--muted);font:var(--rc-meta);overflow-wrap:anywhere}
 .crm-main .crm-stock-badge{display:inline-block;font:600 15px/1.3 Inter,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #8395ad;background:#233953;color:#f6f8fd;white-space:nowrap}
 .crm-main .crm-stock-badge[data-tone=success]{border-color:#82d5ad;background:#173a2c;color:#c9f2dc}
@@ -44,6 +44,7 @@
 .crm-main .crm-stock-min{border-top:1px solid #465a73;padding-top:16px;margin-top:8px}
 .crm-main .crm-stock-history{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .crm-main .crm-stock-history li{border:1px solid #465a73;border-radius:var(--r-s);padding:12px 16px;overflow-wrap:anywhere}
-@media(min-width:1500px){.crm-main .crm-stock-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1200px){.crm-main .crm-stock-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1500px){.crm-main .crm-stock-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:1000px){.crm-main .crm-stock-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.crm-main .crm-stock-list{grid-template-columns:minmax(0,1fr)}.crm-main .crm-stock-actions>button{flex:1 1 100%}.crm-main .crm-stock button.crm-stock-main{padding:16px}}

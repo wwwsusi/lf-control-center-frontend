@@ -56,7 +56,7 @@ try{
  // Reception: the tab stays hidden.
  {const {page,errors}=await open(1440,'dark','RECEPTION');await page.waitForTimeout(500);
   await expect(page.locator('[data-view="stock"]')).toBeHidden();assert.deepEqual(errors,[]);await page.close();}
- for(const width of [1440,768,375])for(const theme of ['dark','light']){
+ for(const width of [1680,1440,768,375])for(const theme of ['dark','light']){
   const {page,writes,errors}=await open(width,theme);
   await goStock(page);
   await expect(page.getByText('Skontrolovať, stav je v mínuse')).toBeVisible();
