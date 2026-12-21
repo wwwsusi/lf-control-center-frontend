@@ -1,7 +1,9 @@
 // Sklad (owner only): words, numbers and checks for the stock tab. No DOM here, so it can be tested directly.
 // The server sends the stock already counted; this file only shows it. Unknown stock (no stocktake yet) stays unknown.
 export const KIND_LABEL=Object.freeze({COUNT:'Inventúra',RECEIPT:'Dorazil tovar',SALE:'Predaj',SALE_CANCEL:'Zrušený predaj',SAMPLE:'Ochutnávka',WRITE_OFF:'Odpis'});
-export const productLabel=p=>p.name+(p.variant_package?' · '+p.variant_package:'');
+// The size is shown only when the name does not already say it ("Carnitin 1 liter" + "1 liter" stays one phrase).
+const plain=v=>String(v).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('sk').replace(/\s+/g,' ').trim();
+export const productLabel=p=>p.name+(p.variant_package&&!plain(p.name).includes(plain(p.variant_package))?' · '+p.variant_package:'');
 const unitOf=p=>p?.unit||'ks';
 // Status always comes with words; colour is only a help. Below zero means a sale went through at 0 pcs: the owner checks it.
 export function statusView(item){
