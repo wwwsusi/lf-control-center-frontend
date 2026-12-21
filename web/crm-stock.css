@@ -1,0 +1,44 @@
+/* Sklad (owner only). Type and sizes follow 22_CRM §19: main action 88px, other buttons 56px, record upkeep 44px;
+   radii 8/12/20 only; pink only for the main action and the selected filter; every status colour comes with words. */
+.crm-main .crm-stock{font:var(--rc-text);max-width:1200px}
+.crm-main .crm-stock h2{font:var(--rc-page);margin:8px 0 12px}
+.crm-main .crm-stock h3{font:var(--rc-box);margin:24px 0 12px}
+.crm-main .crm-stock .crm-note{font:var(--rc-meta);color:var(--muted);margin:8px 0}
+.crm-main .crm-stock-notice{font:var(--rc-text);min-height:0;margin:0 0 8px}
+.crm-main .crm-stock-notice:empty{display:none}
+.crm-main .crm-stock-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.crm-main .crm-stock button{width:auto}
+.crm-main .crm-stock button.crm-stock-main{font:var(--rc-btnmain);min-height:88px;padding:16px 32px;background:var(--pink-fill);border-color:var(--pink-fill);color:#fff;border-radius:var(--r-m)}
+.crm-main .crm-stock button.crm-stock-other{font:var(--rc-btn);min-height:56px;padding:12px 22px;border-radius:var(--r-s)}
+.crm-main .crm-stock button.crm-stock-minor{font:var(--rc-btnminor);min-height:44px;padding:8px 16px;border-radius:var(--r-s)}
+.crm-main .crm-stock button.crm-stock-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
+.crm-main .crm-stock-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
+.crm-main .crm-stock-item{margin:0}
+.crm-main .crm-stock button.crm-stock-open{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name badge" "qty qty" "meta meta";gap:6px 16px;width:100%;text-align:left;padding:16px 20px;border:1px solid #607087;border-radius:var(--r-m);background:#15243a;color:var(--text);font:var(--rc-text);min-height:56px}
+.crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df}
+.crm-main .crm-stock-name{grid-area:name;font:var(--rc-card,600 22px/1.3 Inter,sans-serif);overflow-wrap:anywhere}
+.crm-main .crm-stock-open .crm-stock-badge{grid-area:badge;align-self:start}
+.crm-main .crm-stock-qty{grid-area:qty;font:600 22px/1.3 Inter,sans-serif;margin:0}
+.crm-main .crm-stock-meta{grid-area:meta;color:var(--muted);font:var(--rc-meta);overflow-wrap:anywhere}
+.crm-main .crm-stock-badge{display:inline-block;font:600 15px/1.3 Inter,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #8395ad;background:#233953;color:#f6f8fd;white-space:nowrap}
+.crm-main .crm-stock-badge[data-tone=success]{border-color:#82d5ad;background:#173a2c;color:#c9f2dc}
+.crm-main .crm-stock-badge[data-tone=warning]{border-color:#f5cb77;background:#483c24;color:#ffe4af}
+.crm-main .crm-stock-badge[data-tone=danger]{border-color:#ff8a8a;background:#4a2228;color:#ffd5d5}
+.crm-main .crm-stock-badge[data-tone=neutral]{border-color:#8395ad;background:#233953;color:#dbe3ee}
+.crm-main .crm-stock-form{display:grid;gap:16px;max-width:560px;margin:8px 0}
+.crm-main .crm-stock-field{display:grid;gap:8px}
+.crm-main .crm-stock-label{font:var(--rc-label,400 15px/1.4 Inter,sans-serif);color:var(--muted)}
+.crm-main .crm-stock-form :is(input,select){width:100%;min-width:0;box-sizing:border-box;min-height:56px;font:var(--rc-text)}
+.crm-main .crm-stock-choice{display:flex;flex-wrap:wrap;gap:12px}
+.crm-main .crm-stock-choice [aria-checked=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
+.crm-main .crm-stock-error{color:#ffb3b3;font:var(--rc-text);margin:0}
+.crm-main .crm-stock-error:empty{display:none}
+.crm-main .crm-stock-current{margin:0}
+.crm-main .crm-stock-current:empty{display:none}
+.crm-main .crm-stock-detail-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.crm-main .crm-stock-detail-head h3{margin:8px 0}
+.crm-main .crm-stock-detail-head .crm-stock-qty{flex-basis:100%}
+.crm-main .crm-stock-min{border-top:1px solid #465a73;padding-top:16px;margin-top:8px}
+.crm-main .crm-stock-history{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.crm-main .crm-stock-history li{border:1px solid #465a73;border-radius:var(--r-s);padding:12px 16px;overflow-wrap:anywhere}
+@media(max-width:600px){.crm-main .crm-stock button.crm-stock-open{grid-template-columns:minmax(0,1fr);grid-template-areas:"badge" "name" "qty" "meta"}.crm-main .crm-stock-open .crm-stock-badge{justify-self:start;white-space:normal}.crm-main .crm-stock-actions>button{flex:1 1 100%}.crm-main .crm-stock button.crm-stock-main{padding:16px}}
