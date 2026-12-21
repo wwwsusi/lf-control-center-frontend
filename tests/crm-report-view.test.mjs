@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS} from '../web/crm-report-view.mjs';
+import {percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,monthChanges,weeksInMonth,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS} from '../web/crm-report-view.mjs';
 
 const row=(week,start,extra={})=>({week,period_start:start,period_end:start,visits:100,membership:50,single:40,multisport:10,recorded_sales:500,report_value:550,multisport_receivable:50,product_cost:null,product_profit:null,...extra});
 
@@ -250,4 +250,18 @@ test('a selection that cuts a hand-written week counts its recorded days exactly
  // a missing day makes the part unavailable instead of a silent undercount
  const gap=partialVisitRows({...snapshot,facts:facts.filter(f=>f.key!=='2026-10-28'||f.dimension!=='DAY')},sel.partial,'2026-10-01','2026-10-31');
  assert.equal(gap.rows.length,0);assert.equal(gap.unavailable.length,1);
+});
+
+test('month view: card changes compare whole months and name them',()=>{
+ const all=weekModel([row(40,'2026-09-28',{visits:100}),row(41,'2026-10-05',{visits:100}),row(45,'2026-11-02',{visits:300}),row(49,'2026-11-30',{visits:50,report_value:null}),row(50,'2026-12-07',{visits:100})]);
+ const c=monthChanges(all,'visits');
+ assert.deepEqual(c.rows,[['Zmena mesačná',-50,'december / november'],['Zmena kum',-25,'december / október']]);
+ assert.deepEqual(c.incomplete.at(-1),{label:'december 2026',weeks:2,of:5});
+ assert.deepEqual([weeksInMonth('2026-10'),weeksInMonth('2026-11'),weeksInMonth('2026-12')],[5,4,5]);
+ // One selected week or month is still compared as a whole month against the full history.
+ assert.deepEqual(monthChanges(all.slice(-1),'visits',all).rows,c.rows);
+ assert.deepEqual(monthChanges(all.slice(0,2),'visits',all).rows,[['Zmena mesačná',null,''],['Zmena kum',0,'október / október']]);
+ // A missing week keeps the month unknown; no selection gives no numbers.
+ assert.equal(monthChanges(all,'total').rows[0][1],null);
+ assert.deepEqual(monthChanges([],'visits',all),{rows:[['Zmena mesačná',null,''],['Zmena kum',null,'']],incomplete:[]});
 });

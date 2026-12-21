@@ -39,6 +39,15 @@ export function changes(weeks,key,allWeeks=weeks){
  const index=allWeeks.findIndex(w=>w.period_start===last.period_start),prev=index>0?allWeeks[index-1]:null,first=index>=0?allWeeks[0]:null;
  return {weekly:prev?percentChange(last[key],prev[key]):null,cumulative:first?percentChange(last[key],first[key]):null,latest:last.label,previous:prev?.label??null,first:first?.label??null};
 }
+// Month view of the same two changes: the whole month of the latest selected week vs the month before it and vs the first month of all data.
+// Returned as named rows for kpiCard, so labels and bases always match the compared months.
+export function monthChanges(weeks,key,allWeeks=weeks){
+ const last=weeks.at(-1),months=aggregateByMonth(allWeeks),index=last?months.findIndex(m=>m.key===monthKeyOfWeek(last.period_start)):-1;
+ const current=months[index]??null,previous=index>0?months[index-1]:null,first=index>=0?months[0]:null,basis=base=>current&&base?shortMonth(current.key)+' / '+shortMonth(base.key):'';
+ return {rows:[['Zmena mesačná',current&&previous?percentChange(current[key],previous[key]):null,basis(previous)],['Zmena kum',current&&first?percentChange(current[key],first[key]):null,basis(first)]],
+  // Compared months that do not have all their weeks yet (a month has as many weeks as Thursdays), so the screen can say so.
+  incomplete:[...new Set([first,previous,current])].filter(m=>m&&m.weeks<weeksInMonth(m.key)).map(m=>({label:m.label,weeks:m.weeks,of:weeksInMonth(m.key)}))};
+}
 const weekdayIndex=date=>(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
 export function dailySeries(facts,weeks){
  const win=new Map(weeks.map(w=>[w.period_start,w]));
@@ -74,6 +83,9 @@ export function monthKeyOfWeek(periodStart){
  const date=new Date(Date.parse(periodStart+'T00:00:00Z')+3*86400000);
  return Number.isFinite(date.getTime())?date.toISOString().slice(0,7):null;
 }
+const SHORT_MONTH_FORMAT=new Intl.DateTimeFormat('sk-SK',{month:'long',timeZone:'UTC'});
+const shortMonth=key=>SHORT_MONTH_FORMAT.format(new Date(key+'-01T00:00:00Z'));
+export function weeksInMonth(key){const [y,m]=key.split('-').map(Number),days=new Date(Date.UTC(y,m,0)).getUTCDate();let n=0;for(let d=1;d<=days;d++)if(new Date(Date.UTC(y,m-1,d)).getUTCDay()===4)n++;return n;}
 export function monthLabel(key){return MONTH_FORMAT.format(new Date(key+'-01T00:00:00Z'));}
 export function aggregateByMonth(weeks){
  const groups=new Map();

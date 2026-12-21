@@ -1,5 +1,5 @@
 import {weekContextRows,fetchWeather,weekdayName,RAIN_DAY_MM} from './crm-report-context.mjs';
-import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,aggregateByMonth,normalizeFacts,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
+import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,aggregateByMonth,normalizeFacts,changes,monthChanges,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
 import {selectHistoricalPeriods,liveReportingRanges,mergeLiveReports,historicalPeriods,partialVisitRows} from './crm-report-history.mjs';
 import {renderSocial,validateSocialReport,socialWeeks,SOCIAL_COLORS} from './crm-social.mjs';
 // Owner-only live CRM reporting. The backend independently enforces OWNER_ADMIN and UAT denial.
@@ -118,12 +118,15 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   if(selectedSection==='social'){period.hidden=true;drawSocial();return;}
   const sources=new Map((snapshot.week_sources??[]).map(s=>[s.week,s.source_kind]));
   // Explanatory notes live in the tooltip of one short status chip instead of paragraphs above the data.
+  // The changes in the boxes follow the Mesiace/Týždne switch, which exists only on the Overview; other sections stay weekly.
+  const monthlyCards=selectedSection==='overview'&&timeGrain==='month',monthInfo=monthlyCards?monthChanges(weeks,'visits',fullWeeks):null;
   const info=node('p',undefined,'crm-report-badge'),recordedDays=Number(loaded.coverage.recorded_days);
   const chip=node('span',hasLive?'CRM · '+count(recordedDays)+' dní':'CRM · zatiaľ bez záznamov','crm-chip');chip.tabIndex=0;
-  chip.title=reportingCoverageMessage(loaded.coverage)+(hasHistory?' Zahrnuté sú '+rows.length+' anonymné týždenné súhrny bez priradenia ku klientkam; CRM záznamy sa za tieto týždne nepripočítavajú druhýkrát.':'')+(weeks.length>1?' Zmena: '+weeks.at(-1).label+' oproti '+weeks.at(-2).label+'. Zmena kum: '+weeks.at(-1).label+' oproti '+weeks[0].label+'. N/A znamená chýbajúci alebo nulový základ.':'');
+  chip.title=reportingCoverageMessage(loaded.coverage)+(hasHistory?' Zahrnuté sú '+rows.length+' anonymné týždenné súhrny bez priradenia ku klientkam; CRM záznamy sa za tieto týždne nepripočítavajú druhýkrát.':'')+(monthlyCards?' Zmena mesačná: '+(monthInfo.rows[0][2]||'N/A')+'. Zmena kum: '+(monthInfo.rows[1][2]||'N/A')+'. Mesiac = týždne podľa štvrtka. N/A znamená chýbajúci alebo nulový základ.':weeks.length>1?' Zmena: '+weeks.at(-1).label+' oproti '+weeks.at(-2).label+'. Zmena kum: '+weeks.at(-1).label+' oproti '+weeks[0].label+'. N/A znamená chýbajúci alebo nulový základ.':'');
   chip.setAttribute('aria-label',chip.title);
   info.append(chip,node('span',hasHistory&&weeks.length?'Údaje '+dateLabel(weeks[0].period_start)+' – '+dateLabel(weeks.at(-1).period_end)+' · '+weeks.length+' '+(weeks.length===1?'týždeň':weeks.length<5?'týždne':'týždňov'):'Bez týždenných súhrnov','crm-note'));
   if(hasHistory&&[...sources.values()].some(v=>v==='CRM'))info.append(node('span','Týždne zo zdroja CRM: '+weeks.filter(w=>sources.get(w.week)==='CRM').map(w=>w.label).join(', '),'crm-note'));
+  if(monthInfo?.incomplete.length)info.append(node('span','Neúplný mesiac: '+monthInfo.incomplete.map(m=>m.label+' ('+m.weeks+' z '+m.of+' týždňov)').join(', ')+'. Porovnáva sa s celým mesiacom.','crm-note'));
   root.append(info);
   const cut=label=>partialVisits.rows.map(r=>'W'+r.week+' ('+dateLabel(r.from)+' – '+dateLabel(r.to)+')').join(', ');
   if(partialVisits.rows.length)root.append(node('p','Návštevy a typy vstupov zahŕňajú aj časť týždňa '+cut()+' podľa denného rozpisu. Tržby, produkty a náklady máme len za celý týždeň, preto sa počítajú iba z celých týždňov'+(weeks.length?' ('+weeks.map(w=>w.label).join(', ')+')':'')+'.','crm-note'));
@@ -131,7 +134,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   const sum=key=>rows.every(r=>Number.isFinite(r[key]))?rows.reduce((n,r)=>n+r[key],0):null;
   const money=value=>value===null?'Neúplné údaje':euro(Number(value).toFixed(2));
   const total=(key,liveKey)=>sum(key)===null?null:sum(key)+(hasLive?Number(sales[liveKey]??0):0);
-  const chg=key=>changes(weeks,key,fullWeeks);
+  const chg=key=>monthlyCards?monthChanges(weeks,key,fullWeeks):changes(weeks,key,fullWeeks);
   const cards=node('div',undefined,'crm-kpi-grid');
   const sumV=key=>visitRows.length&&visitRows.every(r=>Number.isFinite(r[key]))?visitRows.reduce((n,r)=>n+r[key],0):null;
   const visitsTotal=hasVisitHistory||hasLive?(sumV('visits')??0)+(hasLive?loaded.attendance.reduce((n,r)=>n+Number(r.visit_count),0):0):null;
