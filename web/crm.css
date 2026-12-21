@@ -1189,8 +1189,11 @@ html[data-theme=light] .crm-pack-pilot{border:1px solid var(--pink)}
 html[data-theme=light] .crm-main .crm-stock .crm-note{color:var(--muted)}
 html[data-theme=light] .crm-main .crm-stock button.crm-stock-main{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
 html[data-theme=light] .crm-main .crm-stock button.crm-stock-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
-html[data-theme=light] .crm-main .crm-stock button.crm-stock-open{border:1px solid #acb5c4;background:#fafbfc;color:var(--text)}
-html[data-theme=light] .crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open{--tile-accent:#34537f;border:1px solid #a6b6c9;border-top:3px solid var(--tile-accent);background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 5%,#fafbfc),#fafbfc);color:var(--text)}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open[data-tone=success]{--tile-accent:#216343}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open[data-tone=warning]{--tile-accent:#7b550a}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open[data-tone=danger]{--tile-accent:#b30f0f}
+html[data-theme=light] .crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df;border-top-color:var(--tile-accent)}
 html[data-theme=light] .crm-main .crm-stock-meta{color:var(--muted)}
 html[data-theme=light] .crm-main .crm-stock-badge{border:1px solid #667c99;background:#e1e7ef;color:#131f2f}
 html[data-theme=light] .crm-main .crm-stock-badge[data-tone=success]{border-color:#4db381;background:#e5f5ef;color:#1a6b3f}
