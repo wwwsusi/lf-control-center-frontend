@@ -111,10 +111,11 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   const form=node('form',undefined,'crm-report-period'),fromLabel=node('label','Od'),from=node('input'),toLabel=node('label','Do'),to=node('input'),submit=node('button','Zobraziť obdobie'),notice=node('p',undefined,'crm-error');
   for(const [input,value,label] of [[from,range.from,fromLabel],[to,range.to,toLabel]]){input.type='date';input.required=true;input.value=value;label.append(input);}submit.type='submit';notice.setAttribute('role','alert');form.append(fromLabel,toLabel,submit,notice);form.onsubmit=event=>{event.preventDefault();const error=reportingPeriodError(from.value,to.value);if(error){notice.textContent=error;return;}range={from:from.value,to:to.value};load();};
   // Overview only: one drop-down in front of the others switches every chart of the screen between weeks and months.
-  const grainLabel=node('label'),grainSelect=node('select');grainSelect.setAttribute('aria-label','Mesiace alebo týždne');grainLabel.append(node('span','Mesiace alebo týždne','crm-sr-only'),grainSelect);
-  grainSelect.append(optionFor('week','Týždne'),optionFor('month','Mesiace'));grainSelect.value=timeGrain==='month'?'month':'week';
-  grainSelect.onchange=()=>{timeGrain=grainSelect.value;draw();};
-  period.append(...(selectedSection==='overview'?[grainLabel]:[]),monthLabel,weekLabel,form);bar.append(nav,period);root.append(bar);
+  // Overview only: ONE switch (days / weeks / months) after "Zobraziť obdobie" drives the boxes, their charts, the charts below and the table.
+  // Days exist only for visits; the boxes then keep weekly changes because sales are recorded per week.
+  const hasDaily=dailySeries(facts,visitWeeks).length>0;if(timeGrain==='day'&&!hasDaily)timeGrain='week';
+  const grainSwitch=segmentControl({options:[{key:'day',label:'Dni',disabled:!hasDaily,title:'Denný rozpis návštev zatiaľ nie je dostupný.'},{key:'week',label:'Týždne'},{key:'month',label:'Mesiace'}],value:timeGrain,onPick:g=>{timeGrain=g;draw();},ariaLabel:'Dni, týždne alebo mesiace'});
+  period.append(monthLabel,weekLabel,form,...(selectedSection==='overview'?[grainSwitch]:[]));bar.append(nav,period);root.append(bar);
   if(selectedSection==='social'){period.hidden=true;drawSocial();return;}
   const sources=new Map((snapshot.week_sources??[]).map(s=>[s.week,s.source_kind]));
   // Explanatory notes live in the tooltip of one short status chip instead of paragraphs above the data.
@@ -169,9 +170,8 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   if(!((section==='overview'||section==='attendance')?visitWeeks:weeks).length)needWeeks();
   else if(section==='overview'){
    // Part 2: charts and a table that all follow ONE time grain (days / weeks / months).
-   const daily=dailySeries(facts,visitWeeks),grains=[{key:'day',label:'Dni'},{key:'week',label:'Týždne'},{key:'month',label:'Mesiace'}];
-   if(timeGrain==='day'&&!daily.length)timeGrain='week';
-   const head=node('div',undefined,'crm-part-head');head.append(node('h3','Vývoj v čase','crm-part-title'),segmentControl({options:grains.map(g=>({...g,disabled:g.key==='day'&&!daily.length,title:'Denný rozpis návštev zatiaľ nie je dostupný.'})),value:timeGrain,onPick:g=>{timeGrain=g;draw();},ariaLabel:'Časové zobrazenie grafov a tabuľky'}));root.append(head);
+   const daily=dailySeries(facts,visitWeeks);
+   const head=node('div',undefined,'crm-part-head');head.append(node('h3','Vývoj v čase','crm-part-title'));root.append(head);
    const mixDaily=dailyMix(facts,visitWeeks),vs=visitsSeries(visitWeeks,daily,timeGrain),ms=mixSeries(visitWeeks,timeGrain,mixDaily),forms={day:'dňoch',week:'týždňoch',month:'mesiacoch'},monthNote='Mesiac = týždne podľa štvrtka; týždeň sa nedelí medzi mesiace.';
    charts.append(
     chartCard('Návštevy',columnChart({labels:vs.labels,series:[{name:'Návštevy',color:SERIES_COLORS.visits,values:vs.values}],bands:vs.bands,ariaLabel:'Návštevy po '+forms[timeGrain]}),timeGrain==='month'?monthNote:timeGrain==='day'?'Víkendy sú zvýraznené.':undefined),

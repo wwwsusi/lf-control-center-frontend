@@ -202,6 +202,7 @@
 .crm-main .crm-report-period-group select{width:164px;max-width:100%;padding-left:10px;padding-right:6px}
 .crm-main .crm-report-period-group input[type=date]{width:132px;min-width:0;padding-left:10px;padding-right:6px}
 .crm-main .crm-report-period-group .crm-report-period{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+.crm-main .crm-report-period-group .crm-segment{margin:0;padding:2px;gap:2px}.crm-main .crm-report-period-group .crm-segment button{min-height:40px;padding-left:12px;padding-right:12px}
 .crm-main .crm-report-period-group .crm-error{flex-basis:100%;margin:0}.crm-main .crm-report-period-group .crm-error:empty{display:none}
 .crm-main .crm-report-badge{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;padding:0 4px}
 .crm-main .crm-report-badge .crm-note{margin:0}
