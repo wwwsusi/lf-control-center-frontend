@@ -210,7 +210,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
    const wrap=node('div',undefined,'crm-table-scroll crm-data-table'),table=node('table',undefined,'crm-report-table crm-context-table');table.setAttribute('aria-label','Návštevnosť, sviatky a počasie po týždňoch');
    const head=node('thead'),htr=node('tr');for(const label of ['Týždeň','Návštevy','Na deň','Os. tréningy','Tržby','Zmena','Tržby na deň','Sviatky a obdobia','Daždivé dni','Zrážky','Teplota max/min']){const th=node('th',label);th.scope='col';htr.append(th);}head.append(htr);
    const body=node('tbody');
-   for(const r of ctxRows){
+   for(const r of [...ctxRows].reverse()){ // newest week first, same as the table above
     const tr=node('tr'),th=node('th',r.label);th.scope='row';tr.append(th,node('td',r.visits===null?'N/A':count(r.visits),'num'),node('td',r.perDay===null?'N/A':oneDec(r.perDay),'num'),node('td',r.training===null?'N/A':count(r.training),'num'),node('td',r.sales===null?'N/A':euro(r.sales.toFixed(2)),'num'),(()=>{const dir=r.sales===null||r.prevSales===null?'none':r.sales>r.prevSales?'up':r.sales<r.prevSales?'down':'flat',td=node('td',dir==='up'?'▲':dir==='down'?'▼':dir==='flat'?'＝':'','num delta');td.dataset.direction=dir;td.title=dir==='none'?'Bez porovnania s minulým týždňom':'Tržby oproti minulému týždňu ('+euro(r.prevSales.toFixed(2))+')';return td;})(),node('td',r.salesPerDay===null?'N/A':euro(r.salesPerDay.toFixed(2)),'num'));
     const tags=[...r.holidays.map(h=>weekdayName(h.date)+' '+h.name),...r.other.map(h=>weekdayName(h.date)+' '+h.name),...(r.summer?['letné prázdniny']:[])];
     const tdH=node('td',tags.length?tags.join(' · '):'—');if(r.holidays.length)tr.dataset.holiday='1';tr.append(tdH);
