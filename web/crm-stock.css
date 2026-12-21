@@ -12,14 +12,17 @@
 .crm-main .crm-stock button.crm-stock-other{font:var(--rc-btn);min-height:56px;padding:12px 22px;border-radius:var(--r-s)}
 .crm-main .crm-stock button.crm-stock-minor{font:var(--rc-btnminor);min-height:44px;padding:8px 16px;border-radius:var(--r-s)}
 .crm-main .crm-stock button.crm-stock-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
-.crm-main .crm-stock-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
-.crm-main .crm-stock-item{margin:0}
-.crm-main .crm-stock button.crm-stock-open{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name badge" "qty qty" "meta meta";gap:6px 16px;width:100%;text-align:left;padding:16px 20px;border:1px solid #607087;border-radius:var(--r-m);background:#15243a;color:var(--text);font:var(--rc-text);min-height:56px}
-.crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df}
-.crm-main .crm-stock-name{grid-area:name;font:var(--rc-card,600 22px/1.3 Inter,sans-serif);overflow-wrap:anywhere}
-.crm-main .crm-stock-open .crm-stock-badge{grid-area:badge;align-self:start}
-.crm-main .crm-stock-qty{grid-area:qty;font:600 22px/1.3 Inter,sans-serif;margin:0}
-.crm-main .crm-stock-meta{grid-area:meta;color:var(--muted);font:var(--rc-meta);overflow-wrap:anywhere}
+.crm-main .crm-stock-list{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.crm-main .crm-stock-item{margin:0;min-width:0}
+.crm-main .crm-stock button.crm-stock-open{--tile-accent:#b2bfd0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;height:100%;text-align:left;padding:14px 16px;border:1px solid #465a73;border-top:3px solid var(--tile-accent);border-radius:var(--r-m);background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 5%,#15243a),#15243a);color:var(--text);font:var(--rc-text);min-height:56px}
+.crm-main .crm-stock button.crm-stock-open[data-tone=success]{--tile-accent:#82d5ad}
+.crm-main .crm-stock button.crm-stock-open[data-tone=warning]{--tile-accent:#f5cb77}
+.crm-main .crm-stock button.crm-stock-open[data-tone=danger]{--tile-accent:#ff8a8a}
+.crm-main .crm-stock button.crm-stock-open:hover{border-color:#64d8df;border-top-color:var(--tile-accent)}
+.crm-main .crm-stock-name{font:600 22px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
+.crm-main .crm-stock-open .crm-stock-badge{max-width:100%;white-space:normal}
+.crm-main .crm-stock-qty{font:600 clamp(28px,2.6vw,36px)/1.1 Inter,sans-serif;margin:0;overflow-wrap:anywhere}
+.crm-main .crm-stock-meta{color:var(--muted);font:var(--rc-meta);overflow-wrap:anywhere}
 .crm-main .crm-stock-badge{display:inline-block;font:600 15px/1.3 Inter,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #8395ad;background:#233953;color:#f6f8fd;white-space:nowrap}
 .crm-main .crm-stock-badge[data-tone=success]{border-color:#82d5ad;background:#173a2c;color:#c9f2dc}
 .crm-main .crm-stock-badge[data-tone=warning]{border-color:#f5cb77;background:#483c24;color:#ffe4af}
@@ -41,4 +44,6 @@
 .crm-main .crm-stock-min{border-top:1px solid #465a73;padding-top:16px;margin-top:8px}
 .crm-main .crm-stock-history{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .crm-main .crm-stock-history li{border:1px solid #465a73;border-radius:var(--r-s);padding:12px 16px;overflow-wrap:anywhere}
-@media(max-width:600px){.crm-main .crm-stock button.crm-stock-open{grid-template-columns:minmax(0,1fr);grid-template-areas:"badge" "name" "qty" "meta"}.crm-main .crm-stock-open .crm-stock-badge{justify-self:start;white-space:normal}.crm-main .crm-stock-actions>button{flex:1 1 100%}.crm-main .crm-stock button.crm-stock-main{padding:16px}}
+@media(min-width:1500px){.crm-main .crm-stock-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.crm-main .crm-stock-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.crm-main .crm-stock-list{grid-template-columns:minmax(0,1fr)}.crm-main .crm-stock-actions>button{flex:1 1 100%}.crm-main .crm-stock button.crm-stock-main{padding:16px}}

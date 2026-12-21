@@ -37,7 +37,7 @@ export function mountStock({root,api,onAuthFailure=()=>{}}){
    const li=el('li',undefined,'crm-stock-item'),open=button('',()=>detail(item.id),'crm-stock-open');
    const name=el('span',productLabel(item),'crm-stock-name'),qty=el('span',quantityText(item),'crm-stock-qty');
    const meta=el('span','Minimum: '+minimumText(item)+' · '+lastText(item),'crm-stock-meta');
-   open.append(name,badge(item),qty,meta);open.setAttribute('aria-label',productLabel(item)+', '+statusView(item).label+', '+quantityText(item)+'. Otvoriť detail.');
+   open.dataset.tone=statusView(item).tone;open.append(badge(item),name,qty,meta);open.setAttribute('aria-label',productLabel(item)+', '+statusView(item).label+', '+quantityText(item)+'. Otvoriť detail.');
    li.append(open);ul.append(li);
   }
   const empty=items.length===0?el('p','Zatiaľ tu nie je žiadny aktívny produkt.','crm-note'):shown.length===0?el('p','Nič nedochádza.','crm-note'):null;

@@ -19,6 +19,8 @@ test('numbers: unknown stays unknown, minus sign, pieces',()=>{
  assert.equal(minimumText(item({minimum:null})),'treba doplniť');
  assert.equal(deltaText('5'),'+5 ks');assert.equal(deltaText('-2'),'−2 ks');assert.equal(deltaText('0'),'0 ks');
  assert.equal(productLabel(item({variant_package:'500 g'})),'Syntetický produkt · 500 g');
+ assert.equal(productLabel(item({name:'Syntetický nápoj 1 liter',variant_package:'1 liter'})),'Syntetický nápoj 1 liter');
+ assert.equal(productLabel(item({name:'Syntetický krém 500 ML',variant_package:'500 ml'})),'Syntetický krém 500 ML');
  assert.equal(lastText(item()),'Zatiaľ bez pohybu');
 });
 
