@@ -56,13 +56,14 @@ try{
  // Reception: the tab stays hidden.
  {const {page,errors}=await open(1440,'dark','RECEPTION');await page.waitForTimeout(500);
   await expect(page.locator('[data-view="stock"]')).toBeHidden();assert.deepEqual(errors,[]);await page.close();}
- for(const width of [1440,768,375])for(const theme of ['dark','light']){
+ for(const [width,columns] of [[1600,5],[1440,3],[768,2],[375,1]])for(const theme of ['dark','light']){
   const {page,writes,errors}=await open(width,theme);
   await goStock(page);
   await expect(page.getByText('Skontrolovať, stav je v mínuse')).toBeVisible();
   await expect(page.getByText('Nespočítané',{exact:true})).toBeVisible();
   await expect(page.getByText('Dochádza',{exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll at '+width);
+  assert.equal(await page.locator('.crm-stock-list').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),columns,'boxes in a row at '+width);
   await page.screenshot({path:`${out}/${width}-${theme}.png`,fullPage:true});
   if(width===1440&&theme==='dark'){
    // Dorazil tovar: wrong input stays on screen, a correct one is written once with the agreed payload.
