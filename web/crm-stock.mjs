@@ -36,7 +36,7 @@ export function mountStock({root,api,onAuthFailure=()=>{}}){
   for(const item of shown){
    const li=el('li',undefined,'crm-stock-item'),open=button('',()=>detail(item.id),'crm-stock-open');
    const name=el('span',productLabel(item),'crm-stock-name'),qty=el('span',quantityText(item),'crm-stock-qty');
-   const meta=el('span','Minimum: '+minimumText(item)+' · '+lastText(item),'crm-stock-meta');
+   const meta=el('span','','crm-stock-meta');meta.append(el('span','Minimum: '+minimumText(item),'crm-stock-meta-line'),el('span',lastText(item),'crm-stock-meta-line'));
    open.dataset.tone=statusView(item).tone;open.append(badge(item),name,qty,meta);open.setAttribute('aria-label',productLabel(item)+', '+statusView(item).label+', '+quantityText(item)+'. Otvoriť detail.');
    li.append(open);ul.append(li);
   }
