@@ -1,5 +1,5 @@
 import {weekContextRows,fetchWeather,weekdayName,RAIN_DAY_MM} from './crm-report-context.mjs';
-import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,aggregateByMonth,normalizeFacts,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
+import {kpiCard,sumKnown,columnChart,rankingChart,chartCard,unavailable,segmentControl,tableMetricsFor,dailyMix,weekdayChartData,formatOneDecimal,tableModel,reportTable,weekModel,aggregateByMonth,monthChanges,normalizeFacts,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,visitsSeries,mixSeries,formatCount,formatEuro,formatEuroShort,formatCompactNumber,SERIES_COLORS} from './crm-report-view.mjs';
 import {selectHistoricalPeriods,liveReportingRanges,mergeLiveReports,historicalPeriods,partialVisitRows} from './crm-report-history.mjs';
 import {renderSocial,validateSocialReport,socialWeeks,SOCIAL_COLORS} from './crm-social.mjs';
 // Owner-only live CRM reporting. The backend independently enforces OWNER_ADMIN and UAT denial.
@@ -131,7 +131,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   const sum=key=>rows.every(r=>Number.isFinite(r[key]))?rows.reduce((n,r)=>n+r[key],0):null;
   const money=value=>value===null?'Neúplné údaje':euro(Number(value).toFixed(2));
   const total=(key,liveKey)=>sum(key)===null?null:sum(key)+(hasLive?Number(sales[liveKey]??0):0);
-  const chg=key=>changes(weeks,key,fullWeeks);
+  const chg=key=>selectedSection==='overview'&&timeGrain==='month'?monthChanges(weeks,key,fullWeeks):changes(weeks,key,fullWeeks);
   const cards=node('div',undefined,'crm-kpi-grid');
   const sumV=key=>visitRows.length&&visitRows.every(r=>Number.isFinite(r[key]))?visitRows.reduce((n,r)=>n+r[key],0):null;
   const visitsTotal=hasVisitHistory||hasLive?(sumV('visits')??0)+(hasLive?loaded.attendance.reduce((n,r)=>n+Number(r.visit_count),0):0):null;

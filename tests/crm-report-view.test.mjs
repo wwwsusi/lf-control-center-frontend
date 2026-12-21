@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS} from '../web/crm-report-view.mjs';
+import {monthChanges,percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS} from '../web/crm-report-view.mjs';
 
 const row=(week,start,extra={})=>({week,period_start:start,period_end:start,visits:100,membership:50,single:40,multisport:10,recorded_sales:500,report_value:550,multisport_receivable:50,product_cost:null,product_profit:null,...extra});
 
@@ -250,4 +250,17 @@ test('a selection that cuts a hand-written week counts its recorded days exactly
  // a missing day makes the part unavailable instead of a silent undercount
  const gap=partialVisitRows({...snapshot,facts:facts.filter(f=>f.key!=='2026-10-28'||f.dimension!=='DAY')},sel.partial,'2026-10-01','2026-10-31');
  assert.equal(gap.rows.length,0);assert.equal(gap.unavailable.length,1);
+});
+
+test('monthChanges compares the last selected month with the previous month and with the first month',()=>{
+ const w=(start,visits)=>({period_start:start,visits});
+ const all=[w('2026-09-07',100),w('2026-09-14',100),w('2026-09-21',100),w('2026-09-28',100),w('2026-10-05',50),w('2026-10-12',50),w('2026-10-19',50),w('2026-10-26',50),w('2026-11-02',200),w('2026-11-09',200)];
+ const result=monthChanges(all.slice(8),'visits',all);
+ assert.equal(result.rows[0][0],'Zmena mesačná');
+ assert.equal(result.rows[1][0],'Zmena kum');
+ assert.equal(Math.round(result.weekly*100)/100,33.33);// November 400 vs October 300; week 09-28 has its Thursday in October
+ assert.equal(result.previous,'okt');
+ assert.equal(result.latest.includes('(2 týž.)'),true);
+ assert.equal(Math.round(result.cumulative*100)/100,33.33);// first month September is also 300
+ assert.deepEqual(monthChanges([],'visits',all).weekly,null);
 });
