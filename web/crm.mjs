@@ -305,6 +305,8 @@ for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('clic
 // Session bar (top right): identity, countdown to the inactivity logout, log-out and hide buttons. It follows the workspace visibility.
 const sessionBar=byId('crm-session'),idleTimer=byId('crm-idle-timer');
 const backLink=byId('crm-back');
+// The logo leads to the CRM start (reception), never to the public page: signed in it opens reception without a reload, signed out it is a plain link to /crm.
+document.querySelector('.home-header .brand')?.addEventListener('click',e=>{if(workspace.hidden||!active)return;e.preventDefault();show('reception');});
 let idleTicker=null;
 function tickIdleTimer(){const remaining=active?logoutRemaining(lastUserActivityAt,expiryDeadline):null;if(remaining===null){idleTimer.textContent='—';idleTimer.dataset.state='ok';return;}idleTimer.textContent=formatIdleRemaining(remaining);idleTimer.dataset.state=idleState(remaining);}
 const headerInfo=mountHeaderInfo({roots:[byId('crm-info'),byId('crm-info-line')]}),infoLine=byId('crm-info-line');
