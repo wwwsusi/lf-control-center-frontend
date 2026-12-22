@@ -89,7 +89,7 @@ export function aggregateByMonth(weeks){
  for(const w of weeks){const key=monthKeyOfWeek(w.period_start);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w);}
  return [...groups.entries()].sort(([a],[b])=>a<b?-1:1).map(([key,rows])=>{
   const sum=name=>rows.every(r=>finite(r[name]))?rows.reduce((n,r)=>n+r[name],0):null;
-  return {key,label:monthLabel(key),weeks:rows.length,visits:sum('visits'),membership:sum('membership'),single:sum('single'),multisport:sum('multisport'),total:sum('total'),cost:sum('cost'),profit:sum('profit'),sales:sum('sales'),reach:sum('reach'),igReach:sum('igReach'),productUnits:sum('productUnits'),trainingUnits:sum('trainingUnits'),passUnits:sum('passUnits')};
+  return {key,label:monthLabel(key),weeks:rows.length,visits:sum('visits'),membership:sum('membership'),single:sum('single'),multisport:sum('multisport'),total:sum('total'),cost:sum('cost'),profit:sum('profit'),sales:sum('sales'),reach:sum('reach'),igReach:sum('igReach'),multisportValue:sum('multisportValue'),productUnits:sum('productUnits'),trainingUnits:sum('trainingUnits'),passUnits:sum('passUnits')};
  });
 }
 export function visitsSeries(weeks,daily,grain){

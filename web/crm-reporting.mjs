@@ -6,7 +6,7 @@ import {renderSocial,validateSocialReport,socialWeeks,SOCIAL_COLORS} from './crm
 const node=(tag,text,className)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);if(className)el.className=className;return el;};
 const button=(label,fn)=>{const el=node('button',label);el.type='button';el.addEventListener('click',fn);return el;};
 const weatherByRange=new Map();
-let range=null,monthSel=null,socialData=null,socialLoading=false,socialFailed=false,socialState={selected:null,platform:'all',sort:'date'},selectedSection='overview',productMetric='sales',productKind='all',salesGrain='week',timeGrain='week',tableMetric='visits';
+let range=null,monthSel=null,socialData=null,socialLoading=false,socialFailed=false,socialState={selected:null,platform:'all',sort:'date'},selectedSection='overview',productMetric='sales',productKind='all',timeGrain='week',tableMetric='visits';
 const historicalKeys=['week','period_start','period_end','visits','membership','single','multisport','new_visitors','pass_units','product_units','training_units','zumba_hours','recorded_sales','report_value','sheet_price_value','product_cost','product_profit','multisport_receivable','change_pct'];
 function currentMonth(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return {from:v.year+'-'+v.month+'-01',to:v.year+'-'+v.month+'-'+v.day};}
 const MONTH_NAME=new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -114,8 +114,10 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   // Overview only: ONE switch (days / weeks / months) after "Zobraziť obdobie" drives the boxes, their charts, the charts below and the table.
   // Days exist only for visits; the boxes then keep weekly changes because sales are recorded per week.
   const hasDaily=dailySeries(facts,visitWeeks).length>0;if(timeGrain==='day'&&!hasDaily)timeGrain='week';
-  const grainSwitch=segmentControl({options:[{key:'day',label:'Dni',disabled:!hasDaily,title:'Denný rozpis návštev zatiaľ nie je dostupný.'},{key:'week',label:'Týždne'},{key:'month',label:'Mesiace'}],value:timeGrain,onPick:g=>{timeGrain=g;draw();},ariaLabel:'Dni, týždne alebo mesiace'});
-  period.append(monthLabel,weekLabel,form,...(selectedSection==='overview'?[grainSwitch]:[]));bar.append(nav,period);root.append(bar);
+  const grainSwitch=segmentControl({options:[{key:'day',label:'Dni',disabled:!hasDaily,title:'Denný rozpis návštev zatiaľ nie je dostupný.'},{key:'week',label:'Týždne'},{key:'month',label:'Mesiace'}],value:timeGrain,onPick:g=>{timeGrain=g;draw();},ariaLabel:'Zobrazenie po dňoch, týždňoch alebo mesiacoch'});
+  // Sales exist only per week, so on the sales tabs "Dni" shows weeks and says so.
+  const weeklyOnly=selectedSection==='sales'||selectedSection==='catalogue',grain=timeGrain==='day'&&weeklyOnly?'week':timeGrain;
+  period.append(monthLabel,weekLabel,form,grainSwitch);bar.append(nav,period);root.append(bar);
   if(selectedSection==='social'){period.hidden=true;drawSocial();return;}
   const sources=new Map((snapshot.week_sources??[]).map(s=>[s.week,s.source_kind]));
   // Explanatory notes live in the tooltip of one short status chip instead of paragraphs above the data.
@@ -132,7 +134,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   const sum=key=>rows.every(r=>Number.isFinite(r[key]))?rows.reduce((n,r)=>n+r[key],0):null;
   const money=value=>value===null?'Neúplné údaje':euro(Number(value).toFixed(2));
   const total=(key,liveKey)=>sum(key)===null?null:sum(key)+(hasLive?Number(sales[liveKey]??0):0);
-  const chg=key=>selectedSection==='overview'&&timeGrain==='month'?monthChanges(weeks,key,fullWeeks):changes(weeks,key,fullWeeks);
+  const chg=key=>timeGrain==='month'?monthChanges(weeks,key,fullWeeks):changes(weeks,key,fullWeeks);
   const cards=node('div',undefined,'crm-kpi-grid');
   const sumV=key=>visitRows.length&&visitRows.every(r=>Number.isFinite(r[key]))?visitRows.reduce((n,r)=>n+r[key],0):null;
   const visitsTotal=hasVisitHistory||hasLive?(sumV('visits')??0)+(hasLive?loaded.attendance.reduce((n,r)=>n+Number(r.visit_count),0):0):null;
@@ -165,6 +167,7 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   }
   if(section==='overview'&&!socialData&&!socialLoading&&!socialFailed)requestSocial(()=>{});
   cards.dataset.n=String(cards.children.length);if(cards.children.length)root.append(cards);
+  if(timeGrain==='day'&&weeklyOnly)root.append(node('p','Predaj máme zapísaný len po týždňoch, preto je tu zobrazenie po týždňoch.','crm-note'));
   const labels=weeks.map(w=>w.label),vlabels=visitWeeks.map(w=>w.label),charts=node('div',undefined,'crm-chart-grid');let overviewTable=null;
   const needWeeks=()=>charts.append(unavailable(weeks.length?'Grafy potrebujú týždenné súhrny za vybrané obdobie.':'Za vybrané obdobie nie sú týždenné súhrny na zobrazenie grafov.'));
   if(!((section==='overview'||section==='attendance')?visitWeeks:weeks).length)needWeeks();
@@ -185,20 +188,18 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
    pick.append(node('span','Zmena podľa'),metricSelect);
    overviewTable=chartCard('Tabuľka',reportTable(model,{rowHeader:timeGrain==='day'?'Deň':timeGrain==='month'?'Mesiac':'Týždeň'}),model.note,pick);overviewTable.classList.add('crm-table-card');
   }else if(section==='attendance'){
-   const daily=dailySeries(facts,visitWeeks);charts.classList.add('crm-chart-grid-row4');
-   charts.append(chartCard('Návštevy po týždňoch',columnChart({labels:vlabels,series:[{name:'Návštevy',color:SERIES_COLORS.visits,values:visitWeeks.map(w=>w.visits)}],ariaLabel:'Návštevy po týždňoch',size:'compact'})));
-   if(daily.length){
-    charts.append(chartCard('Návštevy po dňoch',columnChart({labels:daily.map(d=>Number(d.date.slice(8,10))+'.'+Number(d.date.slice(5,7))+'.'),series:[{name:'Návštevy',color:SERIES_COLORS.visits,values:daily.map(d=>d.value)}],bands:daily.flatMap((d,i)=>d.weekend?[i]:[]),ariaLabel:'Návštevy po dňoch; víkendy sú zvýraznené',size:'compact'})));
-    charts.append(chartCard('Priemerná návštevnosť podľa dňa v týždni',columnChart({labels:weekdayAverages(daily).map(d=>d.label),series:[{name:'Priemer',color:SERIES_COLORS.single,values:weekdayAverages(daily).map(d=>d.average===null?null:Math.round(d.average*10)/10)}],bands:[5,6],format:v=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:1}).format(v),ariaLabel:'Priemerná návštevnosť podľa dňa v týždni',size:'compact'})));
-   }else charts.append(unavailable('Denný rozpis návštev zatiaľ nie je dostupný.'));
-   charts.append(chartCard('Mix vstupov po týždňoch',columnChart({labels:vlabels,stacked:true,series:[{name:'Permanentky',color:SERIES_COLORS.membership,values:visitWeeks.map(w=>w.membership)},{name:'Jednorazové vstupy',color:SERIES_COLORS.single,values:visitWeeks.map(w=>w.single)},{name:'MultiSport',color:SERIES_COLORS.multisport,values:visitWeeks.map(w=>w.multisport)}],ariaLabel:'Mix vstupov po týždňoch',size:'compact'})));
+   const daily=dailySeries(facts,visitWeeks),mixDaily=dailyMix(facts,visitWeeks),vs=visitsSeries(visitWeeks,daily,grain),ms=mixSeries(visitWeeks,grain,mixDaily),forms={day:'dňoch',week:'týždňoch',month:'mesiacoch'},monthNote='Mesiac = týždne podľa štvrtka; týždeň sa nedelí medzi mesiace.';
+   charts.append(vs?chartCard('Návštevy po '+forms[grain],columnChart({labels:vs.labels,series:[{name:'Návštevy',color:SERIES_COLORS.visits,values:vs.values}],bands:vs.bands,ariaLabel:'Návštevy po '+forms[grain]}),grain==='month'?monthNote:grain==='day'?'Víkendy sú zvýraznené.':undefined):chartCard('Návštevy',unavailable('Denný rozpis návštev zatiaľ nie je dostupný.')));
+   charts.append(daily.length?chartCard('Priemerná návštevnosť podľa dňa v týždni',columnChart({labels:weekdayAverages(daily).map(d=>d.label),series:[{name:'Priemer',color:SERIES_COLORS.single,values:weekdayAverages(daily).map(d=>d.average===null?null:Math.round(d.average*10)/10)}],bands:[5,6],format:v=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:1}).format(v),ariaLabel:'Priemerná návštevnosť podľa dňa v týždni'}),'Priemer za zaznamenané dni; víkend je sivý.'):chartCard('Priemerná návštevnosť podľa dňa v týždni',unavailable('Denný rozpis návštev zatiaľ nie je dostupný.')));
+   charts.append(ms?chartCard('Mix vstupov po '+forms[grain],columnChart({labels:ms.labels,stacked:true,bands:ms.bands??[],series:[{name:'Permanentky',color:SERIES_COLORS.membership,values:ms.membership},{name:'Jednorazové vstupy',color:SERIES_COLORS.single,values:ms.single},{name:'MultiSport',color:SERIES_COLORS.multisport,values:ms.multisport}],ariaLabel:'Mix vstupov po '+forms[grain]}),grain==='month'?monthNote:undefined):chartCard('Mix vstupov',unavailable('Rozpis vstupov po dňoch zatiaľ nemáme. Vyber týždne alebo mesiace.')));
   }else if(section==='sales'){
-   charts.append(chartCard('Predaj, priame náklady a zisk po týždňoch',columnChart({labels,series:[{name:'Predaj a MultiSport',color:SERIES_COLORS.sales,values:weeks.map(w=>w.total)},{name:'Priame náklady',color:SERIES_COLORS.cost,values:weeks.map(w=>w.cost)},{name:'Hrubý zisk produktov',color:SERIES_COLORS.profit,values:weeks.map(w=>w.profit)}],format:formatEuro,axisFormat:formatEuroShort,ariaLabel:'Predaj, priame náklady a zisk po týždňoch'}),'N/A znamená, že hodnota nie je známa; nie je to nula.'));
-   const wsplit=salesSplitSeries(facts,weeks,'week');
-   charts.append(wsplit?chartCard('Služby a produkty po týždňoch',columnChart({labels,stacked:true,series:[{name:'Služby',color:SERIES_COLORS.services,values:wsplit.services},{name:'Produkty',color:SERIES_COLORS.products,values:wsplit.products}],format:formatEuro,axisFormat:formatEuroShort,valueFormat:formatCompactNumber,ariaLabel:'Predaj služieb a produktov po týždňoch'})):chartCard('Služby a produkty po týždňoch',unavailable('Rozpis predaja po službách a produktoch zatiaľ nie je dostupný.')));
-   charts.append(chartCard('Zaznamenaný predaj a MultiSport',columnChart({labels,stacked:true,series:[{name:'Zaznamenaný predaj',color:SERIES_COLORS.sales,values:weeks.map(w=>w.sales)},{name:'MultiSport',color:SERIES_COLORS.multisport,values:weeks.map(w=>w.multisportValue)}],format:formatEuro,axisFormat:formatEuroShort,valueFormat:formatCompactNumber,ariaLabel:'Zaznamenaný predaj a MultiSport po týždňoch'}),'MultiSport je započítaný raz podľa týždňa vstupu.'));
-   const perVisit=weeks.map(w=>Number.isFinite(w.total)&&Number.isFinite(w.visits)&&w.visits>0?Math.round(w.total/w.visits*100)/100:null);
-   charts.append(chartCard('Predaj na jednu návštevu',columnChart({labels,series:[{name:'Predaj a MultiSport na návštevu',color:SERIES_COLORS.visits,values:perVisit}],format:formatEuro,axisFormat:formatEuroShort,ariaLabel:'Predaj a MultiSport na jednu návštevu po týždňoch'}),'Predaj a MultiSport delený počtom vstupov v tom istom týždni.'));
+   const src=grain==='month'?aggregateByMonth(weeks):weeks,slabels=src.map(w=>w.label),gw=grain==='month'?'mesiacoch':'týždňoch',gp=grain==='month'?'mesiacoch':'týždňoch',monthNote=grain==='month'?'Mesiac = týždne podľa štvrtka; týždeň sa nedelí medzi mesiace.':undefined;
+   charts.append(chartCard('Predaj, priame náklady a zisk po '+gp,columnChart({labels:slabels,series:[{name:'Predaj a MultiSport',color:SERIES_COLORS.sales,values:src.map(w=>w.total)},{name:'Priame náklady',color:SERIES_COLORS.cost,values:src.map(w=>w.cost)},{name:'Hrubý zisk produktov',color:SERIES_COLORS.profit,values:src.map(w=>w.profit)}],format:formatEuro,axisFormat:formatEuroShort,ariaLabel:'Predaj, priame náklady a zisk po '+gp}),'N/A znamená, že hodnota nie je známa; nie je to nula.'+(monthNote?' '+monthNote:'')));
+   const wsplit=salesSplitSeries(facts,weeks,grain);
+   charts.append(wsplit?chartCard('Služby a produkty po '+gp,columnChart({labels:slabels,stacked:true,series:[{name:'Služby',color:SERIES_COLORS.services,values:wsplit.services},{name:'Produkty',color:SERIES_COLORS.products,values:wsplit.products}],format:formatEuro,axisFormat:formatEuroShort,valueFormat:formatCompactNumber,ariaLabel:'Predaj služieb a produktov po '+gp}),monthNote):chartCard('Služby a produkty po '+gp,unavailable('Rozpis predaja po službách a produktoch zatiaľ nie je dostupný.')));
+   charts.append(chartCard('Zaznamenaný predaj a MultiSport',columnChart({labels:slabels,stacked:true,series:[{name:'Zaznamenaný predaj',color:SERIES_COLORS.sales,values:src.map(w=>w.sales)},{name:'MultiSport',color:SERIES_COLORS.multisport,values:src.map(w=>w.multisportValue)}],format:formatEuro,axisFormat:formatEuroShort,valueFormat:formatCompactNumber,ariaLabel:'Zaznamenaný predaj a MultiSport po '+gp}),'MultiSport je započítaný raz podľa týždňa vstupu.'));
+   const perVisit=src.map(w=>Number.isFinite(w.total)&&Number.isFinite(w.visits)&&w.visits>0?Math.round(w.total/w.visits*100)/100:null);
+   charts.append(chartCard('Predaj na jednu návštevu',columnChart({labels:slabels,series:[{name:'Predaj a MultiSport na návštevu',color:SERIES_COLORS.visits,values:perVisit}],format:formatEuro,axisFormat:formatEuroShort,ariaLabel:'Predaj a MultiSport na jednu návštevu po '+gp}),'Predaj a MultiSport delený počtom vstupov v tom istom období.'));
   }
   charts.dataset.n=String(charts.children.length);if(charts.children.length&&section!=='catalogue')root.append(charts);
   if(overviewTable)root.append(overviewTable);
@@ -226,12 +227,12 @@ export function mountReporting({root,api,onAuthFailure,onBack}){
   }
   if(section==='sales')root.append(node('p','Priame náklady a zisk zatiaľ nie sú vypočítané pre CRM transakcie. '+(hasLive?'':'Potvrdené CRM platby zatiaľ nie sú evidované. ')+multisportReportingMessage(),'crm-note'));
   if(section==='catalogue'){
-   const split=salesSplitSeries(facts,weeks,salesGrain),sGrains=[{key:'day',label:'Dni'},{key:'week',label:'Týždne'},{key:'month',label:'Mesiace'}],sForms={day:'dňoch',week:'týždňoch',month:'mesiacoch'},gForm=sForms[salesGrain];
+   const split=salesSplitSeries(facts,weeks,grain),gForm=grain==='month'?'mesiacoch':'týždňoch';
    // One filter row for the whole tab: time grain, items and metric apply to all four charts.
    const filters=node('div',undefined,'crm-part-head');
-   filters.append(node('h3','Predaj služieb a produktov','crm-part-title'),segmentControl({options:sGrains.map(g=>({...g,title:g.key==='day'?'Predaj po dňoch zatiaľ nemáme, rozpis je týždenný.':undefined})),value:salesGrain,onPick:g=>{salesGrain=g;draw();},ariaLabel:'Časové zobrazenie grafov'}),segmentControl({options:[{key:'all',label:'Všetko'},{key:'PRODUCT',label:'Produkty'},{key:'SERVICE',label:'Služby'}],value:productKind,onPick:k=>{productKind=k;draw();},ariaLabel:'Položky v grafoch'}),segmentControl({options:[{key:'sales',label:'Podľa predaja'},{key:'profit',label:'Podľa hrubého zisku'}],value:productMetric,onPick:k=>{productMetric=k;draw();},ariaLabel:'Ukazovateľ v grafoch'}));root.append(filters);
-   const noSplit=title=>chartCard(title,unavailable(salesGrain==='day'?'Predaj po dňoch zatiaľ nemáme, rozpis je týždenný. Vyber týždne alebo mesiace.':'Rozpis predaja po službách a produktoch zatiaľ nie je dostupný.'));
-   const kindName=productKind==='PRODUCT'?'Produkty':productKind==='SERVICE'?'Služby':'Služby a produkty',monthNote=salesGrain==='month'?'Mesiac = týždne podľa štvrtka; týždeň sa nedelí medzi mesiace.':undefined;
+   filters.append(node('h3','Predaj služieb a produktov','crm-part-title'),segmentControl({options:[{key:'all',label:'Všetko'},{key:'PRODUCT',label:'Produkty'},{key:'SERVICE',label:'Služby'}],value:productKind,onPick:k=>{productKind=k;draw();},ariaLabel:'Položky v grafoch'}),segmentControl({options:[{key:'sales',label:'Podľa predaja'},{key:'profit',label:'Podľa hrubého zisku'}],value:productMetric,onPick:k=>{productMetric=k;draw();},ariaLabel:'Ukazovateľ v grafoch'}));root.append(filters);
+   const noSplit=title=>chartCard(title,unavailable('Rozpis predaja po službách a produktoch zatiaľ nie je dostupný.'));
+   const kindName=productKind==='PRODUCT'?'Produkty':productKind==='SERVICE'?'Služby':'Služby a produkty',monthNote=grain==='month'?'Mesiac = týždne podľa štvrtka; týždeň sa nedelí medzi mesiace.':undefined;
    const grid=node('div',undefined,'crm-chart-grid');
    // 1) money over time
    if(!split)grid.append(noSplit(kindName+' po '+gForm));
