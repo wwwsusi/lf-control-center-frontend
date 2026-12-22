@@ -264,3 +264,11 @@ test('monthChanges compares the last selected month with the previous month and 
  assert.equal(Math.round(result.cumulative*100)/100,33.33);// first month September is also 300
  assert.deepEqual(monthChanges([],'visits',all).weekly,null);
 });
+
+test('monthChanges with one selected week compares the whole month of that week, not the single week',()=>{
+ const w=(start,visits)=>({period_start:start,visits});
+ const all=[w('2026-10-05',50),w('2026-10-12',50),w('2026-10-19',50),w('2026-10-26',50),w('2026-11-02',200),w('2026-11-09',200)];
+ const result=monthChanges([all[5]],'visits',all);
+ assert.equal(Math.round(result.weekly*100)/100,100);// November 400 vs October 200, not 200 vs 200
+ assert.equal(result.latest.includes('(2 týž.)'),true);
+});
