@@ -6,12 +6,14 @@
   "scripts": {
     "check": "node --check web/app.mjs && node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
-    "qa:ux": "node scripts/qa-ux-v2.mjs"
+    "qa:ux": "node scripts/qa-ux-v2.mjs",
+    "qa:a11y": "node scripts/qa-a11y.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.56.1",
+    "axe-core": "^4.14.1"
   }
 }
