@@ -34,7 +34,7 @@ try{for(const viewport of [{width:1440,height:900},{width:375,height:812}]){
   if(shots&&intent==='visit')await page.screenshot({path:path.join(shots,`${tag}-walkin.png`),fullPage:true});
   await page.getByRole('button',{name:'Jednorazový nákup',exact:true}).click();await page.getByRole('heading',{name:'Jednorazový nákup',exact:true}).waitFor();
   await page.getByRole('button',{name:'Späť na výber',exact:true}).click();await page.getByRole('heading',{name:'Bez registrácie',exact:true}).waitFor();
-  await page.getByRole('button',{name:'Späť',exact:true}).click();await page.getByRole('heading',{name:'Kto je to?',exact:true}).waitFor();
+  await page.locator('#crm-content').getByRole('button',{name:'Späť',exact:true}).click();await page.getByRole('heading',{name:'Kto je to?',exact:true}).waitFor();
   await page.getByRole('button',{name:'Klientka v evidencii',exact:true}).click();await page.getByRole('heading',{name:'Zoznam klientov',exact:true}).waitFor();
   await page.getByRole('button',{name:'Otvoriť klientku',exact:true}).click();
   // the tile pre-selects what happens next with the chosen client

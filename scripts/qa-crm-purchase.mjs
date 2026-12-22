@@ -70,7 +70,7 @@ try{
  const f=await fixture(768),p=f.page;try{
   await f.open();f.setHold();await p.getByRole('button',{name:'Uložiť rozpracovaný predaj'}).evaluate(el=>{el.click();el.click();});await f.held;
   assert.equal(f.writes.length,1);await expect(p.getByRole('button',{name:'Overiť tú istú operáciu'})).toBeDisabled();
-  await p.getByRole('button',{name:'Skryť údaje',exact:true}).click();f.release();await p.waitForTimeout(100);assert.equal(await p.locator('#crm-content').textContent(),'');assert.equal(await p.locator('#crm-workspace').isVisible(),false);assert.equal(f.writes.length,1);
+  await p.evaluate(()=>window.dispatchEvent(new Event('pagehide')));f.release();await p.waitForTimeout(100);assert.equal(await p.locator('#crm-content').textContent(),'');assert.equal(await p.locator('#crm-workspace').isVisible(),false);assert.equal(f.writes.length,1);
   await p.reload();f.setBlocked();await p.getByRole('button',{name:/Nedokončené predaje/}).click();await p.getByRole('button',{name:'Otvoriť uložený predaj'}).click();await expect(p.getByText('Predaj vyžaduje kontrolu vlastníka.',{exact:false})).toBeVisible();assert.equal(await p.getByRole('button',{name:'Potvrdiť predaj',exact:true}).count(),0);assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
  }finally{f.release();await p.close();}
  console.log('PASS reconstructed purchase UI: frozen verified-backend payload validator, anonymous sale/CASH receipt, lost-response readback, reload recovery without replacement, paid read-only, stale catalogue blocked, in-flight controls disabled, late response wipe, no storage/overflow; desktop/tablet. Mock API only, no SQL/provider/deployment proof.');

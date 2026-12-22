@@ -39,13 +39,53 @@ const labels={AUTH_REQUIRED:'Prihlásenie sa nepodarilo alebo vypršalo. Skontro
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);if(className)el.className=className;return el;}
 // An unconfirmed write lives only in memory. While one exists, losing the network or hiding the page must not
 // discard it: reception would not know whether it was recorded and could enter it twice. Logout, the idle limit,
-// session expiry, rejected authorization, "Skryť" and leaving the page still wipe everything.
+// session expiry, rejected authorization and leaving the page still wipe everything.
 let held=false;
 const pendingWrite=()=>active&&Boolean(purchase?.hasPending?.()||cancelUi?.hasPending?.());
+// "Späť" in the header: one step back along the screens reception actually visited in this sign-in.
+// A screen already on the list cuts the list back to itself, so saving a form and returning to the client does not stack up.
+let navStack=[];
+const navButton=()=>byId('crm-step-back');
+function navSync(){const b=navButton();if(b)b.hidden=!active||navStack.length<2;}
+function navRecord(key,run){const at=navStack.findIndex(x=>x.key===key);if(at>=0){navStack.length=at+1;navStack[at]={key,run};}else navStack.push({key,run});navSync();}
+// While arriving, the loaded client goes straight to the visit or cart screen; that one screen replaces the loading step.
+function navSwap(id){if(navStack[navStack.length-1]?.key==='customer:'+id)navStack.pop();}
+function navClear(){navStack=[];navSync();}
+function navBack(){
+ if(!active)return;
+ if(pendingWrite()){status.textContent='Najprv over rozpracovaný zápis.';return;}
+ if(navStack.length<2)return;
+ navStack.pop();navSync();
+ navStack[navStack.length-1].run();
+}
+function tracked(fn,keyOf,cleanArgs=()=>[]){return function(...args){if(active&&!purchase?.hasPending?.()){const key=keyOf(...args);if(key){const again=cleanArgs(...args);navRecord(key,()=>fn(...again));}}return fn.apply(this,args);};}
+function trackScreens(){
+ const cid=d=>d?.customer?.id;
+ show=tracked(show,n=>n==='reception'?'reception':'view:'+n,n=>[n]);
+ accessReady=tracked(accessReady,()=>'reception');
+ customerSearch=tracked(customerSearch,()=>'search');
+ customer=tracked(customer,id=>id?'customer:'+id:null,id=>[id]);
+ arrival=tracked(arrival,i=>'arrival:'+(i==='shop'?'shop':'visit'),i=>[i==='shop'?'shop':'visit']);
+ walkIn=tracked(walkIn,()=>'walkin');
+ openProducts=tracked(openProducts,()=>'products');
+ openSingleEntry=tracked(openSingleEntry,()=>'single');
+ openMultisport=tracked(openMultisport,()=>'multisport');
+ scanScreen=tracked(scanScreen,()=>'scan',f=>f===true?[true]:[]);
+ openCheckin=tracked(openCheckin,c=>c?.id?'checkin:'+c.id:null,c=>[c]);
+ openCatalogue=tracked(openCatalogue,(k,m)=>'catalogue:'+k+':'+m,(k,m)=>[k,m]);
+ openCard=tracked(openCard,d=>cid(d)?'card:'+cid(d):null,d=>[d]);
+ openBody=tracked(openBody,d=>cid(d)?'body:'+cid(d):null,d=>[d]);
+ openPurchaseCancel=tracked(openPurchaseCancel,(d,c)=>cid(d)?'cancel:'+cid(d)+':'+(c?.purchase_id||c?.id||''):null,(d,c)=>[d,c]);
+ openPassForm=tracked(openPassForm,(d,e)=>cid(d)?'pass:'+cid(d)+':'+(e?.id||e?.entitlement_id||''):null,(d,e)=>[d,e??null]);
+ openCustomerForm=tracked(openCustomerForm,c=>'customer-form:'+(c?.id||'new'),c=>[c?.id?c:null]);
+ clientVisit=tracked(clientVisit,d=>cid(d)?'visit:'+cid(d):null,(d,o)=>[d,o]);
+ clientCart=tracked(clientCart,d=>cid(d)?'cart:'+cid(d):null,(d,o)=>[d,o]);
+}
+trackScreens();
 const HELD_TEXT='Bez spojenia. Rozpracovaný zápis čaká, zostaň na tejto obrazovke.';
 const isUnreachable=error=>!error?.code||error.code==='UNAVAILABLE'||error.code==='AUTH_PROVIDER_UNAVAILABLE';
 function resume(){held=false;if(lastUserActivityAt&&idleRemaining(lastUserActivityAt)<=0){endForInactivity();return;}if(expiryDeadline&&expiryDeadline<=Date.now()){wipe(labels.AUTH_REQUIRED);return;}workspace.hidden=false;verify();}
-function wipe(message='Údaje sú skryté. Obnov prístup.',preserveCatalogue=false){held=false;detachReader?.();detachReader=null;if(!preserveCatalogue){clearCataloguePreferences();clearPackageDraft();}cancelUi?.dispose();cancelUi=null;access?.dispose();access=null;dayPrompt?.dispose();dayPrompt=null;byId('crm-access').hidden=true;byId('crm-mfa').value='';purchase?.dispose();purchase=null;epoch++;controller?.abort();controller=null;clearTimeout(expiry);clearTimeout(idleExpiry);clearInterval(poll);expiry=idleExpiry=poll=null;expiryDeadline=0;active=false;actor=null;role=null;csrfToken=null;if(!preserveCatalogue){lastUserActivityAt=0;lastActivityRequestAt=0;}priceListEnabled=false;reportSummaryEnabled=false;ownerTasksEnabled=false;view='reception';byId('crm-password').value='';resetPin();workspace.hidden=true;content.replaceChildren();byId('crm-identity').textContent='';status.textContent=message;byId('crm-heading').textContent='CRM · individuálne prihlásenie';showLogin('choice');}
+function wipe(message='Údaje sú skryté. Obnov prístup.',preserveCatalogue=false){navClear();held=false;detachReader?.();detachReader=null;if(!preserveCatalogue){clearCataloguePreferences();clearPackageDraft();}cancelUi?.dispose();cancelUi=null;access?.dispose();access=null;dayPrompt?.dispose();dayPrompt=null;byId('crm-access').hidden=true;byId('crm-mfa').value='';purchase?.dispose();purchase=null;epoch++;controller?.abort();controller=null;clearTimeout(expiry);clearTimeout(idleExpiry);clearInterval(poll);expiry=idleExpiry=poll=null;expiryDeadline=0;active=false;actor=null;role=null;csrfToken=null;if(!preserveCatalogue){lastUserActivityAt=0;lastActivityRequestAt=0;}priceListEnabled=false;reportSummaryEnabled=false;ownerTasksEnabled=false;view='reception';byId('crm-password').value='';resetPin();workspace.hidden=true;content.replaceChildren();byId('crm-identity').textContent='';status.textContent=message;byId('crm-heading').textContent='CRM · individuálne prihlásenie';showLogin('choice');}
 function scheduleExpiry(value){const end=Date.parse(value);if(!Number.isFinite(end)){wipe(labels.AUTH_REQUIRED);return;}if(end<=expiryDeadline)return;if(end<=Date.now()){wipe(labels.AUTH_REQUIRED);return;}expiryDeadline=end;clearTimeout(expiry);expiry=setTimeout(()=>wipe(labels.AUTH_REQUIRED),Math.min(end-Date.now(),2147483647));}
 function scheduleIdleExpiry(){clearTimeout(idleExpiry);if(!active||!lastUserActivityAt)return;const remaining=idleRemaining(lastUserActivityAt);if(remaining<=0){endForInactivity();return;}idleExpiry=setTimeout(endForInactivity,Math.min(remaining,2147483647));}
 function adoptActivity(at,remote=false){if(!active||!Number.isFinite(at)||at>Date.now()+5000||idleRemaining(at)<=0)return;lastUserActivityAt=Math.max(lastUserActivityAt,at);scheduleIdleExpiry();if(!remote)sessionChannel?.postMessage({type:'activity',at});if((workspaceEnabled||priceListEnabled||reportSummaryEnabled||ownerTasksEnabled)&&Date.now()-lastActivityRequestAt>=15000){lastActivityRequestAt=Date.now();api('/api/crm/read',{body:{view:'SESSION_ACTIVITY'},userActivity:true}).catch(error=>{if(active&&['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'].includes(error.code))wipe(labels[error.code]);});}}
@@ -108,8 +148,8 @@ function customer(id){
  if(purchase?.hasPending?.()){status.textContent='Najprv over rozpracovaný nákup.';return;}purchase?.dispose();purchase=null;
  read({view:'CUSTOMER',customer_id:id},data=>{
   const active=data.customer.status==='ACTIVE';
-  if(cartFlow&&active){clientCart(data,{back:()=>{cartFlow=true;customerSearch();}});return;}
-  if(visitFlow&&active){clientVisit(data);return;}
+  if(cartFlow&&active){navSwap(data.customer.id);clientCart(data,{back:()=>{cartFlow=true;customerSearch();}});return;}
+  if(visitFlow&&active){navSwap(data.customer.id);clientVisit(data);return;}
   content.classList.add('crm-big');delete content.dataset.mode;
   const toList=()=>{visitFlow=false;cartFlow=false;customerSearch();},toProfile=()=>{visitFlow=false;cartFlow=false;customer(id);};
   purchase=mountClientProfile({root:content,api,data,owner:role==='OWNER_ADMIN',onAuthFailure:code=>wipe(labels[code]),onBack:toList,
@@ -261,7 +301,7 @@ moreMenu.addEventListener('click',()=>setMore(false));
 document.addEventListener('click',e=>{if(!moreMenu.hidden&&!moreButton.parentElement.contains(e.target))setMore(false);});
 document.addEventListener('keydown',e=>{if(moreMenu.hidden)return;if(e.key==='Escape'){setMore(false,true);return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){const items=menuItems(),i=items.indexOf(document.activeElement);if(!items.length)return;e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}});
 placeNav();narrowScreen.addEventListener('change',placeNav);
-for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>show(b.dataset.view));byId('crm-hide').addEventListener('click',()=>wipe());byId('crm-refresh').addEventListener('click',boot);window.addEventListener('offline',()=>{if(pendingWrite()){status.textContent=HELD_TEXT;return;}wipe('Bez pripojenia. Údaje sú skryté.');});window.addEventListener('pagehide',()=>wipe());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(held)return;if(pendingWrite()){held=true;workspace.hidden=true;}else wipe(undefined,true);}else if(held&&active)resume();else boot();});boot();
+for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>show(b.dataset.view));byId('crm-step-back').addEventListener('click',navBack);byId('crm-refresh').addEventListener('click',boot);window.addEventListener('offline',()=>{if(pendingWrite()){status.textContent=HELD_TEXT;return;}wipe('Bez pripojenia. Údaje sú skryté.');});window.addEventListener('pagehide',()=>wipe());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(held)return;if(pendingWrite()){held=true;workspace.hidden=true;}else wipe(undefined,true);}else if(held&&active)resume();else boot();});boot();
 // Session bar (top right): identity, countdown to the inactivity logout, log-out and hide buttons. It follows the workspace visibility.
 const sessionBar=byId('crm-session'),idleTimer=byId('crm-idle-timer');
 const backLink=byId('crm-back');

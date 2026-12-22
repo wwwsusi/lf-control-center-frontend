@@ -41,9 +41,9 @@ try{
   const gate=delay('/api/crm/staff');await page.getByRole('button',{name:'Deaktivovať prístup'}).click();await gate.started.promise;gate.finish.resolve({status:401,data:{code:'AUTH_REQUIRED'}});
   await page.locator('#crm-workspace').waitFor({state:'hidden'});await hidden(page);await page.close();
  }
- // A login response arriving after an explicit hide must not reopen the workspace.
+ // A login response arriving after the data was hidden (page left) must not reopen the workspace.
  {
-  const {page,delay}=await fixture();await page.getByRole('button',{name:'Skryť údaje'}).click();await page.locator('#crm-choice-admin').click();
+  const {page,delay}=await fixture();await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));await page.locator('#crm-choice-admin').click();
   await page.getByLabel('E-mail',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Heslo',{exact:true}).fill('synthetic-password');
   const gate=delay('/api/crm/login');await page.getByRole('button',{name:'Prihlásiť sa',exact:true}).click();await gate.started.promise;
   await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));gate.finish.resolve({status:200,data:{active:true,csrf_token:'synthetic-csrf'}});

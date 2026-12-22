@@ -564,9 +564,9 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 .crm-account-panel .crm-idle-timer[data-state=warn]{color:#f3ce89}.crm-account-panel .crm-idle-timer[data-state=danger]{color:#ff9ca8}
 .crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}.crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#ff9ca8}
 /* The button must never get narrower than its text; the weather and name day line shortens instead. */
-.crm-session-bar .crm-privacy{flex:0 0 auto}
-.crm-session-bar .crm-privacy,#crm-refresh{border-color:#ED0D5B99}
-.crm-session-bar .crm-privacy::before{content:"🔒 "}
+.crm-session-bar .crm-step-back{flex:0 0 auto}
+.crm-session-bar .crm-step-back::before{content:"← "}
+#crm-refresh{border-color:#ED0D5B99}
 @media(max-width:640px){.crm-session-bar{width:100%;justify-content:space-between}.crm-account-panel{width:100%;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:10px 12px}.crm-account-panel .crm-idle{white-space:normal}.crm-account-panel #crm-logout{flex:1 1 100%}}
 /* C9: on a phone the small reception tiles sit two per row; the big three stay full width. The whole tile is clickable. */
 .crm-reception-action{cursor:pointer}
@@ -681,7 +681,7 @@ html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile
 .crm-session-bar .crm-identity{display:none}
 @media(min-width:1000px){.crm-session-bar .crm-identity{display:inline}}
 @media(max-width:899px){.crm-account-panel .crm-idle-label{display:none}}
-@media(max-width:560px){.home-header .header-label{display:none}.crm-session-bar .crm-privacy{font-size:0;width:44px;padding:0}.crm-session-bar .crm-privacy::before{content:"🔒";font-size:20px}.crm-header-right button,.crm-header-right .crm-back{padding:0 12px}.home-header{gap:8px}.crm-account-panel{padding-left:8px;gap:6px}.crm-account-panel .crm-idle-timer{font-size:18px;min-width:0}}
+@media(max-width:560px){.home-header .header-label{display:none}.crm-session-bar .crm-step-back{font-size:0;width:44px;padding:0}.crm-session-bar .crm-step-back::before{content:"←";font-size:22px}.crm-header-right button,.crm-header-right .crm-back{padding:0 12px}.home-header{gap:8px}.crm-account-panel{padding-left:8px;gap:6px}.crm-account-panel .crm-idle-timer{font-size:18px;min-width:0}}
 .crm-more{position:relative;flex:0 0 auto}
 .crm-more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:grid;gap:4px;min-width:240px;padding:8px;background:#142238;border:1px solid #304056;border-radius:var(--r-m);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .crm-header-right .crm-more-menu>button,.crm-header-right .crm-more-menu>a{width:100%;min-height:48px;justify-content:flex-start;text-align:left;border:0;border-radius:var(--r-s);background:transparent;padding:0 14px}
@@ -1019,7 +1019,7 @@ html[data-theme=light] .crm-account-panel .crm-idle-timer[data-state=warn]{color
 html[data-theme=light] .crm-account-panel .crm-idle-timer[data-state=danger]{color:#b30f23}
 html[data-theme=light] .crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}
 html[data-theme=light] .crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#b34d59}
-html[data-theme=light] .crm-session-bar .crm-privacy,html[data-theme=light] #crm-refresh{border-color:#ED0D5B99}
+html[data-theme=light] #crm-refresh{border-color:#ED0D5B99}
 html[data-theme=light] .crm-main .crm-sale-row:hover td{background:#fdfdfe}
 html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go{--tile-accent:#17696e;border:1px solid color-mix(in srgb,var(--tile-accent) 55%,#acb6c3);border-top:3px solid var(--tile-accent);background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 5%,#fafbfc),#fafbfc)}
 html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go[data-tone=pink]{--tile-accent:#b30f46}
