@@ -15,7 +15,7 @@ try{
    const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify(data)});
    if(!url.pathname.startsWith('/api/')){
     if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:await readFile(new URL('crm.html',web),'utf8')});
-    const file=url.pathname.slice(1);assert.match(file,/^[a-z0-9-]+\.(mjs|css)$|^assets\/lady-fitness-logo\.png$|^fonts\/[A-Za-z0-9-]+\.woff2?$/);
+    const file=url.pathname.slice(1);assert.match(file,/^[a-z0-9-]+\.(mjs|css)$|^assets\/(lady-fitness-logo|lf-app-icon-[a-z0-9-]+)\.png$|^(manifest\.webmanifest|sw\.js|offline\.html)$|^fonts\/[A-Za-z0-9-]+\.woff2?$/);
     try{return route.fulfill({contentType:file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'image/png',body:await readFile(new URL(file,web))});}catch{return route.fulfill({status:404,body:''});}
    }
    if(url.pathname==='/api/crm/session')return json({active:true,actor_id:id(2),role:'OWNER_ADMIN',expires_at:new Date(Date.now()+300000).toISOString(),workspace_enabled:true,csrf_token:'synthetic',owner_tasks_enabled:true});
