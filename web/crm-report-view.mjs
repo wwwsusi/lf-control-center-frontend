@@ -42,7 +42,7 @@ export function changes(weeks,key,allWeeks=weeks){
 // Same as changes(), but per month (owner request): the last selected month against the month before it in all data, and against the first month.
 // Months follow the Thursday rule of aggregateByMonth; a month with fewer than 4 weeks says so in its label, because it is not a full month.
 export function monthChanges(weeks,key,allWeeks=weeks){
- const part=m=>m.label.split(' ')[0].slice(0,3)+(m.weeks<4?' ('+m.weeks+' týž.)':''),sel=aggregateByMonth(weeks),all=aggregateByMonth(allWeeks),last=sel.at(-1);
+ const part=m=>m.label.split(' ')[0].slice(0,3)+(m.weeks<4?' ('+m.weeks+' týž.)':''),sel=aggregateByMonth(weeks),all=aggregateByMonth(allWeeks),last=all.find(m=>m.key===sel.at(-1)?.key)??sel.at(-1);// the whole month of the selection, so one selected week is compared with a full month, not with a part of it
  if(!last)return {weekly:null,cumulative:null,latest:null,previous:null,first:null,rows:[['Zmena mesačná',null,''],['Zmena kum',null,'']]};
  const index=all.findIndex(m=>m.key===last.key),prev=index>0?all[index-1]:null,first=index>0?all[0]:null;
  const weekly=prev?percentChange(last[key],prev[key]):null,cumulative=first?percentChange(last[key],first[key]):null;
