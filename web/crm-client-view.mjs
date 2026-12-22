@@ -51,8 +51,8 @@ export function emailConsentView(consent,customer){
  if(!consent||typeof consent!=='object')return null;
  const wants=consent.wants_email===true,hasEmail=typeof customer?.email==='string'&&customer.email.trim()!=='',active=customer?.status==='ACTIVE';
  const blocked=!wants&&(!hasEmail||!active);
- return {wants,state:wants?'Áno, klientka chce e-maily.':'Nie, klientka e-maily nechce.',action:wants?'Vypnúť e-maily':'Zapnúť e-maily',blocked,
-  hint:blocked?(!active?'Klientka nie je aktívna.':'Najprv doplň e-mail klientky cez „Opraviť osobné údaje“.'):'Zapni len vtedy, keď o e-maily klientka sama požiadala.'};
+ return {wants,label:'Klientka chce e-maily',blocked,
+  hint:blocked?(!active?'Klientka nie je aktívna.':'Najprv doplň e-mail klientky cez „Opraviť osobné údaje“.'):'Zaškrtni len vtedy, keď o e-maily klientka sama požiadala.'};
 }
 
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
@@ -64,25 +64,14 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  root.replaceChildren();
  // details box: name, contact, (owner/admin) registration and total spent, correction
  const head=el('section',undefined,'crm-card crm-profile-head'),who=el('div',undefined,'crm-profile-who');who.append(el('h2',c.name));
- const contact=el('div',undefined,'crm-kv-group crm-contact');contact.append(kv('Tel.',c.phone,'Nezadané'),kv('E-mail',c.email,'Nezadané'));who.append(contact);
- if(owner){const o=data.owner_summary,sum=el('div',undefined,'crm-kv-group crm-contact crm-owner-summary');
-  sum.append(kv('Registrovaná od',o?.registered_on?skDate(o.registered_on):null),kv('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):null));
-  if(!o)sum.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note'));who.append(sum);}
- // permanentky and validity live in the same box as the name and contacts
- const ents=el('div',undefined,'crm-profile-ents');ents.append(el('h3','Zaplatené služby a balíčky'));
- const headActions=el('div',undefined,'crm-profile-head-actions');
- if(onEdit)headActions.append(button('Opraviť osobné údaje',onEdit,'crm-profile-edit'));
- if(onCard)headActions.append(button('Karta s QR kódom',onCard,'crm-profile-edit'));
- if(onBody)headActions.append(button('Meranie tela',onBody,'crm-profile-edit'));
- if(headActions.children.length)who.append(headActions);
- head.append(who,ents);root.append(head);
-
- // E-mail choice: one switch, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
+ const contact=el('div',undefined,'crm-kv-group crm-contact');contact.append(kv('Tel.',c.phone,'Nezadané'),kv('E-mail',c.email,'Nezadané'));
+ // E-mail choice: a checkbox right under the e-mail address, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
  if(emailConsentView(data.email_consent,c)){
   let current=data.email_consent,busy=false,pending=null;
-  const box=card('E-maily','crm-email-consent'),line=el('p',undefined,'crm-email-state'),hint=el('p',undefined,'crm-note'),notice=el('p');notice.setAttribute('role','status');notice.className='crm-note';
-  const toggle=button('',()=>{if(busy)return;if(!pending){const v=emailConsentView(current,c);if(v.blocked)return;pending={request_id:crypto.randomUUID(),operation_type:'SET_EMAIL_CONSENT',payload:{customer_id:c.id,expected_revision:String(c.revision),wants_email:!v.wants}};}send();},'crm-profile-edit');
-  const draw=()=>{if(!live)return;const v=emailConsentView(current,c);line.textContent=v.state;hint.textContent=v.hint;toggle.textContent=pending?'Zopakovať uloženie':v.action;toggle.disabled=busy||(v.blocked&&!pending);toggle.setAttribute('aria-pressed',String(v.wants));};
+  const wrap=el('div',undefined,'crm-email-consent'),label=el('label',undefined,'crm-check'),box=document.createElement('input'),text=el('span',undefined,'crm-check-text'),hint=el('p',undefined,'crm-note'),notice=el('p'),retry=button('Skúsiť uložiť znova',()=>{if(!busy&&pending)send();},'crm-profile-edit');
+  box.type='checkbox';notice.setAttribute('role','status');notice.className='crm-note';retry.hidden=true;
+  const draw=()=>{if(!live)return;const v=emailConsentView(current,c);text.textContent=v.label;hint.textContent=v.hint;box.checked=pending?pending.payload.wants_email:v.wants;box.disabled=busy||!!pending||(v.blocked&&!pending);retry.hidden=!pending||busy;};
+  box.addEventListener('change',()=>{if(busy||pending){draw();return;}const v=emailConsentView(current,c);if(v.blocked){draw();return;}pending={request_id:crypto.randomUUID(),operation_type:'SET_EMAIL_CONSENT',payload:{customer_id:c.id,expected_revision:String(c.revision),wants_email:box.checked}};send();});
   async function send(){
    busy=true;notice.textContent='Ukladám…';draw();
    try{
@@ -98,8 +87,21 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
     else notice.textContent='Výsledok sa nepodarilo overiť. Skús uloženie zopakovať.';
    }finally{busy=false;draw();}
   }
-  box.append(line,hint,toggle,notice);root.append(box);draw();
+  label.append(box,text);wrap.append(label,hint,notice,retry);contact.append(wrap);draw();
  }
+ who.append(contact);
+ if(owner){const o=data.owner_summary,sum=el('div',undefined,'crm-kv-group crm-contact crm-owner-summary');
+  sum.append(kv('Registrovaná od',o?.registered_on?skDate(o.registered_on):null),kv('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):null));
+  if(!o)sum.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note'));who.append(sum);}
+ // permanentky and validity live in the same box as the name and contacts
+ const ents=el('div',undefined,'crm-profile-ents');ents.append(el('h3','Zaplatené služby a balíčky'));
+ const headActions=el('div',undefined,'crm-profile-head-actions');
+ if(onEdit)headActions.append(button('Opraviť osobné údaje',onEdit,'crm-profile-edit'));
+ if(onCard)headActions.append(button('Karta s QR kódom',onCard,'crm-profile-edit'));
+ if(onBody)headActions.append(button('Meranie tela',onBody,'crm-profile-edit'));
+ if(headActions.children.length)who.append(headActions);
+ head.append(who,ents);root.append(head);
+
  const grid=el('div',undefined,'crm-profile-grid');root.append(grid);
  // permanentky and validity
  const list=Array.isArray(data.entitlements)?data.entitlements:null;

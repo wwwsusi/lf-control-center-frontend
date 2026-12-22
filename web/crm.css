@@ -1064,6 +1064,7 @@ html[data-theme=light] .crm-info-line{border:1px solid var(--line,#ccd5e0);backg
 @media(min-width:1001px){html[data-theme=light] .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile{border:2px solid hsl(183 66% 63%);background:linear-gradient(135deg,hsl(187 71% 24%),hsl(184 69% 30%))}}
 @media(min-width:1001px){html[data-theme=light] .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile>.crm-tile-icon{background:hsl(0 0% 100% / .16);color:hsl(0 0% 100%)}}
 @media(min-width:1001px){html[data-theme=light] .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile h3{color:hsl(0 0% 100%)}}
+html[data-theme=light] .crm-main .crm-check{color:var(--text)}
 html[data-theme=light] .crm-control-center{--ink:#131f2f;--muted:#34537f;--line:#ccd5e0;--paper:#f4f6f9;--bg:#f0f3f7;--surface:#f9fafc;--subtle:#fdfdfe;--danger:#b30f23;--danger-bg:#f2e8ed;--warning:#78530c;--warning-bg:#f3efe7;--success:#1b6943;--success-bg:#e6f4ef;--info:#0f57b3;--info-bg:#e1e8ef;--neutral:#34537f}
 html[data-theme=light] .crm-control-center button,html[data-theme=light] .crm-control-center input,html[data-theme=light] .crm-control-center select{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
 html[data-theme=light] .crm-control-tabs button[aria-current=page]{border-color:#ff6398;color:#b30f47;background:#f2e8ef}
@@ -1227,3 +1228,12 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 html[data-theme=light][data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go{border:1px solid var(--tile-accent);border-top-width:3px;background:#fafbfc}
 html[data-theme=light][data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile-go:hover{background:#eef2f7}
 }
+
+/* Checkbox „Klientka chce e-maily“ right under the e-mail address in the client profile */
+.crm-main .crm-email-consent{display:grid;gap:4px;grid-column:1/-1;justify-items:start}
+.crm-main .crm-check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font:500 18px/1.4 Inter,system-ui,sans-serif;color:var(--text)}
+.crm-main .crm-check input[type=checkbox]{flex:none;width:28px;height:28px;min-height:28px;padding:0;margin:0;accent-color:var(--pink-fill);cursor:pointer}
+.crm-main .crm-check input[type=checkbox]:disabled{cursor:default}
+.crm-main .crm-email-consent .crm-note{margin:0;font:400 15px/1.4 Inter,system-ui,sans-serif}
+.crm-main .crm-email-consent .crm-note:empty{display:none}
+.crm-main .crm-email-consent button{width:auto;min-height:44px}
