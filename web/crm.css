@@ -734,7 +734,7 @@ html[data-theme=light] .crm-main .crm-card .crm-profile-actions-row .crm-profile
 .crm-info:empty{display:none}
 .crm-info-day{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;max-width:100%}
 .crm-info-day>span{white-space:nowrap}
-.crm-info-label{font-size:15px;font-weight:600;color:var(--muted)}
+.crm-info-label{font-size:15px;font-weight:600;color:var(--pink-text)}
 .crm-info-weather{display:inline-flex;align-items:center;gap:6px}
 .crm-info-icon{font-size:20px;line-height:1}
 .crm-info-temp{font-size:18px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
@@ -1057,7 +1057,7 @@ html[data-theme=light] .crm-today-chip strong.crm-today-empty{color:var(--muted,
 html[data-theme=light] .crm-main .crm-card .crm-today-filters .crm-today-filter{background:transparent;border:1px solid #80808030;color:var(--text,#131f2f)}
 html[data-theme=light] .crm-main .crm-card .crm-today-filters .crm-today-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
 html[data-theme=light] .crm-info{color:var(--muted)}
-html[data-theme=light] .crm-info-label{color:var(--muted)}
+html[data-theme=light] .crm-info-label{color:var(--pink-text)}
 html[data-theme=light] .crm-info-temp{color:var(--text)}
 html[data-theme=light] .crm-info-name{color:var(--text)}
 html[data-theme=light] .crm-info-line{border:1px solid var(--line,#ccd5e0);background:#f9fafc}
