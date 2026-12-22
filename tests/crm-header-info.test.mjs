@@ -44,7 +44,7 @@ test('the info model shows name days without a forecast, and adds weather only f
  assert.equal(m[0].weather.icon,'☁️');assert.equal(m[1].weather.text,'Dážď');
  assert.equal(infoModel({forecast:f,now:new Date('2026-12-20T10:00:00Z')})[0].weather,null,'stale forecast is not shown for another day');
 });
-test('the info strip sits in the header before "Skryť údaje" and has a quiet line under the header for narrow screens',()=>{
- assert.ok(html.indexOf('id="crm-info"')>0&&html.indexOf('id="crm-info"')<html.indexOf('id="crm-hide"'));
+test('the info strip sits in the header before "Späť" and has a quiet line under the header for narrow screens',()=>{
+ assert.ok(html.indexOf('id="crm-info"')>0&&html.indexOf('id="crm-info"')<html.indexOf('id="crm-step-back"'));
  assert.match(html,/<\/header><div id="crm-info-line"/);
 });
