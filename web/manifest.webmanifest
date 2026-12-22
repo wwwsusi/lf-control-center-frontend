@@ -1,0 +1,18 @@
+{
+  "name": "Lady Fitness CRM",
+  "short_name": "LF CRM",
+  "description": "CRM pre recepciu a majiteľku Lady Fitness Humenné.",
+  "lang": "sk",
+  "id": "/crm",
+  "start_url": "/crm",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1D30",
+  "theme_color": "#0F1D30",
+  "icons": [
+    {"src": "/assets/lf-app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/lf-app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/lf-app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
