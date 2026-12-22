@@ -38,3 +38,4 @@ test('service worker is registered only on https or localhost',()=>{
  assert.equal(canRegister({},{protocol:'https:',hostname:'x.example'}),false);
 });
 test('idle logout code is untouched by the app shell',()=>{assert.ok(!/crm-session-idle|logout/.test(read('crm-pwa.mjs')+sw));});
+test('Viac menu has a reload button because the home-screen app has no browser bar',()=>{assert.match(html,/<div id="crm-more-menu"[\s\S]*?id="crm-reload"[^>]*>Obnoviť stránku</);assert.match(read('crm-pwa.mjs'),/crm-reload[\s\S]*location\.reload/);});
