@@ -24,3 +24,7 @@ test('C9: on a phone small reception tiles are two per row and every tile is ful
  const screen=js.split('\n').filter(l=>/node\('(h3|p|span)',['"]/.test(l)).join('\n');
  assert.ok(!/draft/i.test(screen));
 });
+test('the logo leads to the CRM start, not to the public page',()=>{
+ assert.match(html,/<a class="brand" href="\/crm"/);
+ assert.ok(js.includes("querySelector('.home-header .brand')")&&js.includes("show('reception')"));
+});
