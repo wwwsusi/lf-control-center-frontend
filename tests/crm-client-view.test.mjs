@@ -31,8 +31,8 @@ test('e-mail switch: absent while the rule is off, default no, yes needs an acti
  const {emailConsentView}=await import('../web/crm-client-view.mjs');
  const c={status:'ACTIVE',email:'synthetic@example.invalid'};
  assert.equal(emailConsentView(undefined,c),null);assert.equal(emailConsentView(null,c),null);
- assert.deepEqual([emailConsentView({wants_email:false},c).wants,emailConsentView({wants_email:false},c).blocked,emailConsentView({wants_email:false},c).action],[false,false,'Zapnúť e-maily']);
- assert.deepEqual([emailConsentView({wants_email:true},c).wants,emailConsentView({wants_email:true},c).action],[true,'Vypnúť e-maily']);
+ assert.deepEqual([emailConsentView({wants_email:false},c).wants,emailConsentView({wants_email:false},c).blocked,emailConsentView({wants_email:false},c).label],[false,false,'Klientka chce e-maily']);
+ assert.deepEqual([emailConsentView({wants_email:true},c).wants,emailConsentView({wants_email:true},c).label],[true,'Klientka chce e-maily']);
  assert.equal(emailConsentView({},c).wants,false);assert.equal(emailConsentView({wants_email:'true'},c).wants,false);
  assert.equal(emailConsentView({wants_email:false},{...c,email:null}).blocked,true);assert.equal(emailConsentView({wants_email:false},{...c,email:'  '}).blocked,true);
  assert.equal(emailConsentView({wants_email:false},{...c,status:'INACTIVE'}).blocked,true);
