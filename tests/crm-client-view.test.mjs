@@ -67,7 +67,7 @@ test('C5/C8: entry passes carry a gauge by the validity rule; time passes do not
  assert.equal(row({...base,activated_on:null,expires_on:null,consumed:'0'},'Do'),'Určí sa prvým vstupom');
  assert.equal(row({...base,activated_on:null,consumed:'0'},'Od'),'Aktivuje sa prvým vstupom');
  const src=fs.readFileSync(new URL('../web/crm-client-view.mjs',import.meta.url),'utf8');
- assert.ok(src.includes("kv('Tel.',c.phone,'Nezadané')")&&src.includes("kv('E-mail',c.email,'Nezadané')"));
+ assert.ok(src.includes("row('Telefón',c.phone,'Nezadané')")&&src.includes("row('E-mail',c.email,'Nezadané')"));
  assert.ok(fs.readFileSync(new URL('../web/crm-today-strip.mjs',import.meta.url),'utf8').includes('Zatiaľ bez údajov'));
 });
 

@@ -39,8 +39,8 @@ try{
     await expect(box).toBeVisible();await expect(box).not.toBeChecked();await expect(page.getByText(/Najprv doplň e-mail/)).toBeVisible();await expect(box).toBeDisabled();assert.equal(writes.length,0);await shot('blocked');
    }else{
     await expect(box).not.toBeChecked();await expect(box).toBeEnabled();await shot('off');
-    // the checkbox comes straight after the e-mail address
-    assert.equal(await page.evaluate(()=>document.querySelector('.crm-email-consent')?.previousElementSibling?.textContent.includes('synthetic@example.invalid')),true);
+    // the "Novinky" row comes straight after the e-mail row
+    assert.equal(await page.evaluate(()=>document.querySelector('.crm-email-consent')?.previousElementSibling?.previousElementSibling?.textContent.includes('synthetic@example.invalid')),true);
     await box.check();await expect(page.getByText('Uložené.')).toBeVisible();await expect(box).toBeChecked();
     assert.equal(writes.length,1);assert.equal(writes[0].operation_type,'SET_EMAIL_CONSENT');assert.deepEqual(writes[0].payload,{customer_id:'80000000-0000-4000-8000-000000000001',expected_revision:'3',wants_email:true});await shot('on');
     await box.uncheck();await expect(box).not.toBeChecked();await expect(box).toBeEnabled();
