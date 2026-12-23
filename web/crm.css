@@ -538,7 +538,7 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 .crm-account-panel:has(.crm-idle-timer[data-state=warn]){border-color:#f3ce89}.crm-account-panel:has(.crm-idle-timer[data-state=danger]){border-color:#ff9ca8}
 /* The button must never get narrower than its text; the weather and name day line shortens instead. */
 .crm-session-bar .crm-step-back{flex:0 0 auto}
-.crm-session-bar .crm-step-back::before{content:"\2190  "}
+.crm-session-bar .crm-step-back::before{content:"\2190  " / ""}
 #crm-refresh{border-color:#ED0D5B99}
 @media(max-width:640px){.crm-session-bar{width:100%;justify-content:space-between}.crm-account-panel{width:100%;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:10px 12px}.crm-account-panel .crm-idle{white-space:normal}.crm-account-panel #crm-logout{flex:1 1 100%}}
 /* C9: on a phone the small reception tiles sit two per row; the big three stay full width. The whole tile is clickable. */
@@ -1198,7 +1198,7 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-profile .crm-link:hover{text-decoration:underline}
 .crm-main .crm-profile .crm-link.crm-danger{color:#ff8fa8}
 .crm-main .crm-profile .crm-profile-back{justify-self:start;color:var(--muted,#a4b2c6);padding-left:0}
-.crm-main .crm-profile .crm-profile-back::before{content:"\2190  "}
+.crm-main .crm-profile .crm-profile-back::before{content:"\2190  " / ""}
 .crm-main .crm-profile-arrive{display:flex;flex-wrap:wrap;gap:12px}
 .crm-main .crm-profile-arrive .crm-profile-go{width:auto;margin:0;padding:0 28px;border-radius:var(--r-m);cursor:pointer}
 .crm-main .crm-profile-arrive .crm-profile-go[data-tone=main]{min-height:88px;font:var(--rc-btnmain);background:var(--pink-fill);border:1px solid var(--pink-fill);color:#fff}
