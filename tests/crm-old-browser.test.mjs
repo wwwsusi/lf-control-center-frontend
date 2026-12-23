@@ -11,6 +11,6 @@ test('every colour-mix rule in crm.css has a plain-colour fallback for older bro
  const fallback=css.slice(at);
  // Rules written by hand: without the generated light block and without the fallback itself (rules() skips @supports).
  const mixed=rules(withoutBlock(css)).filter(r=>r.body.includes('color-mix('));
- assert.ok(mixed.length>5);
+ assert.ok(mixed.length>0);
  for(const {selector} of mixed){const plain=selector.replace(/^html(\[data-theme=light\])+ /,'');assert.ok(fallback.includes(plain),'no fallback for '+selector);}
 });

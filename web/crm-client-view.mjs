@@ -59,16 +59,47 @@ const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
 export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null,backLabel='Späť na zoznam'}){
  let live=true;const controller=new AbortController(),c=data.customer;
  const button=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
- const kv=(label,value,empty='—')=>{const r=el('div',undefined,'crm-kv crm-kv-stack');r.append(el('span',label),el('strong',value||empty));return r;};
- const card=(title,cls)=>{const x=el('section',undefined,'crm-card '+(cls||''));x.append(el('h3',title));return x;};
+ const link=(label,fn,cls)=>button(label,fn,'crm-link'+(cls?' '+cls:''));
+ const card=(title,cls)=>{const x=el('section',undefined,'crm-card '+(cls||''));if(title)x.append(el('h3',title));return x;};
  root.replaceChildren();
- // details box: name, contact, (owner/admin) registration and total spent, correction
- const head=el('section',undefined,'crm-card crm-profile-head'),who=el('div',undefined,'crm-profile-who');who.append(el('h2',c.name));
- const contact=el('div',undefined,'crm-kv-group crm-contact');contact.append(kv('Tel.',c.phone,'Nezadané'),kv('E-mail',c.email,'Nezadané'));
- // E-mail choice: a checkbox right under the e-mail address, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
+ const page=el('div',undefined,'crm-profile');root.append(page);
+ // 1) top row: way back and name on the left, the two arrival actions on the right (the only prominent buttons on the profile)
+ const top=el('div',undefined,'crm-profile-top'),who=el('div',undefined,'crm-profile-who');
+ who.append(link(backLabel,onBack,'crm-profile-back'),el('h2',c.name));top.append(who);
+ if(onVisit&&onShop){const actions=el('div',undefined,'crm-profile-arrive'),v=button('Prišla cvičiť',onVisit,'crm-profile-go'),h=button('Prišla nakupovať',onShop,'crm-profile-go');v.dataset.tone='main';h.dataset.tone='second';actions.append(v,h);top.append(actions);}
+ page.append(top);
+ const boxes=el('div',undefined,'crm-profile-boxes');page.append(boxes);
+ // 2a) services first
+ const ents=card(null,'crm-profile-pass'),entHead=el('div',undefined,'crm-profile-boxhead'),entTitle=el('h3','Permanentka');entHead.append(entTitle);ents.append(entHead);
+ const list=Array.isArray(data.entitlements)?data.entitlements:null;
+ if(!list)ents.append(el('p','Údaje o zaplatených službách nie sú dostupné.','crm-note'));
+ else if(!list.length)ents.append(el('p','Klientka zatiaľ nemá zaplatenú službu ani balíček.','crm-note'));
+ else if(!list.some(e=>isCurrentEntitlement(e)))ents.append(el('p','Klientka teraz nemá platnú službu. Staršie nákupy sú v histórii nákupov.','crm-note'));
+ // One item per paid service or package. A package lists what it contains (e.components) when the server sends it; a single pass has no components.
+ else{let shown=0;for(const e of list){if(!isCurrentEntitlement(e))continue;shown++;const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
+  const top2=el('div',undefined,'crm-ent-top'),chip=el('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;
+  top2.append(el('strong',view.rows[0]?.[0]??'Služba','crm-ent-title'),chip);box.append(top2);
+  const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
+  if(rows.children.length)box.append(rows);
+  if(view.gauge)box.append(gaugeEl(view.gauge));
+  if(Array.isArray(e.components)&&e.components.length){const inner=el('ul',undefined,'crm-ent-components');for(const k of e.components){const limited=k.total!==null&&k.total!==undefined&&Number.isFinite(Number(k.total)),total=Number(k.total),used=Number(k.used||0),li=el('li');li.append(el('span',String(k.name)),el('strong',limited?Math.max(total-used,0)+' z '+total:'Bez limitu'));inner.append(li);}box.append(el('p','Obsahuje','crm-kv-title'),inner);}
+  const foot=el('div',undefined,'crm-ent-foot');
+  if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))foot.append(link('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
+  // One link per sale: a package or a multi-line purchase is cancelled as a whole. A rare and risky action, so a quiet text link.
+  if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))foot.append(link('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel crm-danger'));
+  if(foot.children.length)box.append(foot);ents.append(box);}
+  if(shown>1)entTitle.textContent='Permanentky';}
+ if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
+ if(onAddPass){const add=el('div',undefined,'crm-ent-foot crm-ent-add');add.append(link('+ Pridať službu',onAddPass,'crm-pass-add'));ents.append(add);}
+ // 2b) personal data: one grid, label left, value right
+ const info=card(null,'crm-profile-data'),infoHead=el('div',undefined,'crm-profile-boxhead');infoHead.append(el('h3','Údaje'));if(onEdit)infoHead.append(link('Upraviť',onEdit,'crm-profile-edit'));info.append(infoHead);
+ const grid2=el('div',undefined,'crm-data-grid');
+ const row=(label,value,empty='—')=>grid2.append(el('span',label),el('strong',value||empty));
+ row('Telefón',c.phone,'Nezadané');row('E-mail',c.email,'Nezadané');
+ // E-mail choice: a checkbox in the same grid, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
  if(emailConsentView(data.email_consent,c)){
   let current=data.email_consent,busy=false,pending=null;
-  const wrap=el('div',undefined,'crm-email-consent'),label=el('label',undefined,'crm-check'),box=document.createElement('input'),text=el('span',undefined,'crm-check-text'),hint=el('p',undefined,'crm-note'),notice=el('p'),retry=button('Skúsiť uložiť znova',()=>{if(!busy&&pending)send();},'crm-profile-edit');
+  const wrap=el('div',undefined,'crm-email-consent'),label=el('label',undefined,'crm-check'),box=document.createElement('input'),text=el('span',undefined,'crm-check-text'),hint=el('p',undefined,'crm-note'),notice=el('p'),retry=button('Skúsiť uložiť znova',()=>{if(!busy&&pending)send();},'crm-link');
   box.type='checkbox';notice.setAttribute('role','status');notice.className='crm-note';retry.hidden=true;
   const draw=()=>{if(!live)return;const v=emailConsentView(current,c);text.textContent=v.label;hint.textContent=v.hint;box.checked=pending?pending.payload.wants_email:v.wants;box.disabled=busy||!!pending||(v.blocked&&!pending);retry.hidden=!pending||busy;};
   box.addEventListener('change',()=>{if(busy||pending){draw();return;}const v=emailConsentView(current,c);if(v.blocked){draw();return;}pending={request_id:crypto.randomUUID(),operation_type:'SET_EMAIL_CONSENT',payload:{customer_id:c.id,expected_revision:String(c.revision),wants_email:box.checked}};send();});
@@ -87,61 +118,35 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
     else notice.textContent='Výsledok sa nepodarilo overiť. Skús uloženie zopakovať.';
    }finally{busy=false;draw();}
   }
-  label.append(box,text);wrap.append(label,hint,notice,retry);contact.append(wrap);draw();
+  label.append(box,text);wrap.append(label,hint,notice,retry);grid2.append(el('span','Novinky'),wrap);draw();
  }
- who.append(contact);
- if(owner){const o=data.owner_summary,sum=el('div',undefined,'crm-kv-group crm-contact crm-owner-summary');
-  sum.append(kv('Registrovaná od',o?.registered_on?skDate(o.registered_on):null),kv('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):null));
-  if(!o)sum.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note'));who.append(sum);}
- // permanentky and validity live in the same box as the name and contacts
- const ents=el('div',undefined,'crm-profile-ents');ents.append(el('h3','Zaplatené služby a balíčky'));
- const headActions=el('div',undefined,'crm-profile-head-actions');
- if(onEdit)headActions.append(button('Opraviť osobné údaje',onEdit,'crm-profile-edit'));
- if(onCard)headActions.append(button('Karta s QR kódom',onCard,'crm-profile-edit'));
- if(onBody)headActions.append(button('Meranie tela',onBody,'crm-profile-edit'));
- if(headActions.children.length)who.append(headActions);
- head.append(who,ents);root.append(head);
-
- const grid=el('div',undefined,'crm-profile-grid');root.append(grid);
- // permanentky and validity
- const list=Array.isArray(data.entitlements)?data.entitlements:null;
- if(!list)ents.append(el('p','Údaje o zaplatených službách nie sú dostupné.','crm-note'));
- else if(!list.length)ents.append(el('p','Klientka zatiaľ nemá zaplatenú službu ani balíček.','crm-note'));
- else if(!list.some(e=>isCurrentEntitlement(e)))ents.append(el('p','Klientka teraz nemá platnú službu. Staršie nákupy sú v histórii nákupov.','crm-note'));
- // One item per paid service or package. A package lists what it contains (e.components: [{name,total,used}]) when the server sends it;
- // a single pass has no components. Everything else (status, validity, remaining) is shown the same way for both.
- else for(const e of list){if(!isCurrentEntitlement(e))continue;const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
-  const top=el('div',undefined,'crm-ent-top'),chip=el('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;
-  top.append(el('strong',view.rows[0]?.[0]??'Služba','crm-ent-title'),chip);box.append(top);
-  const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
-  if(rows.children.length)box.append(rows);
-  if(view.gauge)box.append(gaugeEl(view.gauge));
-  if(Array.isArray(e.components)&&e.components.length){const inner=el('ul',undefined,'crm-ent-components');for(const k of e.components){const limited=k.total!==null&&k.total!==undefined&&Number.isFinite(Number(k.total)),total=Number(k.total),used=Number(k.used||0),li=el('li');li.append(el('span',String(k.name)),el('strong',limited?Math.max(total-used,0)+' z '+total:'Bez limitu'));inner.append(li);}box.append(el('p','Obsahuje','crm-kv-title'),inner);}
-  if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))box.append(button('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
-  // One button per sale: a package or a multi-line purchase is cancelled as a whole.
-  if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))box.append(button('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel'));ents.append(box);}
- // One row of three actions next to the services: came to train, came to shop, add a service bought earlier.
- if((onVisit&&onShop)||onAddPass){const actions=el('div',undefined,'crm-profile-actions crm-profile-actions-row');
-  if(onVisit&&onShop){const v=button('Prišla cvičiť',onVisit,'crm-profile-go'),h=button('Prišla nakupovať',onShop,'crm-profile-go');v.dataset.tone='cyan';h.dataset.tone='pink';actions.append(v,h);}
-  if(onAddPass)actions.append(button('Pridať zakúpenú službu',onAddPass,'crm-pass-add'));
-  ents.append(actions);}
- if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
- // history sections
- function history(title,kind,first,next,row,more,empty,columns=null){
-  const box=card(title),body=el('div'),foot=el('div',undefined,'crm-history-foot');box.append(body,foot);
-  const fill=(items,cursor,append)=>{if(!append)body.replaceChildren();let ul=body.querySelector('ul,tbody');if(!ul){if(columns){const wrap=body.appendChild(el('div',undefined,'crm-table-scroll')),t=wrap.appendChild(el('table',undefined,'crm-report-table crm-purchase-history')),hr=el('tr');for(const h of columns)hr.append(el('th',h));t.append(el('thead'),el('tbody'));t.firstChild.append(hr);ul=t.lastChild;}else ul=body.appendChild(el('ul',undefined,'crm-history'));}for(const it of items)ul.append(row(it));
-   foot.replaceChildren();if(cursor)foot.append(button('Ďalšie záznamy',()=>load(cursor,true)));};
-  async function load(after,append){try{const page=await api('/api/crm/read',{body:{view:'CUSTOMER_HISTORY',customer_id:c.id,kind,...(after?{after}:{})},signal:controller.signal});if(live)fill(page.items,page.next,append);}
+ if(owner){const o=data.owner_summary;
+  row('Klientkou od',o?.registered_on?skDate(o.registered_on):null);row('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):null);
+  if(!o)grid2.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note crm-data-wide'));}
+ info.append(grid2);
+ if(onCard||onBody){const foot=el('div',undefined,'crm-profile-links');if(onCard)foot.append(link('Karta s QR kódom',onCard));if(onBody)foot.append(link('Meranie tela',onBody));info.append(foot);}
+ boxes.append(ents,info);
+ // 3) history: one box, two tabs
+ function pane(kind,first,next,row2,more,empty,columns=null){
+  const body=el('div'),foot=el('div',undefined,'crm-history-foot'),wrap=el('div');wrap.append(body,foot);
+  const fill=(items,cursor,append)=>{if(!append)body.replaceChildren();let ul=body.querySelector('ul,tbody');if(!ul){if(columns){const sc=body.appendChild(el('div',undefined,'crm-table-scroll')),t=sc.appendChild(el('table',undefined,'crm-report-table crm-purchase-history')),hr=el('tr');for(const h of columns)hr.append(el('th',h));t.append(el('thead'),el('tbody'));t.firstChild.append(hr);ul=t.lastChild;}else ul=body.appendChild(el('ul',undefined,'crm-history'));}for(const it of items)ul.append(row2(it));
+   foot.replaceChildren();if(cursor)foot.append(button('Ďalšie záznamy',()=>load(cursor,true),'crm-link'));};
+  async function load(after,append){try{const page2=await api('/api/crm/read',{body:{view:'CUSTOMER_HISTORY',customer_id:c.id,kind,...(after?{after}:{})},signal:controller.signal});if(live)fill(page2.items,page2.next,append);}
    catch(error){if(!live||error.name==='AbortError')return;if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}foot.replaceChildren(el('p','História sa nepodarila načítať.','crm-note'));}}
   if(first===undefined)body.append(el('p','Údaje nie sú dostupné.','crm-note'));
-  else{if(!first.length)body.append(el('p',empty,'crm-note'));else fill(first,null,false);if(next||first.length)foot.append(button(more,()=>load(undefined,false)));}
-  return box;
+  else{if(!first.length)body.append(el('p',empty,'crm-note'));else fill(first,null,false);if(next||first.length)foot.append(button(more,()=>load(undefined,false),'crm-link'));}
+  return wrap;
  }
- const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));if(onCancelPurchase&&v.cancel)li.append(button('Zrušiť vstup',()=>onCancelPurchase(v.cancel),'crm-pass-edit crm-history-cancel'));return li;};
- const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';const what=el('td',purchaseLabel(p));if(onCancelPurchase&&p.cancel)what.append(button('Zrušiť predaj',()=>onCancelPurchase(p.cancel),'crm-pass-edit crm-history-cancel'));tr.append(el('td',skDate(p.business_date)),what,state,el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
- grid.append(history('Posledné návštevy','VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.'));
- root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Stav','Suma']));
- root.append(button(backLabel,onBack,'crm-profile-back'));
+ const visitRow=v=>{const li=el('li');li.append(el('strong',skDate(v.business_date)),el('span',visitLabel(v)));if(onCancelPurchase&&v.cancel)li.append(link('Zrušiť vstup',()=>onCancelPurchase(v.cancel),'crm-pass-edit crm-history-cancel crm-danger'));return li;};
+ const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(p?.state==='CANCELLED')tr.dataset.state='cancelled';if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';const what=el('td',purchaseLabel(p));if(onCancelPurchase&&p.cancel)what.append(link('Zrušiť predaj',()=>onCancelPurchase(p.cancel),'crm-pass-edit crm-history-cancel crm-danger'));tr.append(el('td',skDate(p.business_date)),what,state,el('td',p.total!==undefined?eur(p.total):'—','crm-amount'));return tr;};
+ const hist=card(null,'crm-profile-history'),tabs=el('div',undefined,'crm-tabs'),panes={};
+ tabs.setAttribute('role','group');tabs.setAttribute('aria-label','História klientky');
+ panes.buys=pane('PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Stav','Suma']);
+ panes.visits=pane('VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.');
+ const tabButtons={};
+ const select=key=>{for(const k of Object.keys(panes)){panes[k].hidden=k!==key;tabButtons[k].setAttribute('aria-pressed',String(k===key));}};
+ for(const [key,label] of [['buys','Nákupy'],['visits','Návštevy']]){const b=button(label,()=>select(key),'crm-tab');tabButtons[key]=b;tabs.append(b);}
+ hist.append(tabs,panes.buys,panes.visits);select('buys');page.append(hist);
  return {hasPending:()=>false,dispose(){live=false;controller.abort();root.replaceChildren();}};
 }
 
