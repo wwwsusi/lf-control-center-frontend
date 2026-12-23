@@ -510,6 +510,12 @@ tr[aria-current="true"] td{background:#102b33}
 .crm-today-records tr:last-child td{border-bottom:0}
 .crm-today-records td:first-child,.crm-today-records td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}
 .crm-today-records .crm-today-cancelled td{color:var(--muted,#a4b2c6);text-decoration:line-through}
+.crm-main .crm-today-records .crm-today-client{font:600 19px/1.4 Inter,system-ui,sans-serif;min-height:44px;padding:4px 10px;margin:-6px 0 -6px -10px;border:0;border-radius:var(--r-s);background:transparent;color:var(--pink-text);text-align:left;text-decoration:underline;cursor:pointer}
+.crm-main .crm-today-records .crm-today-client:hover,.crm-main .crm-today-records .crm-today-client:focus-visible{background:#192a40}
+.crm-main .crm-profile-dialog{width:min(920px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--line,#304056);border-radius:var(--r-l);background:var(--bg,#0f1b2d);color:inherit;font:var(--rc-text)}
+.crm-main .crm-profile-dialog::backdrop{background:rgba(5,10,20,.7)}
+.crm-main .crm-profile-dialog .crm-profile-back{display:none}
+.crm-main .crm-profile-dialog-close{display:block;margin:0 0 12px auto;min-height:56px;font:var(--rc-btn);padding:10px 24px}
 
 
 
@@ -1001,6 +1007,10 @@ html[data-theme=light] .crm-today-records th{color:var(--muted,#34537f);border-b
 html[data-theme=light] .crm-today-records td{border-bottom:1px solid var(--line,#ccd5e0)}
 html[data-theme=light] .crm-today-records tr:last-child td{border-bottom:0}
 html[data-theme=light] .crm-today-records .crm-today-cancelled td{color:var(--muted,#34537f)}
+html[data-theme=light] .crm-main .crm-today-records .crm-today-client{border:0;background:transparent;color:var(--pink-text)}
+html[data-theme=light] .crm-main .crm-today-records .crm-today-client:hover,html[data-theme=light] .crm-main .crm-today-records .crm-today-client:focus-visible{background:#fdfdfe}
+html[data-theme=light] .crm-main .crm-profile-dialog{border:1px solid var(--line,#ccd5e0);background:var(--bg,#f4f6f9);color:inherit}
+html[data-theme=light] .crm-main .crm-profile-dialog::backdrop{background:#eceff5b3}
 html[data-theme=light] .crm-main .crm-reception-grid .crm-reception-action:focus-within{outline:3px solid var(--tile-accent)}
 html[data-theme=light] .crm-main .crm-client-card:focus-within,html[data-theme=light] .crm-calc-card:focus-within{outline:3px solid #64d8df}
 html[data-theme=light][data-theme=light] .crm-main .crm-client-card:focus-within,html[data-theme=light][data-theme=light] .crm-calc-card:focus-within{outline-color:#ccdfe0}

@@ -56,7 +56,7 @@ export function emailConsentView(consent,customer){
 }
 
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
-export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null}){
+export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null,backLabel='Späť na zoznam'}){
  let live=true;const controller=new AbortController(),c=data.customer;
  const button=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
  const kv=(label,value,empty='—')=>{const r=el('div',undefined,'crm-kv crm-kv-stack');r.append(el('span',label),el('strong',value||empty));return r;};
@@ -141,7 +141,7 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';const what=el('td',purchaseLabel(p));if(onCancelPurchase&&p.cancel)what.append(button('Zrušiť predaj',()=>onCancelPurchase(p.cancel),'crm-pass-edit crm-history-cancel'));tr.append(el('td',skDate(p.business_date)),what,state,el('td',p.total!==undefined?eur(p.total):'—'));return tr;};
  grid.append(history('Posledné návštevy','VISITS',data.visits,data.visits_next,visitRow,'Zobraziť všetky návštevy','Zatiaľ žiadne návštevy.'));
  root.append(history('História nákupov','PURCHASES',data.purchases,data.purchases_next,buyRow,'Zobraziť všetky nákupy','Zatiaľ žiadne nákupy.',['Dátum','Čo sa kúpilo','Stav','Suma']));
- root.append(button('Späť na zoznam',onBack,'crm-profile-back'));
+ root.append(button(backLabel,onBack,'crm-profile-back'));
  return {hasPending:()=>false,dispose(){live=false;controller.abort();root.replaceChildren();}};
 }
 

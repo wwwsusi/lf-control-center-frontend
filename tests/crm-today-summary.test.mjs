@@ -31,7 +31,7 @@ test('the today screen renders the summary above the day controls',async()=>{
 test('records table: one row per record with Prague time, client, amount and state; no payment column',()=>{
  assert.deepEqual(TODAY_COLUMNS,['Čas','Typ','Klientka','Záznam','Suma','Stav']);
  const rows=todayRows([
-  {type:'VISIT',time:'2026-11-27T07:05:00Z',status:'POSTED',client:'Anna Nováková',known:true,detail:'10-vstupová permanentka',total:null},
+  {type:'VISIT',time:'2026-11-27T07:05:00Z',status:'POSTED',client:'Anna Nováková',known:true,customer_id:'11111111-1111-4111-8111-111111111111',detail:'10-vstupová permanentka',total:null},
   {type:'VISIT',time:'2026-11-27T07:10:00Z',status:'POSTED',client:null,known:false,detail:'MultiSport',total:null},
   {type:'SALE',time:'2026-11-27T08:00:00Z',status:'CONFIRMED',client:null,known:true,detail:'Uterák',total:'3.50'},
   {type:'SALE',time:'2026-11-27T09:00:00Z',status:'CANCELLED',client:null,known:false,detail:'Tyčinky',total:'1.00'}]);
@@ -41,6 +41,8 @@ test('records table: one row per record with Prague time, client, amount and sta
  assert.equal(rows[2].cells[2],'Klientka');
  assert.match(rows[2].cells[4],/3,50/);
  assert.equal(rows[3].cells[5],'Zrušený');assert.equal(rows[3].cancelled,true);
+ assert.equal(rows[0].customerId,'11111111-1111-4111-8111-111111111111','a record with a client id can open the profile');
+ assert.deepEqual(rows.slice(1).map(r=>r.customerId),[null,null,null],'no id, no link');
  assert.equal(todayRows(undefined),null);
 });
 
