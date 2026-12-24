@@ -348,6 +348,10 @@
 .crm-main .crm-pass-form select,.crm-main .crm-pass-form input{min-height:52px;font-size:18px}
 .crm-main .crm-pass-preview{font-weight:600;color:#64d8df;margin:0}
 .crm-main .crm-pass-form small{font-weight:400}
+.crm-main .crm-pass-package{display:grid;gap:16px}
+.crm-main .crm-pass-package p,.crm-main .crm-pass-package ul{margin:0}
+.crm-main .crm-pass-package ul{padding-left:24px}
+.crm-main .crm-pass-form [hidden]{display:none}
 
 /* Client list cards: compact layout (name+status, one-line contact, two-line pass, footer with last visit and action) */
 .crm-main .crm-client-compact{gap:8px;padding:14px 16px}

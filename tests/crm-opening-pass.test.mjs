@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validThrough,buildPayload,passRuleLabel,remainingLabel} from '../web/crm-opening-pass.mjs';
+import {validThrough,buildPayload,passRuleLabel,remainingLabel,buildPackagePayload,packageProblem,packagePartLabel} from '../web/crm-opening-pass.mjs';
 import {entitlementView} from '../web/crm-client-view.mjs';
 
 test('valid-through follows the database rule (start + N months, clamped to month end)',()=>{
@@ -61,4 +61,20 @@ test('single-use service: no expiry, no used entries, labelled as one-time',()=>
  assert.equal(passRuleLabel(rule),'Jednorazová služba · bez konca platnosti');
  assert.equal(validThrough('2026-11-01',null),null);
  assert.deepEqual(buildPayload({customer:{id:'c1',revision:'4'},rule,serviceId:'s3',start:'2026-11-01',used:0}),{customer_id:'c1',expected_revision:'4',service_id:'s3',start_date:'2026-11-01',used_units:'0'});
+});
+
+const pkg={id:'p1',name:'Balíček PREMENA',usable_from:'2027-01-01',usable_now:true,start_months:3,parts:[
+ {name:'3-mesačná permanentka',type:'TIME_ACCESS',months:3,units:null,grants:[{grant_no:1,units:null}]},
+ {name:'Osobný tréning',type:'VISIT_COUNT',months:null,units:3,grants:[{grant_no:4,units:3}]},
+ {name:'Meranie tela',type:'VISIT_COUNT',months:null,units:3,grants:[{grant_no:5,units:1},{grant_no:6,units:1},{grant_no:7,units:1}]}]};
+test('package payload: used units are spread over the grants; nothing used is sent before the first day of use',()=>{
+ const customer={id:'c1',revision:'4'},values={customer,pkg,purchased:'2026-12-10',firstVisit:'2027-01-05',used:{1:'2',2:'2'}};
+ assert.deepEqual(buildPackagePayload(values),{customer_id:'c1',expected_revision:'4',package_id:'p1',purchased_on:'2026-12-10',first_visit_on:'2027-01-05',used:[{grant_no:4,used_units:'2'},{grant_no:5,used_units:'1'},{grant_no:6,used_units:'1'}]});
+ assert.deepEqual(buildPackagePayload({...values,pkg:{...pkg,usable_now:false}}),{customer_id:'c1',expected_revision:'4',package_id:'p1',purchased_on:'2026-12-10',first_visit_on:null,used:[]});
+});
+test('package form names the wrong field in plain Slovak',()=>{
+ const ok={pkg,purchased:'2026-12-10',firstVisit:'2027-01-05',used:{1:'3'},today:'2027-01-10'};
+ assert.equal(packageProblem(ok),null);assert.equal(packageProblem({...ok,firstVisit:'',used:{}}),null);
+ for(const [change,field] of [[{purchased:''},'purchased'],[{purchased:'2027-01-11'},'purchased'],[{firstVisit:'2027-01-11'},'firstVisit'],[{firstVisit:'2026-12-09'},'firstVisit'],[{firstVisit:'2026-12-20'},'firstVisit'],[{used:{1:'4'}},1],[{used:{2:'1.5'}},2],[{used:{2:'-1'}},2]])assert.equal(packageProblem({...ok,...change})?.[0],field,JSON.stringify(change));
+ assert.equal(packagePartLabel(pkg.parts[2]),'Meranie tela 3×');assert.equal(packagePartLabel(pkg.parts[0]),'3-mesačná permanentka');
 });
