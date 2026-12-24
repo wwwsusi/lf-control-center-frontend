@@ -56,7 +56,7 @@ export function emailConsentView(consent,customer){
 }
 
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'];
-export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null,backLabel='Späť na zoznam'}){
+export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onEdit,onBack,onAuthFailure,onAddPass=null,onEditPass=null,onCard=null,onBody=null,onCancelPurchase=null,backLabel='Späť na zoznam',readOnly=false}){
  let live=true;const controller=new AbortController(),c=data.customer;
  const button=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
  const link=(label,fn,cls)=>button(label,fn,'crm-link'+(cls?' '+cls:''));
@@ -97,7 +97,10 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  const row=(label,value,empty='—')=>grid2.append(el('span',label),el('strong',value||empty));
  row('Telefón',c.phone,'Nezadané');row('E-mail',c.email,'Nezadané');
  // E-mail choice: a checkbox in the same grid, saved at once; a failed or unverified save keeps the same request so a retry cannot double-write.
- if(emailConsentView(data.email_consent,c)){
+ // A read-only profile (window over the day records) only states the choice.
+ const consent=emailConsentView(data.email_consent,c);
+ if(consent&&readOnly)row('Novinky',consent.wants?'Chce e-maily':'Bez súhlasu');
+ else if(consent){
   let current=data.email_consent,busy=false,pending=null;
   const wrap=el('div',undefined,'crm-email-consent'),label=el('label',undefined,'crm-check'),box=document.createElement('input'),text=el('span',undefined,'crm-check-text'),hint=el('p',undefined,'crm-note'),notice=el('p'),retry=button('Skúsiť uložiť znova',()=>{if(!busy&&pending)send();},'crm-link');
   box.type='checkbox';notice.setAttribute('role','status');notice.className='crm-note';retry.hidden=true;

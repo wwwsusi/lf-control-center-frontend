@@ -213,7 +213,7 @@ function openSingleEntry(){if(!active)return;purchase?.dispose();purchase=null;e
 function openMultisport(){if(!active)return;purchase?.dispose();purchase=null;epoch++;controller?.abort();const root=entryScreen('MultiSport');
  purchase=mountCheckin({root,api,customer:null,only:['MULTISPORT'],quick:true,onDone:()=>show('reception'),onBack:()=>openMultisport(),onAuthFailure:code=>wipe(labels[code])});}
 function openCheckin(customer){if(!active)return;purchase?.dispose();epoch++;controller?.abort();purchase=mountCheckin({root:content,api,customer,onBack:()=>show('reception'),onAuthFailure:code=>wipe(labels[code])});}
-// Name in a day record opens the client profile in a window over the list; the list underneath stays as it was. Only reading: no edit, visit or shop buttons.
+// Name in a day record opens the client profile in a window over the list; the list underneath stays as it was. Only reading: no edit, visit or shop buttons, and the e-mail choice is text, not a checkbox.
 let profileDialog=null;
 async function openProfileDialog(id){
  if(!active||profileDialog)return;
@@ -223,7 +223,7 @@ async function openProfileDialog(id){
  dialog.addEventListener('close',()=>{profile?.dispose();dialog.remove();if(profileDialog===dialog)profileDialog=null;});
  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
  try{const data=await api('/api/crm/read',{body:{view:'CUSTOMER',customer_id:id}});if(!dialog.isConnected)return;
-  profile=mountClientProfile({root,api,data,owner:role==='OWNER_ADMIN',onAuthFailure:code=>{dialog.close();wipe(labels[code]);},onBack:()=>dialog.close(),backLabel:'Zavrieť'});}
+  profile=mountClientProfile({root,api,data,owner:role==='OWNER_ADMIN',onAuthFailure:code=>{dialog.close();wipe(labels[code]);},onBack:()=>dialog.close(),backLabel:'Zavrieť',readOnly:true});}
  catch(error){if(!dialog.isConnected)return;if(['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'].includes(error.code)){dialog.close();wipe(labels[error.code]);return;}root.replaceChildren(node('p','Profil sa nepodarilo načítať.','crm-error'));}
 }
 // One row per visit and sale, newest first.

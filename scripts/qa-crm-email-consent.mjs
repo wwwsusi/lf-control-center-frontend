@@ -9,6 +9,8 @@ const browser=await browserType.launch(process.env.LF_BROWSER_EXECUTABLE?{execut
 const scenarios=[
  {name:'on then off',email:'synthetic@example.invalid',consent:{wants_email:false,changed_at:null}},
  {name:'no e-mail on file',email:null,consent:{wants_email:false,changed_at:null}},
+ {name:'read only yes',readOnly:true,text:'Chce e-maily',email:'synthetic@example.invalid',consent:{wants_email:true,changed_at:null}},
+ {name:'read only no',readOnly:true,text:'Bez súhlasu',email:'synthetic@example.invalid',consent:{wants_email:false,changed_at:null}},
  {name:'rule off',email:'synthetic@example.invalid',consent:undefined}
 ];
 try{
@@ -24,7 +26,7 @@ try{
      import {mountClientProfile} from '/crm-client-view.mjs';
      const customer={id:'80000000-0000-4000-8000-000000000001',revision:'3',status:'ACTIVE',name:'Synthetic client',phone:null,email:${JSON.stringify(sc.email)}};
      const data={customer,entitlements:[],visits:[],purchases:[],${sc.consent?'email_consent:'+JSON.stringify(sc.consent)+',':''}};
-     mountClientProfile({root:document.querySelector('#root'),data,onVisit(){},onShop(){},onBack(){},onAuthFailure(){throw Error('Unexpected auth failure')},api:async(path,{body}={})=>{
+     mountClientProfile({root:document.querySelector('#root'),data,readOnly:${sc.readOnly===true},onVisit(){},onShop(){},onBack(){},onAuthFailure(){throw Error('Unexpected auth failure')},api:async(path,{body}={})=>{
       if(path==='/api/crm/operations'){await window.recordWrite(body);return {operation:{state:'COMPLETED',target_type:'customer'}};}
       throw Error('Unexpected API route '+path);
      }});
@@ -35,6 +37,7 @@ try{
    const box=page.getByRole('checkbox',{name:'Klientka chce e-maily'});
    const shot=async tag=>{if(process.env.LF_SHOT_DIR)await page.screenshot({path:`${process.env.LF_SHOT_DIR}/${width}-${sc.name.replace(/ /g,'-')}-${tag}.png`});};
    if(sc.name==='rule off'){await expect(box).toHaveCount(0);assert.equal(writes.length,0);}
+   else if(sc.readOnly){await expect(page.locator('.crm-data-grid')).toContainText('Novinky'+sc.text);await expect(page.getByRole('checkbox')).toHaveCount(0);assert.equal(writes.length,0);await shot('read-only');}
    else if(sc.name==='no e-mail on file'){
     await expect(box).toBeVisible();await expect(box).not.toBeChecked();await expect(page.getByText(/Najprv doplň e-mail/)).toBeVisible();await expect(box).toBeDisabled();assert.equal(writes.length,0);await shot('blocked');
    }else{
