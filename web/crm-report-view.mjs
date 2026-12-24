@@ -5,7 +5,8 @@ const SVG_NS='http://www.w3.org/2000/svg';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const WEEKDAYS=['Po','Ut','St','Št','Pi','So','Ne'];
 const DIMENSIONS=['DAY','DAY_ADMISSION','ADMISSION','PRODUCT','SERVICE'];
-export const SERIES_COLORS={weekend:'#8f9aa8',visits:'#ff6398',membership:'#64d8df',single:'#b9a1ff',multisport:'#f5cb77',sales:'#82d5ad',services:'#b0b0b0',products:'#a9cbff',cost:'#f5cb77',profit:'#64d8df'};
+// The hex is the dark-mode colour; light mode sets --chart-* in scripts/gen-crm-light.mjs (3:1 or more on a white card).
+export const SERIES_COLORS={weekend:'var(--chart-grey,#8f9aa8)',visits:'var(--chart-pink,#ff6398)',membership:'var(--chart-cyan,#64d8df)',single:'var(--chart-violet,#b9a1ff)',multisport:'var(--chart-amber,#f5cb77)',sales:'var(--chart-green,#82d5ad)',services:'var(--chart-stone,#b0b0b0)',products:'var(--chart-blue,#a9cbff)',cost:'var(--chart-amber,#f5cb77)',profit:'var(--chart-cyan,#64d8df)'};
 
 const nf=(max=0)=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:max});
 export const formatCount=v=>finite(v)?nf().format(v):'N/A';

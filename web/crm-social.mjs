@@ -2,7 +2,7 @@ import {kpiCard,columnChart,lineChart,rankingChart,chartCard,unavailable,formatC
 // Owner Reporting tab "Sociálne siete": Facebook + Instagram from SOCIAL_MEDIA_REPORT (read-only),
 // next to gym visits from the existing weekly report. Meta provides counts only, never follower names.
 
-export const SOCIAL_COLORS={facebook:'#ff6398',instagram:'#b9a1ff',visits:'#64d8df',follows:'#82d5ad'};
+export const SOCIAL_COLORS={facebook:'var(--chart-pink,#ff6398)',instagram:'var(--chart-violet,#b9a1ff)',visits:'var(--chart-cyan,#64d8df)',follows:'var(--chart-green,#82d5ad)'};
 const METRICS=['reach','media_views','interactions','new_followers','unfollows','profile_views'];
 const n=v=>v===null||v===undefined||!Number.isFinite(Number(v))?null:Number(v);
 const add=(a,b)=>a===null&&b===null?null:(a??0)+(b??0);
