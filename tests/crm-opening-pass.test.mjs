@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validThrough,buildPayload,passRuleLabel,remainingLabel,buildPackagePayload,packageProblem,packagePartLabel} from '../web/crm-opening-pass.mjs';
+import {validThrough,buildPayload,passRuleLabel,remainingLabel,buildPackagePayload,packageProblem,packagePartLabel,lateFirstVisit} from '../web/crm-opening-pass.mjs';
 import {entitlementView} from '../web/crm-client-view.mjs';
 
 test('valid-through follows the database rule (start + N months, clamped to month end)',()=>{
@@ -77,4 +77,9 @@ test('package form names the wrong field in plain Slovak',()=>{
  assert.equal(packageProblem(ok),null);assert.equal(packageProblem({...ok,firstVisit:'',used:{}}),null);
  for(const [change,field] of [[{purchased:''},'purchased'],[{purchased:'2027-01-11'},'purchased'],[{firstVisit:'2027-01-11'},'firstVisit'],[{firstVisit:'2026-12-09'},'firstVisit'],[{firstVisit:'2026-12-20'},'firstVisit'],[{used:{1:'4'}},1],[{used:{2:'1.5'}},2],[{used:{2:'-1'}},2]])assert.equal(packageProblem({...ok,...change})?.[0],field,JSON.stringify(change));
  assert.equal(packagePartLabel(pkg.parts[2]),'Meranie tela 3×');assert.equal(packagePartLabel(pkg.parts[0]),'3-mesačná permanentka');
+});
+test('a first visit after the package limit only warns',()=>{
+ const v={purchased:'2026-12-10',firstVisit:'2027-03-11',months:3};
+ assert.match(lateFirstVisit(v),/najneskôr 10\. 3\. 2027/);
+ for(const ok of [{firstVisit:'2027-03-10'},{firstVisit:''},{purchased:''}])assert.equal(lateFirstVisit({...v,...ok}),'');
 });

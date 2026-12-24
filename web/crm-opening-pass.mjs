@@ -39,6 +39,9 @@ export function packageProblem({pkg,purchased,firstVisit,used={},today}){
  for(const [index,part] of pkg.parts.entries()){if(part.type!=='VISIT_COUNT')continue;const n=Number(used[index]||0);if(!Number.isInteger(n)||n<0||n>part.units)return [index,part.name+': počet použitých musí byť od 0 do '+part.units+'.'];}
  return null;
 }
+// The server accepts a first visit after the limit (it already happened); the owner only gets a warning to check the date.
+export const lateFirstVisit=({purchased,firstVisit,months})=>{const by=validThrough(purchased,months);return by&&isoDate(firstVisit)&&firstVisit>by?'Pozor, prvý vstup je neskôr, než balíček dovoľuje (najneskôr '+skDate(by)+'). Skontroluj dátumy.':'';};
+export const PACKAGE_USED='Balíček sa nedá zrušiť, lebo klientka z neho v CRM už čerpala (návšteva alebo meranie).';
 const ruleOfEntitlement=e=>({type:e.type_at_purchase,months:e.validity_value_at_purchase===null?null:Number(e.validity_value_at_purchase),included:e.included_units_at_purchase===null||e.included_units_at_purchase===undefined?null:Number(e.included_units_at_purchase),name:e.service_name||'Permanentka'});
 
 export function mountOpeningPass({root,api,customer,services=[],packages=[],entitlement=null,onAuthFailure,onBack,onSaved}){
@@ -80,7 +83,7 @@ export function mountOpeningPass({root,api,customer,services=[],packages=[],enti
   const p=pack();boughtLabel.hidden=contents.hidden=!p;firstLabel.hidden=!p?.usable_now;
   if(p){startLabel.hidden=usedLabel.hidden=true;start.required=false;ruleNote.textContent='Zapíšu sa všetky časti balíčka naraz. Predaj ani tržba nevznikne.';
    const by=bought.value?validThrough(bought.value,p.start_months):null;
-   preview.textContent=[p.usable_now?'':'Využitie od '+skDate(p.usable_from),by&&!first.value?'Prvá návšteva najneskôr '+skDate(by):''].filter(Boolean).join(' · ');return;}
+   preview.textContent=[p.usable_now?'':'Využitie od '+skDate(p.usable_from),by&&!first.value?'Prvá návšteva najneskôr '+skDate(by):'',p.usable_now?lateFirstVisit({purchased:bought.value,firstVisit:first.value,months:p.start_months}):''].filter(Boolean).join(' · ');return;}
   const r=rule();ruleNote.textContent=r?passRuleLabel(r):'Vyber službu.';
   const single=isSingleUse(r),visit=r?.type==='VISIT_COUNT'&&!single,n=Number(used.value);
   if(single)used.value='0';
@@ -97,10 +100,10 @@ export function mountOpeningPass({root,api,customer,services=[],packages=[],enti
  }
  function render(){if(!live)return;const lock=busy||!!pending;for(const c of [start,used,bought,first,...partInputs.map(x=>x[1])])c.disabled=lock;select.disabled=lock||editing;save.disabled=lock;cancel.disabled=lock;verify.hidden=retry.hidden=!pending;verify.disabled=retry.disabled=busy;back.disabled=lock;}
  function failure(error){if(!live||error.name==='AbortError')return;if(['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'].includes(error.code)){onAuthFailure(error.code);return;}
-  if(['VALIDATION_ERROR','POLICY_BLOCKED','BUSINESS_REJECTED','REVISION_CONFLICT'].includes(error.code)){pending=null;notice.textContent=error.code==='REVISION_CONFLICT'?'Údaje medzičasom zmenila iná obsluha. Vráť sa ku klientke a načítaj jej aktuálne údaje.':error.code==='POLICY_BLOCKED'?'Zápis existujúcich permanentiek nie je zapnutý.':'Zápis nebol uložený. Skontroluj údaje (dátum nesmie byť v budúcnosti, vstupov nemôže byť viac, než permanentka obsahuje).';}
+  if(['VALIDATION_ERROR','POLICY_BLOCKED','BUSINESS_REJECTED','REVISION_CONFLICT'].includes(error.code)){pending=null;notice.textContent=error.code==='REVISION_CONFLICT'?'Údaje medzičasom zmenila iná obsluha. Vráť sa ku klientke a načítaj jej aktuálne údaje.':error.code==='POLICY_BLOCKED'?'Zápis existujúcich permanentiek nie je zapnutý.':wholePackage&&error.code==='BUSINESS_REJECTED'?PACKAGE_USED:'Zápis nebol uložený. Skontroluj údaje (dátum nesmie byť v budúcnosti, vstupov nemôže byť viac, než permanentka obsahuje).';}
   else notice.textContent='Výsledok uloženia sa nepodarilo overiť. Over výsledok alebo zopakuj tú istú požiadavku.';
  }
- function complete(data){if(data.operation?.state==='REJECTED'){pending=null;notice.textContent='Zápis bol zamietnutý. Skontroluj údaje.';return;}
+ function complete(data){if(data.operation?.state==='REJECTED'){pending=null;notice.textContent=wholePackage?PACKAGE_USED:'Zápis bol zamietnutý. Skontroluj údaje.';return;}
   if(data.operation?.state!=='COMPLETED'||data.operation?.target_type!=='entitlement')throw Error('UNVERIFIED');
   pending=null;onSaved();
  }
