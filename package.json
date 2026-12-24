@@ -7,7 +7,8 @@
     "check": "node --check web/app.mjs && node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
     "qa:ux": "node scripts/qa-ux-v2.mjs",
-    "qa:a11y": "node scripts/qa-a11y.mjs"
+    "qa:a11y": "node scripts/qa-a11y.mjs",
+    "qa:contrast": "node scripts/qa-crm-contrast.mjs"
   },
   "engines": {
     "node": ">=22"

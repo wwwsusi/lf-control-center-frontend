@@ -41,3 +41,16 @@ test('the CRM offers the switch and stores nothing',async()=>{
  assert.match(js,/getElementById\('crm-theme'\)/);
  assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie/);
 });
+
+test('one set of light base colours; a selected state on the brand pink always has white text',async()=>{
+ const css=await read('web/crm.css'),block=css.slice(css.indexOf(BEGIN),css.indexOf(END));
+ assert.equal(block.match(/^html\[data-theme=light\]\{/gm).length,1);
+ for(const [,body] of block.matchAll(/\{([^{}]*background:var\(--pink-fill[^{}]*)\}/g))assert.match(body,/(^|;)color:#fff/,body);
+ assert.ok(contrast('#ffffff','#cf0a50')>=4.5);
+});
+
+test('every way to open a screen moves the highlighted tab',async()=>{
+ const js=await read('web/crm.mjs');
+ assert.match(js,/view='tasks';markView\(view\)/);assert.match(js,/function accessReady\(\)\{markView\('reception'\)/);
+ assert.equal(js.match(/setAttribute\('aria-current','page'\)/g).length,1,'only markView sets it');
+});
