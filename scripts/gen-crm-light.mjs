@@ -15,7 +15,7 @@ const SKIP_SELECTOR = /\.lf-report|\.pc-|\.crm-print-card|\.brand\b|qr/i;
 
 // Base tokens the stylesheets read through var(): the only place where the light base colours are set. The dark :root blocks are
 // not mapped, so a second set of values cannot appear.
-const TOKENS = `${SCOPE}{color-scheme:light;--navy:#f5f7fa;--text:#131f2f;--muted:#34537f;--pink:#d30b52;--pink-fill:#cf0a50;--pink-text:#b30f42}`;
+const TOKENS = `${SCOPE}{color-scheme:light;--navy:#e9edf2;--text:#131f2f;--muted:#34537f;--pink:#d30b52;--pink-fill:#cf0a50;--pink-text:#b30f42}`;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function parseColor(raw) {
@@ -47,19 +47,22 @@ const out = (hsl, a) => fromHsl(hsl) + (a < 1 ? hex2(a) : '');
 const isAccent = c => c.s > 0.55 && c.l > 0.3 && c.l < 0.75;
 
 // role: 'surface' | 'text' | 'line'. Returns the light-mode colour, or null to keep the original.
-export function lightColor(raw, role, {onAccent = false} = {}) {
+export function lightColor(raw, role, {onAccent = false, raised = false, control = false} = {}) {
   const p = parseColor(raw);
   if (!p) return null;
   const c = toHsl(p);
   if (role === 'surface') {
     if (c.l >= 0.45) return null;
     const tinted = c.s > 0.28 && !(c.h > 195 && c.h < 235); // status colours keep their hue, navy surfaces turn neutral
-    const l = tinted ? 0.93 : c.l <= 0.2 ? clamp(0.955 + (c.l - 0.09) * 0.45, 0.945, 1) : 0.91;
+    // Same layering as the dark theme: page (#e9edf2, tokens below), white cards on it, hover and --subtle a touch darker than the card.
+    if (!tinted && c.l <= 0.2 && !raised) return '#ffffff' + (p.a < 1 ? hex2(p.a) : '');
+    const l = tinted ? 0.93 : c.l <= 0.2 ? 0.965 : 0.91;
     return out({h: c.h, s: Math.min(c.s, tinted ? 0.65 : 0.32), l}, p.a);
   }
   if (role === 'line') {
     if (isAccent(c)) return null;
-    return c.l < 0.55 ? out({h: c.h, s: Math.min(c.s, 0.25), l: c.l < 0.35 ? 0.84 : 0.72}, p.a) : out({h: c.h, s: Math.min(c.s, 0.4), l: 0.5}, p.a);
+    if (c.l < 0.35) return out({h: 215, s: 0.2, l: 0.81}, p.a); // card edge, about #c5cdd8
+    return c.l < 0.55 ? out({h: c.h, s: Math.min(c.s, 0.25), l: control ? 0.55 : 0.72}, p.a) /* fields and buttons need 3:1 on white */ : out({h: c.h, s: Math.min(c.s, 0.4), l: 0.5}, p.a);
   }
   if (onAccent || c.l <= 0.45) return null; // text on a brand button stays; dark text is already fine
   if (c.s < 0.35 || c.l >= 0.9) return out({h: 215, s: 0.42, l: c.l >= 0.85 ? 0.13 : 0.35}, p.a);
@@ -107,7 +110,8 @@ export function lightRule({selector, body, media}) {
   for (const [prop, value] of decls) {
     const role = roleOf(prop);
     if (!role || (prop.startsWith('--') && !value.match(COLOR))) continue;
-    painted.push(prop + ':' + value.replace(COLOR, raw => lightColor(raw, role, {onAccent: onAccent && !prop.startsWith('--')}) ?? raw));
+    if (/^--(bg|navy)$/.test(prop)) { painted.push(prop + ':#e9edf2'); continue; }
+    painted.push(prop + ':' + value.replace(COLOR, raw => lightColor(raw, role, {onAccent: onAccent && !prop.startsWith('--'), raised: prop === '--subtle' || /:hover/.test(selector), control: /\b(button|input|select|textarea)\b/.test(selector)}) ?? raw));
   }
   if (!painted.length) return null;
   // The plain light button rule sets dark text, so a selected state filled with the brand pink must name its white text again.

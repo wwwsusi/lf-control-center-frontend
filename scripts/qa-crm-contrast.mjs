@@ -16,8 +16,9 @@ const clients=[['TEST Anna Vzorová',pass('2027-03-01','3')],['TEST Berta Vzorov
 const price=(n,name,category,current_price_eur)=>({id:id(n),business_id:'LF-SVC-90'+n,name,category,current_price_eur,unit:'vstup',description:'Syntetický opis',requires_customer:false,catalogue_fingerprint:'a'.repeat(64)});
 const reads={
  TODAY:{date:day,day:{opening_status:'OPEN',visits_completeness:'PARTIAL',sales_completeness:'PARTIAL',payments_completeness:'PARTIAL'},next:null,
-  summary:{people:3,visits:3,single_entry:1,multisport:1,entitlement:1,passes:[{name:'10-vstupová permanentka',count:1}],services:[],services_total:0,products:[{name:'Syntetický nápoj',count:2}],products_total:2},
-  items:[{type:'VISIT',time:at('08:05'),status:'POSTED',client:'TEST Anna Vzorová',known:true,customer_id:id(1),detail:'10-vstupová permanentka',total:null},{type:'SALE',time:at('09:10'),status:'CANCELLED',client:null,known:false,detail:'Syntetický nápoj',total:'2.80'}]},
+  summary:{people:3,visits:3,single_entry:1,multisport:1,entitlement:1,passes:[{name:'10-vstupová permanentka',count:1}],services:[],services_total:0,products:[{name:'Syntetický nápoj',count:2}],products_total:2,
+   records:[{type:'VISIT',time:at('08:05'),status:'POSTED',client:'TEST Anna Vzorová',known:true,customer_id:id(1),detail:'10-vstupová permanentka',total:null},{type:'SALE',time:at('09:10'),status:'CANCELLED',client:null,known:false,detail:'Syntetický nápoj',total:'2.80'}]},
+  items:[]},
  STOCK:{read_only:true,truncated:false,items:[['OK','14','5'],['LOW','3','6'],['OUT','0','2'],['UNCOUNTED',null,null]].map(([status,quantity,minimum],i)=>({id:id(10+i),business_id:'LF-PROD-90'+i,name:'Syntetický produkt '+(i+1),variant_package:'60 g',unit:'ks',lifecycle:'ACTIVE',counted:status!=='UNCOUNTED',quantity,minimum,status,last_kind:quantity?'SALE':null,last_movement_at:quantity?at('09:15'):null,last_receipt_on:null}))},
  CUSTOMERS:{items:clients,next:null},OWN_CHECKOUTS:{items:[],next:null},CANCELLED_TODAY:{date:day,items:[]},
  OWNER_CONTROL_CENTER:{dashboard:fixture()},HISTORICAL_REPORT:{snapshot:historyFixture({daily:false})},SOCIAL_MEDIA_REPORT:{social:{weekly:[],accounts:{},posts:[],covered_through:null,last_synced_at:null},read_only:true},
@@ -31,7 +32,7 @@ const browser=await chromium.launch(),problems=[];
 if(shots)await fs.mkdir(shots,{recursive:true});
 try{
  const run=async(theme,width)=>{
-  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:shots?2:1}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url()),json=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
    if(url.origin!=='https://crm.test')return route.abort();
