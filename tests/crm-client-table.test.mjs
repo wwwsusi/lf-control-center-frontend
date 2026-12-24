@@ -28,3 +28,7 @@ test('sorting is stable, Slovak-aware and handles missing values',()=>{
  assert.deepEqual(by('name',1),['Anna Valid','Berta Soon','Cecília Empty','Dana None','Eva Unknown']);assert.equal(by('name',-1)[0],'Eva Unknown');
  assert.equal(by('spent',-1)[0],'Anna Valid');assert.equal(by('last',-1)[0],'Eva Unknown');assert.deepEqual(by('status',1).slice(0,2),['Anna Valid','Berta Soon']);
 });
+test('the table and the cards show the last valid day, the same as the client profile',async()=>{
+ const {readFile}=await import('node:fs/promises');const src=f=>readFile(new URL('../web/'+f,import.meta.url),'utf8');
+ assert.ok((await src('crm-client-table.mjs')).includes('skDate(lastValidDay(m.expires_on))'));assert.ok((await src('crm.mjs')).includes("'Platí do '+skDate(lastValidDay(item.membership.expires_on))"));
+});
