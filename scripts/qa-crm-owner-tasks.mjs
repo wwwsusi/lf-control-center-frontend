@@ -21,7 +21,7 @@ try {
 
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
-      if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin, 'https://crm.test');
+      if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin, 'https://crm.test');if(url.pathname==='/api/health')return route.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"configured":true}'});
       if (url.pathname.startsWith('/api/')) {
         calls.push(url.pathname);
         const json = (status, data) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
