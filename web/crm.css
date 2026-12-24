@@ -1021,6 +1021,11 @@ html[data-theme=light] .crm-main .crm-profile .crm-purchase-history{border:0}
 @media(max-width:600px){html[data-theme=light] .crm-main .crm-profile .crm-purchase-history td{border:0}}
 @media(max-width:600px){html[data-theme=light] .crm-main .crm-profile .crm-purchase-history td:nth-child(1){color:var(--muted,#34537f)}}
 html[data-theme=light] .crm-main .crm-profile .crm-table-scroll{border:0}
+html[data-theme=light] .crm-health{color:#34537f}
+html[data-theme=light] .crm-health::before{background:currentColor}
+html[data-theme=light] .crm-health[data-tone=success]{color:#1e6645}
+html[data-theme=light] .crm-health[data-tone=warning]{color:#78530c}
+html[data-theme=light] .crm-health[data-tone=danger]{color:#b30f23}
 html[data-theme=light] .crm-control-center{--ink:#131f2f;--muted:#34537f;--line:#ccd5e0;--paper:#f4f6f9;--bg:#f0f3f7;--surface:#f9fafc;--subtle:#fdfdfe;--danger:#b30f23;--danger-bg:#f2e8ed;--warning:#78530c;--warning-bg:#f3efe7;--success:#1b6943;--success-bg:#e6f4ef;--info:#0f57b3;--info-bg:#e1e8ef;--neutral:#34537f}
 html[data-theme=light] .crm-control-center button,html[data-theme=light] .crm-control-center input,html[data-theme=light] .crm-control-center select{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
 html[data-theme=light] .crm-control-tabs button[aria-current=page]{border-color:#ff6398;color:#b30f47;background:#f2e8ef}
@@ -1272,3 +1277,10 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 }
 .crm-main .crm-profile .crm-table-scroll{border:0;border-radius:0}
 .crm-main .crm-profile .crm-link{padding:0}
+/* Live CRM state under the logo: a coloured dot always together with a short text. */
+.crm-health-line{display:inline-block;margin:0 14px 8px 0;vertical-align:baseline}
+.crm-health{display:inline-flex;align-items:center;gap:8px;font:600 15px/1.4 Inter,system-ui,sans-serif;color:#c0c7da}
+.crm-health::before{content:"";flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:currentColor}
+.crm-health[data-tone=success]{color:#9ae1c0}
+.crm-health[data-tone=warning]{color:#f3ce89}
+.crm-health[data-tone=danger]{color:#ff9ca8}

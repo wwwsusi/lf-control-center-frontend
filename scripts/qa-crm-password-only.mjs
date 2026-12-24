@@ -6,7 +6,7 @@ try{for(const width of [1280,768]){
  const page=await browser.newPage({viewport:{width,height:1024}});let signedIn=false,role='OWNER_ADMIN',submitted,logout=false;const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
-  const req=route.request(),url=new URL(req.url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,origin);
+  const req=route.request(),url=new URL(req.url());if(url.origin==='https://api.open-meteo.com'){return route.abort();}assert.equal(url.origin,origin);if(url.pathname==='/api/health')return route.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"configured":true}'});
   const json=(status,body)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   if(url.pathname==='/api/crm/login'){
    submitted=req.postDataJSON();assert.deepEqual(Object.keys(submitted).sort(),['email','password']);signedIn=true;return json(200,{active:true,csrf_token:'synthetic-csrf'});

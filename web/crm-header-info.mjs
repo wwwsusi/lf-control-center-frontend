@@ -84,3 +84,40 @@ export function mountHeaderInfo({roots,fetchImpl,now=()=>new Date(),setIntervalI
   paint,
  };
 }
+// Live "traffic light" under the logo: the browser asks the CRM server every few minutes whether it answers.
+// It reads only /api/health (no session, no client data) and stores nothing. It shows whether the CRM server answers and is set up; it does not test the database.
+// One failed answer is only a warning (yellow) and is retried soon; two in a row, or no internet, are red.
+export const HEALTH_EVERY=3*60*1000,HEALTH_RETRY=15*1000,HEALTH_SLOW=4000,HEALTH_TIMEOUT=10000;
+export const HEALTH_VIEWS={
+ checking:{tone:'neutral',text:'Overujem…'},
+ ok:{tone:'success',text:'Funguje'},
+ slow:{tone:'warning',text:'Funguje pomaly'},
+ retry:{tone:'warning',text:'Overujem spojenie'},
+ fault:{tone:'danger',text:'CRM má poruchu'},
+ unreachable:{tone:'danger',text:'Nedá sa spojiť'},
+ offline:{tone:'danger',text:'Bez internetu'},
+};
+export function healthState({online=true,answered=false,healthy=false,ms=0,failures=0}={}){
+ if(!online)return 'offline';
+ if(answered&&healthy)return ms>HEALTH_SLOW?'slow':'ok';
+ if(failures<2)return 'retry';
+ return answered?'fault':'unreachable';
+}
+export function mountHealth({root,fetchImpl=(...args)=>globalThis.fetch(...args),clock=()=>Date.now(),online=()=>globalThis.navigator?.onLine!==false,visible=()=>!globalThis.document?.hidden,setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=id=>clearTimeout(id)}){
+ let failures=0,timer=null,run=0;
+ const paint=state=>{const view=HEALTH_VIEWS[state];root.dataset.tone=view.tone;if(root.textContent!==view.text)root.textContent=view.text;};
+ async function check(){
+  clearTimer(timer);timer=null;const mine=++run;
+  if(!visible())return;
+  if(!online()){failures=0;paint('offline');return;}
+  const started=clock();let answered=false,healthy=false;
+  const abort=new AbortController(),limit=setTimer(()=>abort.abort(),HEALTH_TIMEOUT);
+  try{const response=await fetchImpl('/api/health',{signal:abort.signal,cache:'no-store',credentials:'omit'});answered=true;const body=response.ok?await response.json():null;healthy=body?.ok===true&&body?.configured===true;}catch{/* counted as a failed check below */}
+  clearTimer(limit);if(mine!==run)return;
+  failures=healthy?0:failures+1;
+  const state=healthState({online:online(),answered,healthy,ms:clock()-started,failures});paint(state);
+  timer=setTimer(check,state==='retry'?HEALTH_RETRY:HEALTH_EVERY);
+ }
+ paint('checking');
+ return {check};
+}
