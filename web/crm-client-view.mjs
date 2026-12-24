@@ -25,6 +25,17 @@ function gaugeEl(g){
  else{const fill=el('span',undefined,'crm-gauge-fill');fill.style.width=(g.left/g.total*100)+'%';track.append(fill);}
  wrap.append(el('span','0','crm-gauge-end'),track,el('span',String(g.total),'crm-gauge-end'));return wrap;
 }
+function packageEl(view){
+ const box=el('div',undefined,'crm-profile-package'),top=el('div',undefined,'crm-ent-top'),chip=el('span',view.chip,'crm-chip-status'),list=el('ul');chip.dataset.tone=view.tone;
+ top.append(el('strong',view.name,'crm-package-title'),chip);box.append(top);if(view.note)box.append(el('p',view.note,'crm-note'));
+ for(const r of view.rows){
+  const li=el('li'),bar=el('span',undefined,'crm-package-bar');if(r.off)li.dataset.off='1';
+  // The number next to it says the same, so the bar is hidden from screen readers.
+  bar.setAttribute('aria-hidden','true');if(r.total&&r.total<=12)for(let i=0;i<r.total;i++){const seg=el('i');if(i<r.left)seg.dataset.on='1';bar.append(seg);}
+  li.append(el('span',r.name),bar,el('strong',r.value));list.append(li);
+ }
+ box.append(list);return box;
+}
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const ADMISSION={ENTITLEMENT:'Permanentka',SINGLE_ENTRY:'Jednorazový vstup',MULTISPORT:'MultiSport'};
 export const visitLabel=v=>typeof v.service_name==='string'&&v.service_name.trim()?v.service_name.trim():ADMISSION[v.admission_code]??'Návšteva';
@@ -44,6 +55,36 @@ export function entitlementView(e,today){
  const packaged={...named,rows:[...named.rows,['Z balíčka',e.package.name]]};
  if(e.package.not_yet_usable)return {...packaged,tone:'neutral',chip:'Využitie od '+skDate(e.package.usable_from)};
  return e.package.start_expired?{...packaged,tone:'danger',chip:'Nezačatá do '+skDate(e.package.start_by)}:packaged;
+}
+// One package = one box. The server marks its parts with the same package.key; without it (older server) each part stays a separate item.
+// Returns the profile items in the server's order: {entitlement} or {group:[parts]}, each package at the place of its first part.
+export function profileItems(list,today){
+ const items=[],groups=new Map();
+ for(const e of list){
+  const key=(!e.status||e.status==='ENABLED')&&e.package?.key;
+  if(!key){if(isCurrentEntitlement(e,today))items.push({entitlement:e});continue;}
+  if(!groups.has(key)){const group=[];groups.set(key,group);items.push({group});}
+  groups.get(key).push(e);
+ }
+ // A package is listed while at least one part can still be used; its used-up parts stay in the box.
+ return items.filter(i=>!i.group||i.group.some(e=>isCurrentEntitlement(e,today)));
+}
+export function packageView(parts,today=new Date().toISOString().slice(0,10)){
+ const p=parts[0].package,rows=[];
+ for(const e of [...parts].sort((a,b)=>(b.type_at_purchase==='TIME_ACCESS')-(a.type_at_purchase==='TIME_ACCESS')||a.package.part-b.package.part)){
+  const time=e.type_at_purchase==='TIME_ACCESS',total=time?null:Number(e.included_units_at_purchase),left=time?null:Math.max(total-Number(e.consumed||0)-Number(e.opening_used_units||0),0);
+  // Equal parts (three single measurements) are one row.
+  const same=time?null:rows.find(r=>!r.time&&r.service===e.service_id&&r.expires===e.expires_on);
+  if(same){same.total+=total;same.left+=left;}else rows.push({time,service:e.service_id,expires:e.expires_on,total,left,name:(e.service_name||'Služba').split(' — ')[0].trim()});
+ }
+ let soon=false;
+ const out=rows.map(({time,expires,total,left,name})=>{
+  const ended=typeof expires==='string'&&expires<=today,off=ended||(!time&&left<=0),until=expires?skDate(lastValidDay(expires)):null;
+  if(!off&&expires&&Date.parse(expires)-Date.parse(today)<=7*86400000)soon=true;
+  return {name,off,left,total,value:!time&&left<=0?'Využité':ended?'Vypršala '+until:time?(until?'do '+until:'začne 1. vstupom'):left+' z '+total+(until?' · do '+until:'')};
+ });
+ const chip=p.not_yet_usable?['neutral','Využitie od '+skDate(p.usable_from)]:soon?['warning','Platný · končí čoskoro']:['success','Platný'];
+ return {name:p.name,tone:chip[0],chip:chip[1],note:[p.bought_on?'Kúpený '+skDate(p.bought_on):'',!p.started&&p.start_by?'prvá návšteva najneskôr '+skDate(p.start_by):''].filter(Boolean).join(' · '),rows:out};
 }
 // "Klientka chce e-maily": the server sends data.email_consent only while the rule is on. No answer means "no".
 // Pure: what the card shows and whether the switch can be turned on.
@@ -74,9 +115,17 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  const list=Array.isArray(data.entitlements)?data.entitlements:null;
  if(!list)ents.append(el('p','Údaje o zaplatených službách nie sú dostupné.','crm-note'));
  else if(!list.length)ents.append(el('p','Klientka zatiaľ nemá zaplatenú službu ani balíček.','crm-note'));
- else if(!list.some(e=>isCurrentEntitlement(e)))ents.append(el('p','Klientka teraz nemá platnú službu. Staršie nákupy sú v histórii nákupov.','crm-note'));
+ else if(!profileItems(list).length)ents.append(el('p','Klientka teraz nemá platnú službu. Staršie nákupy sú v histórii nákupov.','crm-note'));
  // One item per paid service or package. A package lists what it contains (e.components) when the server sends it; a single pass has no components.
- else{let shown=0;for(const e of list){if(!isCurrentEntitlement(e))continue;shown++;const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
+ else{const items=profileItems(list);
+  // One link per sale, at the first item of that sale: a package or a multi-line purchase is cancelled as a whole.
+  const saleShown=new Set(),cancelOf=parts=>{const e=parts.find(x=>x.cancel);if(!onCancelPurchase||!e||saleShown.has(e.cancel.sale_id))return null;saleShown.add(e.cancel.sale_id);return e.cancel;};
+  const cancelLink=cancel=>link('Zrušiť nákup',()=>onCancelPurchase(cancel),'crm-pass-edit crm-purchase-cancel crm-danger');
+  for(const {entitlement:e,group} of items){
+  if(group){const box=packageEl(packageView(group)),foot=el('div',undefined,'crm-ent-foot'),own=group[0],cancel=cancelOf(group);
+   if(onEditPass&&own.origin==='OPENING_BALANCE')foot.append(link('Upraviť balíček',()=>onEditPass(own),'crm-pass-edit'));
+   if(cancel)foot.append(cancelLink(cancel));if(foot.children.length)box.append(foot);ents.append(box);continue;}
+  const view=entitlementView(e),box=el('div',undefined,'crm-profile-ent');
   const top2=el('div',undefined,'crm-ent-top'),chip=el('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;
   top2.append(el('strong',view.rows[0]?.[0]??'Služba','crm-ent-title'),chip);box.append(top2);
   const rows=el('div',undefined,'crm-ent-rows');for(const [label,value] of view.rows.slice(1)){const r=el('div',undefined,'crm-ent-row');r.append(el('span',label),el('strong',value||'—'));rows.append(r);}
@@ -85,10 +134,10 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   if(Array.isArray(e.components)&&e.components.length){const inner=el('ul',undefined,'crm-ent-components');for(const k of e.components){const limited=k.total!==null&&k.total!==undefined&&Number.isFinite(Number(k.total)),total=Number(k.total),used=Number(k.used||0),li=el('li');li.append(el('span',String(k.name)),el('strong',limited?Math.max(total-used,0)+' z '+total:'Bez limitu'));inner.append(li);}box.append(el('p','Obsahuje','crm-kv-title'),inner);}
   const foot=el('div',undefined,'crm-ent-foot');
   if(onEditPass&&e.origin==='OPENING_BALANCE'&&(!e.status||e.status==='ENABLED'))foot.append(link('Upraviť službu',()=>onEditPass(e),'crm-pass-edit'));
-  // One link per sale: a package or a multi-line purchase is cancelled as a whole. A rare and risky action, so a quiet text link.
-  if(onCancelPurchase&&e.cancel&&list.findIndex(x=>x.cancel?.sale_id===e.cancel.sale_id)===list.indexOf(e))foot.append(link('Zrušiť nákup',()=>onCancelPurchase(e.cancel),'crm-pass-edit crm-purchase-cancel crm-danger'));
+  // A rare and risky action, so a quiet text link.
+  const cancel=cancelOf([e]);if(cancel)foot.append(cancelLink(cancel));
   if(foot.children.length)box.append(foot);ents.append(box);}
-  if(shown>1)entTitle.textContent='Permanentky';}
+  if(items.some(i=>i.group))entTitle.textContent='Permanentky a balíčky';else if(items.length>1)entTitle.textContent='Permanentky';}
  if(data.entitlements_truncated)ents.append(el('p','Zobrazených je prvých 20 permanentiek.','crm-note'));
  if(onAddPass){const add=el('div',undefined,'crm-ent-foot crm-ent-add');add.append(link('+ Pridať službu',onAddPass,'crm-pass-add'));ents.append(add);}
  // 2b) personal data: one grid, label left, value right

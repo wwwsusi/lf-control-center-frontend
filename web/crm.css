@@ -953,6 +953,15 @@ html[data-theme=light] .crm-main .crm-ent-row strong{color:var(--text)}
 html[data-theme=light] .crm-main .crm-profile .crm-kv-title{color:var(--muted,#34537f)}
 html[data-theme=light] .crm-main .crm-ent-components li{color:var(--text)}
 html[data-theme=light] .crm-main .crm-ent-components strong{color:var(--text)}
+html[data-theme=light] .crm-main .crm-profile-package{border:1px solid var(--line,#ccd5e0)}
+html[data-theme=light] .crm-main .crm-package-title{color:var(--text)}
+html[data-theme=light] .crm-main .crm-profile-package ul{border-left:3px solid #a9b4c7}
+html[data-theme=light] .crm-main .crm-profile-package li{color:var(--text)}
+html[data-theme=light] .crm-main .crm-profile-package li+li{border-top:1px solid var(--line,#ccd5e0)}
+html[data-theme=light] .crm-main .crm-profile-package li[data-off]{color:var(--muted,#34537f)}
+html[data-theme=light] .crm-main .crm-package-bar{--gauge:#265f46}
+html[data-theme=light] .crm-main .crm-package-bar i{background:#e2e7ef}
+html[data-theme=light] .crm-main .crm-package-bar i[data-on]{background:var(--gauge)}
 html[data-theme=light] .crm-main .crm-data-grid>span{color:var(--muted,#34537f)}
 html[data-theme=light] .crm-main .crm-data-grid>strong{color:var(--text)}
 html[data-theme=light] .crm-main .crm-data-grid .crm-check{color:var(--text)}
@@ -1200,6 +1209,20 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-ent-components strong{font-weight:600;color:var(--text)}
 .crm-main .crm-ent-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
 .crm-main .crm-profile-pass .crm-ent-add{margin-top:auto}
+/* One package = one box: name, state and purchase date, under it one row per service. */
+.crm-main .crm-profile-package{display:grid;gap:4px;border:1px solid var(--line,#304056);border-radius:var(--r-m);padding:16px 20px}
+.crm-main .crm-profile-package+.crm-profile-package,.crm-main .crm-profile-ent+.crm-profile-package{margin-top:4px}
+.crm-main .crm-profile-package+.crm-profile-ent{margin-top:12px}
+.crm-main .crm-package-title{font:var(--rc-card);color:var(--text)}
+.crm-main .crm-profile-package ul{list-style:none;margin:8px 0 0;padding:0 0 0 16px;border-left:3px solid #4b5a73}
+.crm-main .crm-profile-package li{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(120px,auto);gap:2px 16px;align-items:center;min-height:48px;padding:6px 0;font:var(--rc-text);line-height:1.35;color:var(--text)}
+.crm-main .crm-profile-package li+li{border-top:1px solid var(--line,#304056)}
+.crm-main .crm-profile-package li strong{font-weight:600;text-align:right}
+.crm-main .crm-profile-package li[data-off]{color:var(--muted,#a4b2c6)}
+.crm-main .crm-package-bar{display:flex;gap:4px;--gauge:#4fb98a}
+.crm-main .crm-package-bar i{flex:1 1 0;height:10px;border-radius:4px;background:#304056}
+.crm-main .crm-package-bar i[data-on]{background:var(--gauge)}
+@media(max-width:600px){.crm-main .crm-profile-package{padding:14px}.crm-main .crm-profile-package ul{padding-left:12px}.crm-main .crm-profile-package li{grid-template-columns:minmax(0,1fr) auto;padding:8px 0}.crm-main .crm-package-bar{grid-column:1/-1;grid-row:2}.crm-main .crm-package-bar:empty{display:none}.crm-main .crm-package-bar:empty+strong{grid-column:1/-1;text-align:left}}
 .crm-main .crm-data-grid{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px 16px;align-items:baseline}
 .crm-main .crm-data-grid>span{font:var(--rc-label);color:var(--muted,#a4b2c6)}
 .crm-main .crm-data-grid>strong{font:600 18px/1.4 Inter,system-ui,sans-serif;color:var(--text);min-width:0;overflow-wrap:anywhere}
