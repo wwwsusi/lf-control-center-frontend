@@ -12,7 +12,7 @@ import {showToast} from './crm-toast.mjs';
 import {mountPurchase} from './crm-purchase.mjs?v=20261021-customer-link';
 import {mountSingleEntry} from './crm-single-entry.mjs';
 import {mountSale} from './crm-sale.mjs';
-import {skDate,membershipView,mountClientProfile,detectSearchMode} from './crm-client-view.mjs';
+import {skDate,lastValidDay,membershipView,mountClientProfile,detectSearchMode} from './crm-client-view.mjs';
 import {mountClientTable} from './crm-client-table.mjs';
 import {pinKeyFor,mountScanner,attachReader,parseCardCode} from './crm-scan.mjs';
 import {mountCard} from './crm-card.mjs';
@@ -99,18 +99,17 @@ function heading(text,mode){content.classList.add('crm-big');if(mode)content.dat
 async function read(body,render){if(!active)return;const version=++epoch;controller?.abort();controller=new AbortController();status.textContent='Načítavam CRM údaje…';try{const data=await api('/api/crm/read',{body,signal:controller.signal});if(version!==epoch||!active)return;render(data);status.textContent='';}catch(error){if(error.name==='AbortError'||version!==epoch)return;if(['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'].includes(error.code)){wipe(labels[error.code]);return;}content.replaceChildren(node('p',labels[error.code]||'Načítanie zlyhalo. Obnov údaje.','crm-error'));status.textContent='Údaje nie sú dostupné.';}}
 function listing(items,render,next,more){const list=node('ul',undefined,'crm-list');for(const item of items)list.append(render(item));content.append(list);if(!items.length)content.append(node('p','V tomto pohľade nie sú záznamy. Nula neznamená potvrdenú úplnosť dňa.','crm-note'));if(next)content.append(button('Ďalšie záznamy',()=>more(next)));}
 function clientCard(item){
- // Compact card: name and status on one row, contact on one line, pass in two lines, last visit and action on the footer row.
- const card=node('article',undefined,'crm-client-card crm-client-compact'),view=membershipView(item.membership);
- const head=node('div',undefined,'crm-client-head');head.append(node('h3',item.name));
- const chip=node('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;head.append(chip);card.append(head);
- const contact=node('p',undefined,'crm-client-contact');
- const bits=[['Tel.',item.phone],['E-mail',item.email]].filter(([,v])=>v);
- if(bits.length)for(const [label,value] of bits){const part=node('span');part.append(node('em',label+' '),document.createTextNode(value));contact.append(part);}else contact.textContent='Bez kontaktu';
+ // Compact card in the style of the client profile: name and status, contact, pass with what is left, last visit. The whole card opens the client.
+ const card=node('article',undefined,'crm-client-card'),view=membershipView(item.membership);
+ const head=node('div',undefined,'crm-client-head'),chip=node('span',view.chip,'crm-chip-status');chip.dataset.tone=view.tone;head.append(node('h3',item.name),chip);card.append(head);
+ const contact=node('p',undefined,'crm-client-contact'),bits=[item.phone,item.email].filter(Boolean);
+ if(bits.length)contact.append(...bits.map(v=>node('span',v)));else contact.textContent='Bez kontaktu';
  card.append(contact);
- if(view.rows.length){const row=l=>view.rows.find(r=>r[0]===l)?.[1];const pass=node('div',undefined,'crm-client-pass');
-  const top=node('div',undefined,'crm-client-pass-top');top.append(node('span',view.rows[0][0],'crm-client-pass-name'));const left=row('Zostáva');if(left&&left!=='Bez limitu vstupov')top.append(node('strong',left));pass.append(top);
-  const from=row('Od'),to=row('Do');pass.append(node('span',(from?from:'—')+' – '+(to||'—'),'crm-client-pass-dates'));card.append(pass);}
- const foot=node('div',undefined,'crm-client-foot');foot.append(node('span','Naposledy '+(item.last_visit_on?skDate(item.last_visit_on):'—'),'crm-client-last'),button('Otvoriť klientku',()=>customer(item.id)));card.append(foot);return card;
+ if(view.rows.length){const row=l=>view.rows.find(r=>r[0]===l)?.[1],pass=node('div',undefined,'crm-client-pass');
+  pass.append(node('span',view.rows[0][0]),node('strong',row('Zostáva')||'—'));card.append(pass);}
+ const foot=node('div',undefined,'crm-client-foot'),until=item.membership?.expires_on?'Platí do '+skDate(lastValidDay(item.membership.expires_on)):item.membership&&!item.membership.activated_on?'Začne platiť prvým vstupom':'';
+ foot.append(node('span','Naposledy '+(item.last_visit_on?skDate(item.last_visit_on):'—')));if(until)foot.append(node('span',until));
+ foot.append(button('Otvoriť klientku',()=>customer(item.id)));card.append(foot);return card;
 }
 let clientView='cards';
 function customerSearch(){
@@ -118,14 +117,14 @@ function customerSearch(){
  content.classList.add('crm-big');delete content.dataset.mode;content.replaceChildren();
  const owner=role==='OWNER_ADMIN';if(!owner)clientView='cards';
  const head=node('div',undefined,'crm-screen-head crm-list-head');head.append(node('h2','Zoznam klientov'));
- const views=node('div',undefined,'crm-segment crm-view-switch');views.setAttribute('aria-label','Zobrazenie zoznamu');
+ const views=node('div',undefined,'crm-view-switch');views.setAttribute('role','group');views.setAttribute('aria-label','Zobrazenie zoznamu');
  if(owner){for(const [key,label] of [['cards','Karty'],['table','Tabuľka']]){const b=button(label,()=>{clientView=key;for(const x of views.children)x.setAttribute('aria-pressed',String(x.dataset.view===clientView));draw();});b.dataset.view=key;b.setAttribute('aria-pressed',String(clientView===key));views.append(b);}}
  const scanRoot=node('div');let scanning=null;
  const openScan=()=>{if(scanning?.isActive())return;scanning=mountScanner({root:scanRoot,onCode:token=>{scanning=null;openByCard(token);},onClose:()=>{scanning=null;}});};
  head.append(button('Skenovať kartu',openScan),button('Založiť novú klientku',()=>openCustomerForm()));content.append(head,scanRoot);
  detachReader?.();detachReader=attachReader({onCode:token=>{scanning?.dispose();scanning=null;openByCard(token);}});
- const form=node('form',undefined,'crm-search'),label=node('label','Meno alebo kontakt'),input=node('input');input.minLength=2;input.maxLength=200;input.autocomplete='off';input.placeholder='meno, telefón alebo e-mail';label.append(input);
- const submit=node('button','Vyhľadať');submit.type='submit';form.append(label);if(owner){form.classList.add('crm-search-views');form.append(views);}form.append(submit);content.append(form);
+ const form=node('form',undefined,'crm-search crm-client-search'),label=node('label','Meno alebo kontakt'),input=node('input');input.minLength=2;input.maxLength=200;input.autocomplete='off';input.placeholder='meno, telefón alebo e-mail';label.append(input);
+ const submit=node('button','Vyhľadať');submit.type='submit';form.append(label,submit);content.append(form);if(owner)content.append(views);
  const grid=node('div',undefined,'crm-client-grid'),tableRoot=node('div'),more=node('div');content.append(grid,tableRoot,more);
  const state={items:[],next:null,query:'',mode:'NAME',empty:false,tstate:{}};let token=0,table=null;
  const openItem=i=>customer(i.id);
