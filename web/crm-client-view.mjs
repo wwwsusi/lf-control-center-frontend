@@ -10,9 +10,11 @@ export function membershipView(m,today=new Date().toISOString().slice(0,10)){
  const time=m.type==='TIME_ACCESS',total=Number(m.included_units),used=Number(m.consumed),left=time?null:total-used,expired=typeof m.expires_on==='string'&&m.expires_on<=today;
  const soon=!expired&&typeof m.expires_on==='string'&&Date.parse(m.expires_on)-Date.parse(today)<=7*86400000;
  const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>2&&left>0&&left<=2;
- const tone=expired||exhausted?'danger':soon||low?'warning':'success';
+ // A package in the client list: its first day of use and a missed start matter more than the dates of its time pass.
+ const pack=m.package?.start_expired?['danger','Nezačatý do '+skDate(m.package.start_by)]:m.package?.not_yet_usable?['neutral','Využitie od '+skDate(m.package.usable_from)]:null;
+ const tone=pack?pack[0]:expired||exhausted?'danger':soon||low?'warning':'success';
  const gauge=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>0?{left:Math.max(left,0),total,tone:exhausted?'danger':soon||low?'warning':'success'}:null;
- return {tone,gauge,chip:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým vstupom'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
+ return {tone,gauge,chip:pack?pack[1]:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým vstupom'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
 }
 
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};

@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {filterClients,sortClients,statusKey,daysSince,unitsLeft} from '../web/crm-client-table.mjs';
+import {membershipView} from '../web/crm-client-view.mjs';
 const today='2026-11-10';
 const row=(name,over={})=>({name,phone:'+421900000'+name.length,email:name.toLowerCase().replace(/\s/g,'')+'@x.test',membership:null,last_visit_on:null,owner_summary:{registered_on:'2026-01-01',total_spent_eur:'10.00'},...over});
 const m=(over)=>({type:'VISIT_COUNT',activated_on:'2026-10-01',expires_on:'2027-03-01',included_units:'10',consumed:'3',...over});
@@ -31,4 +32,13 @@ test('sorting is stable, Slovak-aware and handles missing values',()=>{
 test('the table and the cards show the last valid day, the same as the client profile',async()=>{
  const {readFile}=await import('node:fs/promises');const src=f=>readFile(new URL('../web/'+f,import.meta.url),'utf8');
  assert.ok((await src('crm-client-table.mjs')).includes('skDate(lastValidDay(m.expires_on))'));assert.ok((await src('crm.mjs')).includes("'Platí do '+skDate(lastValidDay(item.membership.expires_on))"));
+});
+test('a package that starts later is neither valid nor invalid, and shows no single number of entries',()=>{
+ const pack={name:'Balíček IMPULZ',usable_from:'2027-01-01',not_yet_usable:true,start_by:'2027-02-10',start_expired:false},p=o=>m({type:'TIME_ACCESS',activated_on:null,expires_on:null,service_name:pack.name,package:{...pack,...o}});
+ const v=membershipView(p({}),today);
+ assert.deepEqual([v.tone,v.chip,v.rows[0][0]],['neutral','Využitie od 1. 1. 2027','Balíček IMPULZ']);assert.equal(statusKey(p({}),today),'waiting');
+ assert.equal(statusKey(p({not_yet_usable:false}),today),'active');
+ assert.equal(membershipView(p({not_yet_usable:false,start_expired:true}),today).chip,'Nezačatý do 10. 2. 2027');assert.equal(statusKey(p({not_yet_usable:false,start_expired:true}),today),'invalid');
+ assert.equal(unitsLeft(m({package:pack})),null);
+ assert.deepEqual(filterClients([row('A',{membership:p({})}),...rows],{status:'waiting'},today).map(r=>r.name),['A']);
 });

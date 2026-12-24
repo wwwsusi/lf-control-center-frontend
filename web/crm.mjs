@@ -106,8 +106,8 @@ function clientCard(item){
  if(bits.length)contact.append(...bits.map(v=>node('span',v)));else contact.textContent='Bez kontaktu';
  card.append(contact);
  if(view.rows.length){const row=l=>view.rows.find(r=>r[0]===l)?.[1],pass=node('div',undefined,'crm-client-pass');
-  pass.append(node('span',view.rows[0][0]),node('strong',row('Zostáva')||'—'));card.append(pass);}
- const foot=node('div',undefined,'crm-client-foot'),until=item.membership?.expires_on?'Platí do '+skDate(lastValidDay(item.membership.expires_on)):item.membership&&!item.membership.activated_on?'Začne platiť prvým vstupom':'';
+  pass.append(node('span',view.rows[0][0]));if(!item.membership.package)pass.append(node('strong',row('Zostáva')||'—'));card.append(pass);}
+ const foot=node('div',undefined,'crm-client-foot'),until=item.membership?.package?.start_expired?'':item.membership?.expires_on?'Platí do '+skDate(lastValidDay(item.membership.expires_on)):item.membership&&!item.membership.activated_on?'Začne platiť prvým vstupom':'';
  foot.append(node('span','Naposledy '+(item.last_visit_on?skDate(item.last_visit_on):'—')));if(until)foot.append(node('span',until));
  foot.append(button('Otvoriť klientku',()=>customer(item.id)));card.append(foot);return card;
 }

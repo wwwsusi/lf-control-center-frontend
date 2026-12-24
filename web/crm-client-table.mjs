@@ -4,14 +4,15 @@ import {skDate,lastValidDay,membershipView,clientCountLabel} from './crm-client-
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const DAY=86400000;
-export const STATUS_OPTIONS=[['','Všetky'],['active','Platná'],['soon','Končí čoskoro'],['invalid','Neplatná'],['none','Bez permanentky']];
+export const STATUS_OPTIONS=[['','Všetky'],['active','Platná'],['soon','Končí čoskoro'],['waiting','Začne neskôr'],['invalid','Neplatná'],['none','Bez permanentky']];
 export const VISIT_OPTIONS=[['','Všetky'],['7','Do 7 dní'],['30','Do 30 dní'],['over30','Dlhšie ako 30 dní'],['never','Nikdy']];
 export function statusKey(m,today){
  if(m===undefined)return 'unknown';if(m===null)return 'none';
- const tone=membershipView(m,today).tone;return tone==='success'?'active':tone==='warning'?'soon':'invalid';
+ const tone=membershipView(m,today).tone;return tone==='success'?'active':tone==='warning'?'soon':tone==='neutral'?'waiting':'invalid';
 }
 export const daysSince=(date,today)=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}/.test(date)?Math.floor((Date.parse(today)-Date.parse(date.slice(0,10)))/DAY):null;
-export const unitsLeft=m=>m&&m.type!=='TIME_ACCESS'?Number(m.included_units)-Number(m.consumed):null;
+// A package has several services, so one number would say little: the profile shows them.
+export const unitsLeft=m=>m&&!m.package&&m.type!=='TIME_ACCESS'?Number(m.included_units)-Number(m.consumed):null;
 export function filterClients(items,f,today){
  const q=String(f.q||'').trim().toLowerCase(),min=f.minSpent===''||f.minSpent===undefined?null:Number(f.minSpent);
  return items.filter(i=>{
@@ -28,7 +29,7 @@ export function filterClients(items,f,today){
 }
 const SORTERS={
  name:i=>String(i.name??'').toLowerCase(),contact:i=>String(i.phone||i.email||'').toLowerCase(),
- status:(i,t)=>({active:0,soon:1,invalid:2,none:3,unknown:4})[statusKey(i.membership,t)],
+ status:(i,t)=>({active:0,soon:1,waiting:2,invalid:3,none:4,unknown:5})[statusKey(i.membership,t)],
  expires:i=>i.membership?.expires_on??'',left:i=>unitsLeft(i.membership)??Infinity,
  last:i=>i.last_visit_on??'',registered:i=>i.owner_summary?.registered_on??'',spent:i=>Number(i.owner_summary?.total_spent_eur??-1)
 };
@@ -55,7 +56,7 @@ export function mountClientTable({root,state,onOpen,onLoadAll,today=new Date().t
   if(key==='contact'){const c=el('span',undefined,'crm-client-contact');const bits=[i.phone,i.email].filter(Boolean);if(bits.length)c.append(...bits.map(v=>el('span',v)));else c.textContent='—';return c;}
   if(key==='status'){const v=membershipView(m,today),c=el('span',v.chip,'crm-chip-status');c.dataset.tone=v.tone;return c;}
   if(key==='expires')return el('span',m?.expires_on?skDate(lastValidDay(m.expires_on)):'—');
-  if(key==='left')return el('span',m?(m.type==='TIME_ACCESS'?'Bez limitu':Math.max(unitsLeft(m),0)+' z '+Number(m.included_units)):'—');
+  if(key==='left')return el('span',m&&!m.package?(m.type==='TIME_ACCESS'?'Bez limitu':Math.max(unitsLeft(m),0)+' z '+Number(m.included_units)):'—');
   if(key==='last')return el('span',i.last_visit_on?skDate(i.last_visit_on):'—');
   if(key==='registered')return el('span',o?.registered_on?skDate(o.registered_on):'—');
   if(key==='spent')return el('span',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):'—');
