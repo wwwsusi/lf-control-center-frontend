@@ -10,7 +10,7 @@ const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefi
 const plural=n=>n+' '+(n===1?'položka':n<5?'položky':'položiek');
 export const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'sk');
 export function cartTotal(lines){return lines.reduce((n,l)=>n+Number(l.item.current_price_eur)*l.qty,0);}
-export function mountSale({root,api,customer=null,cart=false,kinds=['products'],onAuthFailure,onDone=()=>{},bannerMs=3000}){
+export function mountSale({root,api,customer=null,cart=false,kinds=['products'],onAuthFailure,onDone=()=>{},bannerMs=3000,preset=null}){
  const identity=purchaseCustomerReference(customer,customer===null);
  let live=true,busy=false,loading=true,unavailable=new Set(),items={products:[],services:[]},kind=kinds[0],lines=new Map(),ctx=null,notice=null,toast=null,celebrating=false,sort='az';
  const controller=new AbortController(),signal=controller.signal,read=body=>api('/api/crm/read',{body,signal});
@@ -22,7 +22,11 @@ export function mountSale({root,api,customer=null,cart=false,kinds=['products'],
    try{const data=await read({view});if(!live)return;items[k]=data.items.filter(i=>customer||i.requires_customer!==true);}
    catch(error){if(!live||error.name==='AbortError')return;if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}unavailable.add(k);}
   }
-  if(live){loading=false;render();}
+  if(!live)return;
+  // An extension bought while the old pass still runs starts with the first visit, so the client keeps the days she has paid for.
+  const item=preset&&cart?items.services.find(i=>i.id===preset.id)??preset:null;
+  if(item){kind='services';lines.set('services:'+item.id,{item,kind,qty:1,...(item.activation_choices?.includes('FIRST_USE')?{activationMode:'FIRST_USE'}:{})});}
+  loading=false;render();
  }
  async function stageResult(stage,verify){
   const request_id=ctx.req[stage]??=crypto.randomUUID();
