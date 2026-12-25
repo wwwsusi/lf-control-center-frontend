@@ -40,7 +40,7 @@ export function mountControlCenter({root,api,onAuthFailure,onBack}){
   root.replaceChildren(make('h2','Úlohy'),make('p','Zobrazenie je iba na čítanie; kampane nespúšťajú marketingové odosielanie.',root,'crm-note'));
   const nav=make('nav',undefined,root,'crm-control-tabs');nav.setAttribute('aria-label','Podzáložky Úlohy');
   for(const [key,label] of views){const tab=action(label,()=>{section=key;render();},nav);if(section===key){tab.setAttribute('aria-current','page');tab.setAttribute('aria-pressed','true');}}
-  const refresh=action(loading?'Načítavam…':'Obnoviť údaje',load,root);refresh.disabled=loading;action('Späť na prehľad',onBack,root).className='crm-control-back';
+  const refresh=action(loading?'Načítavam…':'Obnoviť údaje',load,root);refresh.disabled=loading;refresh.className='crm-control-refresh';action('Späť na prehľad',onBack,root).className='crm-control-back';
   const stamp=data.backend_read_at?new Date(data.backend_read_at):null;
   make('p','Údaje z centrálnej evidencie · načítané '+(stamp&&Number.isFinite(stamp.getTime())?stamp.toLocaleString('sk-SK',{timeZone:'Europe/Prague'}):'čas nie je potvrdený'),root,'crm-note');
   const host=make('section',undefined,root,'crm-control-center');host.setAttribute('aria-live','polite');

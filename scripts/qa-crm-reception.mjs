@@ -19,7 +19,8 @@ try{for(const viewport of [{width:1440,height:900},{width:768,height:1024},{widt
  if(viewport.width>1000){// One snapshot: the header weather loads late and may move the whole grid between two measurements.
   const [strip,scan,...daily]=await page.locator('.crm-reception-grid>*').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));assert.equal(daily.length,4);for(const c of daily){assert.ok(Math.abs(c.height-daily[0].height)<1);assert.ok(Math.abs(c.y-daily[0].y)<1);assert.ok(Math.abs(c.width-daily[0].width)<1);}
   assert.ok(Math.abs(scan.y-strip.y)<1&&scan.y<daily[0].y&&scan.height<daily[0].height);assert.ok(Math.abs(scan.x-daily[3].x)<1&&scan.x>strip.x+strip.width,'scan tile is at the right end');}
- else assert.ok(big[0].height>small[0].height);
+ else if(viewport.width>700)assert.ok(big[0].height>small[0].height);
+ else assert.ok(Math.abs(big[0].height-small[0].height)<8);// phone: one column, same title size, so the tiles are about equally high
  assert.deepEqual(await page.locator('.crm-reception-primary h3').allTextContents(),['Skenovať kartu','Prišla cvičiť','Prišla nakupovať']);
  assert.equal(await page.getByRole('heading',{name:'Kontrola nedokončených predajov',exact:true}).count(),0);// owner tiles only
  if(viewport.width>1000){const nav=await page.locator('.crm-nav').boundingBox(),grid=await page.locator('.crm-reception-grid').boundingBox();assert.ok(nav.width>viewport.width*0.8,'navigation is one full-width segmented control');assert.ok(nav.y+nav.height<grid.y);}

@@ -25,7 +25,7 @@ Public source of the Lady Fitness Control Center (CRM) screens. Read this first;
 ## CRM look (reception screens)
 - Full spec: `lady-fitness-core` `22_CRM.md` §19. The tokens live at the top of `web/crm.css` (`--rc-*`, `--r-*`, `--pink-fill`, `--pink-text`) and `tests/reception-type-standard.test.mjs` enforces them.
 - Fonts: Oswald only for page titles and the six reception tile titles; Inter for everything else, every button included. Text is 18px or more, except labels (15px) and level-3 buttons (16px), by owner decision 2026-12-11.
-- Buttons: the more important the action, the bigger the button (88px main, 56px other, 44px record upkeep). Radii 8 / 12 / 20px only. Pink means brand, main action or selected state, nothing else; status colours (green, amber, red) always come with text.
+- Buttons: one size, 56px high with 18px Inter 600 text; the main action differs only by colour. Only filters, report tabs and quiet links are smaller (44px, 16px). Owner request 2026-12-25. Radii 8 / 12 / 20px only. Pink means brand, main action or selected state, nothing else; status colours (green, amber, red) always come with text.
 - Header stays on one row from 375px; the idle countdown and "Odhlásiť sa" are always visible (PR 173). Change the look only with a screenshot at 1440, 768 and 375px, dark and light.
 
 ## How a change reaches production
