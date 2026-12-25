@@ -68,9 +68,10 @@ try{
    for(const f of found)problems.push(`${theme} ${width} ${name}: ${f}`);
    const layout=await page.evaluate(()=>{
     const box=s=>document.querySelector(s)?.getBoundingClientRect(),logo=box('.home-header .brand'),back=box('#crm-step-back');
-    return {wide:document.documentElement.scrollWidth-innerWidth,covered:!!back?.width&&back.left<logo.right-.5&&back.top<logo.bottom&&back.bottom>logo.top};
+    return {wide:document.documentElement.scrollWidth-innerWidth,low:[...new Set([...document.querySelectorAll('.crm-report-bar :is(button,select,input),.crm-segment button,.crm-metric-pick select')].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.tagName+' '+e.offsetHeight))].join(', '),covered:!!back?.width&&back.left<logo.right-.5&&back.top<logo.bottom&&back.bottom>logo.top};
    });
    if(layout.wide>0)problems.push(`${theme} ${width} ${name}: page is ${layout.wide}px wider than the screen`);
+   if(layout.low)problems.push(`${theme} ${width} ${name}: controls lower than 44px: ${layout.low}`);
    if(layout.covered)problems.push(`${theme} ${width} ${name}: the back button covers the logo`);
    if(shots)await page.screenshot({path:`${shots}/${theme}-${width}-${name}.png`,fullPage:!!process.env.LF_SHOT_FULL});
   };
