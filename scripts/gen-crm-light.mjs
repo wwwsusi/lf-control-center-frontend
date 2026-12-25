@@ -132,6 +132,7 @@ const EXTRA = `${SCOPE} .crm-main{--chart-grey:#7d8896;--chart-pink:#e8467f;--ch
 ${SCOPE} .crm-control-center{--pink:var(--pink-text)}
 ${SCOPE} .home-shell{background:none}
 ${SCOPE} .brand{box-shadow:0 0 0 1px #d9e0e9}
+${SCOPE} .crm-main .crm-client-alert[data-tone=warning]{background:#fdf5e2}
 ${SCOPE} #crm-content svg text{fill:#3a475a}
 ${SCOPE} #crm-content svg .crm-chart-seg{fill:#0b1422}`;
 

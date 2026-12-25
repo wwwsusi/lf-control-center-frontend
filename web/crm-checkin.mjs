@@ -12,6 +12,8 @@ export function membershipValidityLabel(e){
 }
 // The pass name comes from the catalogue; a time pass can run 1, 2, 3, 6 or 12 months, so no length is assumed.
 export const passName=e=>e.service_name||(e.type_at_purchase==='TIME_ACCESS'?'Časová permanentka':'Permanentka na vstupy');
+// The pass that is already running comes first, the one ending sooner before the others: a new pass must not start while the old one is valid.
+export const runningFirst=(a,b)=>Number(!a.activated_on)-Number(!b.activated_on)||String(a.expires_on??'9').localeCompare(String(b.expires_on??'9'));
 const packageDay=value=>{const [y,m,d]=String(value).split('-');return Number(d)+'. '+Number(m)+'. '+y;};
 // Why an entitlement bought in a package cannot be used today, or null. The database enforces the same rule.
 export function packageBlock(e){
@@ -94,7 +96,7 @@ export function mountCheckin({root,api,customer=null,onBack,onAuthFailure,onVisi
    for(const a of admissions){
     if(a.code==='MULTISPORT')grid.append(entryTile({name:'MultiSport',label:'Zapísať MultiSport vstup',disabled:state.busy,onClick:()=>writer.submit(visitPayload(a,customer))}));
     else if(a.code==='ENTITLEMENT'&&customer){
-     for(const e of entitlements.filter(x=>x.status==='ENABLED'&&['VISIT_COUNT','TIME_ACCESS'].includes(x.type_at_purchase))){const blocked=packageBlock(e),shown=entitlementDetail(e);grid.append(entryTile({name:passName(e),...shown,...(blocked?{note:blocked,action:'Zatiaľ nedostupné'}:{}),label:'Zapísať vstup · '+(e.type_at_purchase==='TIME_ACCESS'?passName(e):'permanentka na vstupy'),disabled:state.busy||blocked!==null,onClick:()=>writer.submit(visitPayload(a,customer,e))}));}
+     for(const e of [...entitlements].sort(runningFirst).filter(x=>x.status==='ENABLED'&&['VISIT_COUNT','TIME_ACCESS'].includes(x.type_at_purchase))){const blocked=packageBlock(e),shown=entitlementDetail(e);grid.append(entryTile({name:passName(e),...shown,...(blocked?{note:blocked,action:'Zatiaľ nedostupné'}:{}),label:'Zapísať vstup · '+(e.type_at_purchase==='TIME_ACCESS'?passName(e):'permanentka na vstupy'),disabled:state.busy||blocked!==null,onClick:()=>writer.submit(visitPayload(a,customer,e))}));}
     }
    }
    if(grid.children.length)root.append(grid);

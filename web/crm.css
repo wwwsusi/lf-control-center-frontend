@@ -135,6 +135,17 @@
 .crm-main .crm-price-btn .crm-tile-detail{font:600 32px/1.2 Inter,system-ui,sans-serif;color:#fff}
 .crm-main .crm-price-btn:disabled{opacity:.55;cursor:progress}
 /* Messages */
+.crm-main .crm-client-alert{display:grid;gap:10px;margin:0 0 16px;padding:16px 20px;border:1px solid #c79a3c;border-radius:var(--r-m);background:#33302f}
+.crm-main .crm-client-alert[data-tone=info]{border-color:#53647e;background:none}
+.crm-main .crm-client-alert h3,.crm-main #crm-content .crm-client-alert[data-tone] h3{margin:0;font:600 22px/1.3 Inter,system-ui,sans-serif;color:#ffd98a}
+.crm-main .crm-client-alert[data-tone=info] h3,.crm-main #crm-content .crm-client-alert[data-tone=info] h3{color:var(--text)}
+.crm-main .crm-client-alert p{margin:0;font:400 18px/1.45 Inter,system-ui,sans-serif;color:var(--text)}
+.crm-main .crm-client-alert-offers{display:flex;flex-wrap:wrap;gap:10px}
+.crm-main .crm-client-alert-offers:empty{display:none}
+.crm-main .crm-client-alert-offers button{display:grid;align-content:center;gap:2px;width:auto;min-height:56px;margin:0;padding:10px 18px;text-align:left;font:600 18px/1.25 Inter,system-ui,sans-serif}
+.crm-main .crm-client-alert-offers small{font:400 15px/1.3 Inter,system-ui,sans-serif}
+.crm-main .crm-client-alert-nameday{padding-top:10px;border-top:1px solid #c79a3c}
+@media (max-width:600px){.crm-main .crm-client-alert-offers{display:grid}.crm-main .crm-client-alert-offers button{width:100%}}
 .crm-main .crm-banner{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:18px 22px;border-radius:var(--r-m);border:1px solid}
 .crm-main .crm-banner strong{font:600 24px/1.3 Inter,system-ui,sans-serif}
 .crm-main .crm-banner span{font:var(--rc-meta)}
@@ -778,6 +789,12 @@ html[data-theme=light] .crm-client-workspace>section::before{background:var(--pi
 html[data-theme=light] .crm-main .crm-price-btn{border:1px solid var(--line,#c5cdd8);border-left:6px solid #64d8df;background:#ffffff;color:var(--ink,#131f2f)}
 html[data-theme=light] .crm-main .crm-price-btn span{color:var(--muted,#34537f)}
 html[data-theme=light] .crm-main .crm-price-btn .crm-tile-detail{color:#131f2f}
+html[data-theme=light] .crm-main .crm-client-alert{border:1px solid #c79a3c;background:#ffffff}
+html[data-theme=light] .crm-main .crm-client-alert[data-tone=info]{border-color:#a9b5c6;background:none}
+html[data-theme=light] .crm-main .crm-client-alert h3,html[data-theme=light] .crm-main #crm-content .crm-client-alert[data-tone] h3{color:#7b560a}
+html[data-theme=light] .crm-main .crm-client-alert[data-tone=info] h3,html[data-theme=light] .crm-main #crm-content .crm-client-alert[data-tone=info] h3{color:var(--text)}
+html[data-theme=light] .crm-main .crm-client-alert p{color:var(--text)}
+html[data-theme=light] .crm-main .crm-client-alert-nameday{border-top:1px solid #c79a3c}
 html[data-theme=light] .crm-main .crm-banner{border:1px solid}
 html[data-theme=light] .crm-main .crm-banner[data-kind=ok]{background:#e8f2f0;border-color:#a6c9ba;color:#1e6645}
 html[data-theme=light] .crm-main .crm-banner[data-kind=error]{background:#f2e8ed;border-color:#ff7f90;color:#b30f23}
@@ -1150,6 +1167,7 @@ html[data-theme=light] .crm-main{--chart-grey:#7d8896;--chart-pink:#e8467f;--cha
 html[data-theme=light] .crm-control-center{--pink:var(--pink-text)}
 html[data-theme=light] .home-shell{background:none}
 html[data-theme=light] .brand{box-shadow:0 0 0 1px #d9e0e9}
+html[data-theme=light] .crm-main .crm-client-alert[data-tone=warning]{background:#fdf5e2}
 html[data-theme=light] #crm-content svg text{fill:#3a475a}
 html[data-theme=light] #crm-content svg .crm-chart-seg{fill:#0b1422}
 /* light:end */

@@ -13,6 +13,7 @@ import {mountPurchase} from './crm-purchase.mjs?v=20261021-customer-link';
 import {mountSingleEntry} from './crm-single-entry.mjs';
 import {mountSale} from './crm-sale.mjs';
 import {skDate,lastValidDay,membershipView,mountClientProfile,detectSearchMode} from './crm-client-view.mjs';
+import {clientAlertBox} from './crm-client-alert.mjs';
 import {mountClientTable} from './crm-client-table.mjs';
 import {pinKeyFor,mountScanner,attachReader,parseCardCode} from './crm-scan.mjs';
 import {mountCard} from './crm-card.mjs';
@@ -159,6 +160,8 @@ function customer(id){
    onBody:data.body_measurements_enabled===true?()=>openBody(data):null,
    onVisit:active?()=>{visitFlow=true;clientVisit(data,{back:toProfile,backLabel:'Späť na klientku'});}:null,
    onShop:active?()=>clientCart(data,{back:toProfile}):null});
+  const alert=active?clientAlertBox({data,api,onAuthFailure:code=>wipe(labels[code]),onRenew:item=>clientCart(data,{back:toProfile,renew:item})}):null;
+  if(alert)content.querySelector('.crm-profile-top').after(alert);
  });
 }
 // The highlighted tab always follows the screen that is open.
@@ -198,6 +201,8 @@ function clientVisit(data,{back=customerSearch,backLabel='Späť na hľadanie'}=
  const toggle=button('Kúpiť permanentku alebo produkt',()=>clientCart(data,{back:()=>clientVisit(data,{back,backLabel})}));
  const edit=data.can_edit===true?button('Opraviť osobné údaje',()=>openCustomerForm(data.customer)):null;
  const root=entryScreen(data.customer.name,{lead:ENTRY_LEAD_CLIENT,sub:[data.customer.phone,data.customer.email].filter(Boolean).join(' · ')||null,extra:[toggle,...(edit?[edit]:[])],back,backLabel});
+ const alert=clientAlertBox({data,api,compact:true,onAuthFailure:failed,onRenew:item=>clientCart(data,{back:()=>clientVisit(data,{back,backLabel}),renew:item})});
+ if(alert)root.parentElement.querySelector('.crm-lead').before(alert);
  checkin=mountCheckin({root,api,customer:data.customer,only:['ENTITLEMENT'],quick:true,onDone:()=>show('reception'),onBack:()=>show('reception'),onAuthFailure:failed});
  purchase={hasPending:()=>checkin.hasPending(),dispose(){checkin.dispose();}};
 }
@@ -206,10 +211,10 @@ function openProducts(){
  purchase?.dispose();purchase=null;epoch++;controller?.abort();visitFlow=false;cartFlow=false;
  const root=entryScreen('Jednorazový nákup',{lead:'Vyber, čo kupuje. Jedno kliknutie ho zapíše bez mena.',back:walkIn,backLabel:'Späť na výber'});
  purchase=mountSale({root,api,customer:null,cart:false,kinds:['products','services'],onAuthFailure:code=>wipe(labels[code]),onDone:()=>show('reception')});}
-function clientCart(data,{back}){
+function clientCart(data,{back,renew=null}){
  purchase?.dispose();purchase=null;epoch++;controller?.abort();cartFlow=false;
  const root=entryScreen('Nákup · '+data.customer.name,{lead:'Vyber, čo kupuje. Všetko sa zapíše naraz.',back,backLabel:'Späť'});
- purchase=mountSale({root,api,customer:data.customer,cart:true,kinds:['products','services'],onAuthFailure:code=>wipe(labels[code]),onDone:()=>show('reception')});}
+ purchase=mountSale({root,api,customer:data.customer,cart:true,preset:renew,kinds:['products','services'],onAuthFailure:code=>wipe(labels[code]),onDone:()=>show('reception')});}
 function openSingleEntry(){if(!active)return;purchase?.dispose();purchase=null;epoch++;controller?.abort();const root=entryScreen('Jednorazový vstup');
  purchase=mountSingleEntry({root,api,onAuthFailure:code=>wipe(labels[code]),onDone:()=>show('reception')});}
 function openMultisport(){if(!active)return;purchase?.dispose();purchase=null;epoch++;controller?.abort();const root=entryScreen('MultiSport');
