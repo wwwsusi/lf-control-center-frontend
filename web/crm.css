@@ -424,7 +424,8 @@ tr[aria-current="true"] td{background:#102b33}
 .crm-cal-list{display:grid;gap:8px}
 .crm-cal-list-day{border:1px solid #304056;border-radius:var(--r-s);padding:8px}
 .crm-cal-dialog{max-width:min(520px,92vw)}
-@media (max-width:820px){.crm-cal-week{grid-template-columns:1fr}.crm-cal-day{min-height:0}.crm-cal-month td{height:70px}.crm-cal-month .crm-cal-event span{display:none}}
+@media (max-width:1000px){.crm-cal-week{grid-template-columns:1fr}.crm-cal-day{min-height:0}}
+@media (max-width:820px){.crm-cal-month td{height:70px}.crm-cal-month .crm-cal-event span{display:none}}
 
 /* "Dnešné záznamy": day summary */
 .crm-today{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:8px 0 20px}

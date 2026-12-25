@@ -81,6 +81,7 @@ try{
    const current=await page.evaluate(()=>[...document.querySelectorAll('[data-view][aria-current=page]')].map(b=>b.dataset.view).join());
    if(current!==view)problems.push(`${theme} ${width}: tab "${label}" is open but "${current}" is marked`);
    await check(view);
+   if(view==='tasks'){const refresh=page.getByRole('button',{name:'Obnoviť údaje',exact:true});if(!await refresh.count()||await refresh.isDisabled())problems.push(`${theme} ${width}: the refresh button in Úlohy is not usable after loading`);}
    // Second-level tabs of Úlohy and Reporting: each one opens and stays readable.
    const inner=page.locator('.crm-control-tabs button,.crm-report-tabs button');
    for(let i=1;i<await inner.count();i++){await inner.nth(i).click();await check(view+'-'+(i+1));}
