@@ -1,4 +1,5 @@
-// Owner screens after sign-in, dark and light: the current tab matches the screen, and axe finds no contrast error.
+// Owner screens after sign-in, dark and light: the current tab matches the screen, axe finds no contrast error,
+// nothing is wider than the screen and the back button does not cover the logo.
 // Synthetic API only. Run after `npm run build`: node scripts/qa-crm-contrast.mjs. Screenshots go to LF_SHOT_DIR when it is set.
 import {chromium,expect} from '@playwright/test';
 import {createRequire} from 'node:module';
@@ -14,6 +15,19 @@ const day='2026-12-21',at=t=>day+'T'+t+':00Z';
 const pass=(expires_on,consumed)=>({type:'VISIT_COUNT',activated_on:'2026-10-01',expires_on,included_units:'10',consumed});
 const clients=[['TEST Anna Vzorová',pass('2027-03-01','3')],['TEST Berta Vzorová',pass('2026-12-23','9')],['TEST Cecília Vzorová',null]].map(([name,membership],i)=>({id:id(i+1),name,phone:null,email:'klientka'+i+'@example.com',status:'ACTIVE',revision:'1',membership,last_visit_on:day,owner_summary:{registered_on:'2026-11-01',total_spent_eur:'57.00'}}));
 const price=(n,name,category,current_price_eur)=>({id:id(n),business_id:'LF-SVC-90'+n,name,category,current_price_eur,unit:'vstup',description:'Syntetický opis',requires_customer:false,catalogue_fingerprint:'a'.repeat(64)});
+// Seven weeks (W45-W51) with numbers, so the charts and their legends are drawn too.
+const weeks=Array.from({length:7},(_,i)=>{const date=n=>new Date(Date.UTC(2026,10,2+i*7+n)).toISOString().slice(0,10);return {week:45+i,start:date(0),end:date(6),days:Array.from({length:7},(_,n)=>date(n))};});
+const history=()=>{
+ const base=historyFixture(),row=base.weekly[0];
+ return {...base,snapshot_period:{weeks:weeks.map(w=>w.week)},
+  weekly:weeks.map((w,i)=>({...row,week:w.week,period_start:w.start,period_end:w.end,visits:70+i*4,membership:40+i*2,single:18+i,multisport:12+i,recorded_sales:420+i*25,report_value:480+i*30,sheet_price_value:420+i*25,product_cost:60+i*4,product_profit:45+i*3,multisport_receivable:56+i*5,product_units:20+i,pass_units:6+i})),
+  facts:weeks.flatMap((w,i)=>[...w.days.map((d,n)=>({period_start:w.start,dimension:'DAY',key:d,label:d,units:n>4?6:11+n,value_eur:null,cost_eur:null})),
+   {period_start:w.start,dimension:'SERVICE',key:'LF-SVC-901',label:'Syntetická permanentka',units:6+i,value_eur:300+i*15,cost_eur:null},
+   {period_start:w.start,dimension:'PRODUCT',key:'LF-PROD-901',label:'Syntetický nápoj',units:20+i,value_eur:120+i*10,cost_eur:60+i*4}])};
+};
+const social={accounts:{},covered_through:'2026-12-20',last_synced_at:at('06:00'),
+ weekly:weeks.flatMap((w,i)=>['facebook','instagram'].map((platform,n)=>({platform,week:w.week,period_start:w.start,period_end:w.end,reach:900+i*120-n*300,media_views:1500+i*90,interactions:60+i*5-n*10,new_followers:5+i,unfollows:n,profile_views:40+i}))),
+ posts:['facebook','instagram'].map((platform,n)=>({platform,post_id:'synthetic_'+n,published_at:'2026-12-1'+n+'T10:00:00.000Z',media_type:'IMAGE',reach:800-n*200,interactions:40,text:'Syntetický príspevok'}))};
 const reads={
  TODAY:{date:day,day:{opening_status:'OPEN',visits_completeness:'PARTIAL',sales_completeness:'PARTIAL',payments_completeness:'PARTIAL'},next:null,
   summary:{people:3,visits:3,single_entry:1,multisport:1,entitlement:1,passes:[{name:'10-vstupová permanentka',count:1}],services:[],services_total:0,products:[{name:'Syntetický nápoj',count:2}],products_total:2,
@@ -21,7 +35,7 @@ const reads={
   items:[]},
  STOCK:{read_only:true,truncated:false,items:[['OK','14','5'],['LOW','3','6'],['OUT','0','2'],['UNCOUNTED',null,null]].map(([status,quantity,minimum],i)=>({id:id(10+i),business_id:'LF-PROD-90'+i,name:'Syntetický produkt '+(i+1),variant_package:'60 g',unit:'ks',lifecycle:'ACTIVE',counted:status!=='UNCOUNTED',quantity,minimum,status,last_kind:quantity?'SALE':null,last_movement_at:quantity?at('09:15'):null,last_receipt_on:null}))},
  CUSTOMERS:{items:clients,next:null},OWN_CHECKOUTS:{items:[],next:null},CANCELLED_TODAY:{date:day,items:[]},
- OWNER_CONTROL_CENTER:{dashboard:fixture()},HISTORICAL_REPORT:{snapshot:historyFixture({daily:false})},SOCIAL_MEDIA_REPORT:{social:{weekly:[],accounts:{},posts:[],covered_through:null,last_synced_at:null},read_only:true},
+ OWNER_CONTROL_CENTER:{dashboard:fixture()},HISTORICAL_REPORT:{snapshot:history()},SOCIAL_MEDIA_REPORT:{social,read_only:true},
  PRICE_LIST:{kind:'SERVICES',read_only:true,next:null,items:[price(4,'Syntetický vstup','Vstup','6.00'),price(5,'Syntetická permanentka','Permanentka','57.00')]}
 };
 const summary=(from,to)=>({period:{from,to},coverage:{recorded_days:'0',missing_days:'2',complete_days:'0',open_days:'0',unknown_opening_days:'0',incomplete_days:'0'},attendance:[],items:[],
@@ -52,7 +66,13 @@ try{
    await page.waitForTimeout(250);
    const found=await page.evaluate(async()=>(await window.axe.run(document,{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>n.target.join(' ')+' | '+(n.any[0]?.message||''))));
    for(const f of found)problems.push(`${theme} ${width} ${name}: ${f}`);
-   if(shots)await page.screenshot({path:`${shots}/${theme}-${width}-${name}.png`});
+   const layout=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s)?.getBoundingClientRect(),logo=box('.home-header .brand'),back=box('#crm-step-back');
+    return {wide:document.documentElement.scrollWidth-innerWidth,covered:!!back?.width&&back.left<logo.right-.5&&back.top<logo.bottom&&back.bottom>logo.top};
+   });
+   if(layout.wide>0)problems.push(`${theme} ${width} ${name}: page is ${layout.wide}px wider than the screen`);
+   if(layout.covered)problems.push(`${theme} ${width} ${name}: the back button covers the logo`);
+   if(shots)await page.screenshot({path:`${shots}/${theme}-${width}-${name}.png`,fullPage:!!process.env.LF_SHOT_FULL});
   };
   const open=view=>page.evaluate(v=>document.querySelector(`[data-view="${v}"]`).click(),view);
   const tile=name=>page.locator('.crm-reception-action').filter({has:page.getByRole('heading',{name,exact:true})}).getByRole('button').click({timeout:5000});
@@ -61,6 +81,9 @@ try{
    const current=await page.evaluate(()=>[...document.querySelectorAll('[data-view][aria-current=page]')].map(b=>b.dataset.view).join());
    if(current!==view)problems.push(`${theme} ${width}: tab "${label}" is open but "${current}" is marked`);
    await check(view);
+   // Second-level tabs of Úlohy and Reporting: each one opens and stays readable.
+   const inner=page.locator('.crm-control-tabs button,.crm-report-tabs button');
+   for(let i=1;i<await inner.count();i++){await inner.nth(i).click();await check(view+'-'+(i+1));}
   }
   await open('reception');await tile('Cenník');await check('cennik');
   await open('reception');await tile('Zoznam klientov');await check('klientky');

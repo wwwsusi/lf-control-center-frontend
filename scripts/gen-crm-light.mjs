@@ -128,10 +128,12 @@ export function generate(read = f => fs.readFileSync(path.join(root, f), 'utf8')
 
 // Hand-written finishing touches the automatic mapping cannot know.
 // Tasks and Reporting set their own bright pink for the dark theme; on light it is the dark pink, which stays readable as text.
-const EXTRA = `${SCOPE} .crm-control-center{--pink:var(--pink-text)}
+const EXTRA = `${SCOPE} .crm-main{--chart-grey:#7d8896;--chart-pink:#e8467f;--chart-cyan:#12919a;--chart-violet:#8a68e8;--chart-amber:#b97d0a;--chart-green:#2fa672;--chart-stone:#858585;--chart-blue:#4f8fe0}
+${SCOPE} .crm-control-center{--pink:var(--pink-text)}
 ${SCOPE} .home-shell{background:none}
 ${SCOPE} .brand{box-shadow:0 0 0 1px #d9e0e9}
-${SCOPE} #crm-content svg text{fill:#3a475a}`;
+${SCOPE} #crm-content svg text{fill:#3a475a}
+${SCOPE} #crm-content svg .crm-chart-seg{fill:#0b1422}`;
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = path.join(root, 'web/crm.css');
