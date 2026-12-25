@@ -1,4 +1,4 @@
-/* Sklad (owner only). Type and sizes follow 22_CRM §19: main action 88px, other buttons 56px, record upkeep 44px;
+/* Sklad (owner only). Type and sizes follow 22_CRM §19: one button size (56px, 18px), filters and record upkeep 44px;
    radii 8/12/20 only; pink only for the main action and the selected filter; every status colour comes with words. */
 .crm-main .crm-stock{font:var(--rc-text);max-width:1700px}
 .crm-main .crm-stock h2{font:var(--rc-page);margin:8px 0 12px}
@@ -8,7 +8,7 @@
 .crm-main .crm-stock-notice:empty{display:none}
 .crm-main .crm-stock-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
 .crm-main .crm-stock button{width:auto}
-.crm-main .crm-stock button.crm-stock-main{font:var(--rc-btnmain);min-height:88px;padding:16px 32px;background:var(--pink-fill);border-color:var(--pink-fill);color:#fff;border-radius:var(--r-m)}
+.crm-main .crm-stock button.crm-stock-main{padding:12px 28px;background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
 .crm-main .crm-stock button.crm-stock-other{font:var(--rc-btn);min-height:56px;padding:12px 22px;border-radius:var(--r-s)}
 .crm-main .crm-stock button.crm-stock-minor{font:var(--rc-btnminor);min-height:44px;padding:8px 16px;border-radius:var(--r-s)}
 .crm-main .crm-stock button.crm-stock-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
@@ -49,4 +49,4 @@
 @media(min-width:1200px){.crm-main .crm-stock-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1500px){.crm-main .crm-stock-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:1000px){.crm-main .crm-stock-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.crm-main .crm-stock-list{grid-template-columns:minmax(0,1fr)}.crm-main .crm-stock-actions>button{flex:1 1 100%}.crm-main .crm-stock button.crm-stock-main{padding:16px}}
+@media(max-width:600px){.crm-main .crm-stock-list{grid-template-columns:minmax(0,1fr)}.crm-main .crm-stock-actions>button{flex:1 1 100%}}

@@ -1,4 +1,4 @@
-[hidden]{display:none!important}.crm-main{max-width:none;width:100%}.crm-login{display:grid;gap:16px;max-width:440px;margin:24px 0}.crm-login label{display:grid;gap:8px}.crm-login button{width:100%}.crm-main h1{font-size:clamp(36px,5vw,60px)}.crm-session,nav,.crm-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0}nav button[aria-current=page]{background:var(--pink-fill);border-color:var(--pink-fill)}.crm-main button,.crm-main input,.crm-main select{font:inherit;min-height:48px;border-radius:var(--r-s);border:1px solid #6B7D95;background:#192a40;color:var(--text);padding:12px 16px}.crm-main button{cursor:pointer}.crm-main button:disabled{opacity:.5;cursor:default}.crm-main :is(button,input,select):focus-visible{outline:3px solid white;outline-offset:3px}.crm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}.crm-card{border:1px solid #607087;border-radius:var(--r-m);padding:20px;background:#15243a}.crm-card h2,.crm-card h3{font:600 25px Inter;margin-top:0}.crm-card p{line-height:1.6;overflow-wrap:anywhere}.crm-card button{width:100%}.crm-search{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.crm-search label{display:grid;gap:8px;flex:1;min-width:min(100%,220px)}.crm-list{padding:0;list-style:none;display:grid;gap:12px}.crm-list li{border:1px solid #607087;border-radius:var(--r-s);padding:16px;overflow-wrap:anywhere}.crm-list button{margin-top:12px}.crm-note{color:var(--muted);line-height:1.6}.crm-session span{margin-right:auto}.crm-error{border-color:var(--pink)}
+[hidden]{display:none!important}.crm-main{max-width:none;width:100%}.crm-login{display:grid;gap:16px;max-width:440px;margin:24px 0}.crm-login label{display:grid;gap:8px}.crm-login button{width:100%}.crm-main h1{font-size:clamp(36px,5vw,60px)}.crm-session,nav,.crm-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0}nav button[aria-current=page]{background:var(--pink-fill);border-color:var(--pink-fill)}.crm-main button,.crm-main input,.crm-main select{font:var(--rc-text);min-height:56px;border-radius:var(--r-s);border:1px solid #6B7D95;background:#192a40;color:var(--text);padding:12px 16px}.crm-main button{font:var(--rc-btn);padding:12px 20px}.crm-main button{cursor:pointer}.crm-main button:disabled{opacity:.5;cursor:default}.crm-main :is(button,input,select):focus-visible{outline:3px solid white;outline-offset:3px}.crm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}.crm-card{border:1px solid #607087;border-radius:var(--r-m);padding:20px;background:#15243a}.crm-card h2,.crm-card h3{font:var(--rc-card);margin-top:0}.crm-card p{line-height:1.6;overflow-wrap:anywhere}.crm-card button{width:100%}.crm-search{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.crm-search label{display:grid;gap:8px;flex:1;min-width:min(100%,220px)}.crm-list{padding:0;list-style:none;display:grid;gap:12px}.crm-list li{border:1px solid #607087;border-radius:var(--r-s);padding:16px;overflow-wrap:anywhere}.crm-list button{margin-top:12px}.crm-note{color:var(--muted);line-height:1.6}.crm-session span{margin-right:auto}.crm-error{border-color:var(--pink)}
 
 
 /* Compact reception workspace and aligned navigation cards. */
@@ -47,7 +47,7 @@
 .crm-reception-action>.crm-tile-icon{margin-bottom:18px;width:56px;height:56px}.crm-reception-grid .crm-reception-action h3{font-size:29px}.crm-reception-grid .crm-reception-action p{font-size:18px;line-height:1.5}.crm-reception-action button{min-height:58px;font-weight:600;font-size:19px;border-color:color-mix(in srgb,var(--tile-accent) 55%,#6B7D95)}
 .crm-catalogue-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px}.crm-catalogue-heading h2{font:600 34px Oswald,sans-serif;margin:0}.crm-catalogue-heading .crm-note{margin:8px 0 0}.crm-catalogue-heading button{min-height:56px}
 .crm-catalogue-kinds{display:flex;gap:12px;margin-bottom:24px}.crm-catalogue-kinds button{display:flex;align-items:center;gap:14px;min-height:76px;min-width:210px;font-size:24px;font-weight:600;padding:12px 22px}.crm-catalogue-kinds button .crm-tile-icon{background:transparent;color:inherit;width:34px;height:34px}.crm-catalogue-kinds button[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);box-shadow:0 8px 24px #ed0d5b20}
-.crm-catalogue-controls{display:flex;gap:16px;align-items:end}.crm-catalogue-controls label{display:grid;gap:8px;min-width:0;font-size:17px;font-weight:500}.crm-catalogue-controls label:first-child{flex:1}.crm-catalogue-controls label:last-child{width:330px}.crm-catalogue-controls :is(input,select){width:100%;min-width:0;min-height:58px;font-size:18px}.crm-catalogue-controls input::placeholder{color:#a8b8cc}.crm-catalogue-hint{font-size:14px;margin:12px 0 22px;max-width:800px}
+.crm-catalogue-controls{display:flex;gap:16px;align-items:end}.crm-catalogue-controls label{display:grid;gap:8px;min-width:0;font-size:17px;font-weight:500}.crm-catalogue-controls label:first-child{flex:1}.crm-catalogue-controls label:last-child{width:330px}.crm-catalogue-controls :is(input,select){width:100%;min-width:0}.crm-catalogue-controls input::placeholder{color:#a8b8cc}.crm-catalogue-hint{font-size:14px;margin:12px 0 22px;max-width:800px}
 .crm-catalogue-filters{display:flex;flex-wrap:wrap;gap:10px}.crm-catalogue-filters button{display:flex;gap:9px;align-items:center;min-height:58px;font-size:17px;font-weight:500;border-color:#465a73;background:#15243a}.crm-catalogue-filters .crm-tile-icon{width:25px;height:25px;background:transparent}.crm-catalogue-filters .crm-tile-icon svg{width:24px;height:24px}.crm-catalogue-filters button[aria-pressed=true]{border-color:var(--tile-accent);background:color-mix(in srgb,var(--tile-accent) 13%,#15243a);box-shadow:inset 0 -3px var(--tile-accent)}
 .crm-catalogue-count{margin:18px 0 8px;font-size:15px}.crm-catalogue-section{margin:26px 0 30px}.crm-catalogue-group-heading{display:flex;align-items:center;gap:12px;font:600 25px Inter,sans-serif;margin:0 0 16px}.crm-catalogue-group-heading>.crm-tile-icon{width:34px;height:34px;background:transparent}.crm-catalogue-group-count{font:500 14px Inter,sans-serif;color:var(--muted);border:1px solid #465a73;border-radius:50%;width:27px;height:27px;display:inline-grid;place-items:center}
 .crm-catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.crm-price-card{display:flex;flex-direction:column;min-width:0;min-height:280px;border:1px solid #465a73;border-top:3px solid var(--tile-accent);border-radius:var(--r-m);padding:22px;background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 5%,#15243a),#15243a)}.crm-price-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}.crm-price-top .crm-tile-icon{width:34px;height:34px}.crm-price-top svg{width:22px;height:22px}.crm-price-type{color:var(--tile-accent);font-size:13px;font-weight:600}.crm-price-card h4{font:600 27px/1.25 Inter,sans-serif;margin:0 0 10px;overflow-wrap:anywhere}.crm-price-audience{font-size:17px;color:var(--muted);line-height:1.45;margin:0 0 20px;overflow-wrap:anywhere}.crm-price-value{font:600 clamp(36px,3.5vw,48px)/1.1 Inter,sans-serif;letter-spacing:-.04em;margin:auto 0 10px;overflow-wrap:anywhere}.crm-price-unknown{font-size:23px;line-height:1.4;font-weight:600;margin:auto 0 10px}.crm-price-unit{font-size:15px;margin:0;color:var(--muted)}.crm-catalogue-empty{border:1px dashed #607087;border-radius:var(--r-m);padding:28px;color:var(--muted);font-size:18px;line-height:1.6}
@@ -58,7 +58,7 @@
 /* Reception usability: temporary pins, clear filter state and touch-friendly toolbar. */
 .crm-catalogue-tools{position:sticky;top:8px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;padding:16px;background:#122136;border:1px solid #435770;border-radius:var(--r-m);box-shadow:0 8px 24px #050d1b30}
 .crm-catalogue-tools .crm-catalogue-controls{min-width:0}.crm-catalogue-tools .crm-catalogue-filters{grid-column:1/-1}.crm-catalogue-controls .crm-catalogue-category-select{display:grid}.crm-catalogue-tools .crm-catalogue-filters{display:none}
-.crm-favorites-toggle{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px!important;font-size:17px!important;font-weight:600}.crm-favorites-toggle .crm-tile-icon{width:24px;height:24px;color:#f5cb77;background:transparent}.crm-favorites-toggle[aria-pressed=true]{background:#4b3d25;border-color:#f5cb77}
+.crm-favorites-toggle{display:flex;align-items:center;justify-content:center;gap:10px;}.crm-favorites-toggle .crm-tile-icon{width:24px;height:24px;color:#f5cb77;background:transparent}.crm-favorites-toggle[aria-pressed=true]{background:#4b3d25;border-color:#f5cb77}
 .crm-filter-summary{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:18px 0;padding:14px 16px;border:1px solid #64d8df88;border-radius:var(--r-m);background:#163442;font-size:17px;line-height:1.5;overflow-wrap:anywhere}.crm-filter-summary span{min-width:0}.crm-filter-summary button{flex-shrink:0;min-height:54px}
 .crm-price-top{justify-content:space-between;gap:12px}.crm-main .crm-pin{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:7px 10px;font-size:14px;border-color:#6B7D95;background:#192a40}.crm-pin .crm-tile-icon{width:20px;height:20px;background:transparent;color:#b2bfd0}.crm-pin .crm-tile-icon svg{width:20px;height:20px}.crm-main .crm-pin[aria-pressed=true]{color:#ffe2a0;border-color:#f5cb77;background:#443822}.crm-pin[aria-pressed=true] .crm-tile-icon{color:#ffe2a0}
 .crm-price-card .crm-audience-badge{display:block;align-self:flex-start;max-width:100%;margin:0 0 16px;padding:8px 12px;border:1px solid #8395ad;background:#233953;border-radius:var(--r-s);color:#f6f8fd;font-size:18px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}.crm-audience-badge[data-audience=adult]{border-color:#64d8df;background:#173a43}.crm-audience-badge[data-audience=discount]{border-color:#f5cb77;background:#483c24;color:#ffe4af}.crm-audience-badge[data-audience=variant]{border-color:#b9a1ff;background:#302b4c;color:#e6ddff}.crm-price-detail{font-size:15px;line-height:1.5;color:var(--muted);margin:0 0 18px;overflow-wrap:anywhere}.crm-favorites-section{padding:18px;border:1px solid #f5cb7766;border-radius:var(--r-m);background:#f5cb7705}
@@ -94,9 +94,8 @@
    Body text   --rc-text     Inter 400 18px    descriptions, lists, forms, hints
    Detail      --rc-meta     Inter 400 18px    secondary notes
    Label       --rc-label    Inter 400 15px    field labels (Tel., E-mail, Registrovana od); the smallest text allowed
-   Button 1    --rc-btnmain  Inter 700 24px    main action, 88px high (Prisla cvicit, Prisla nakupovat)
-   Button 2    --rc-btn      Inter 600 18px    other buttons, 56px high
-   Button 3    --rc-btnminor Inter 600 16px    record upkeep and filters, 44px high (the smallest button)
+   Button      --rc-btn      Inter 600 18px    every button, 56px high; the main action differs only by its pink fill, never by size
+   Small one   --rc-btnminor Inter 600 16px    filters, tabs of reports and quiet text links, 44px high (the smallest button)
    Nav button  --rc-nav      Inter 600 18px    navigation segments
    Price       --rc-price    Inter 600 36px    amounts
    Radius scale: --r-s 8px (buttons, inputs), --r-m 12px (cards, panels, menus), --r-l 20px (dialogs); pills 999px.
@@ -107,7 +106,6 @@
 .crm-main .crm-big h3{font:var(--rc-box);margin:0 0 10px}
 .crm-main .crm-big p,.crm-main .crm-big li,.crm-main .crm-big label,.crm-main .crm-big dd,.crm-main .crm-big dt,.crm-main .crm-big input,.crm-main .crm-big select{font:var(--rc-text)}
 .crm-main .crm-big small,.crm-main .crm-big .crm-note{font:var(--rc-meta)}
-.crm-main .crm-big button{font:var(--rc-btn);min-height:68px;padding:14px 24px}
 .crm-main .crm-big .crm-nav button,.crm-main .crm-nav button{font:var(--rc-nav);min-height:52px}
 .crm-main .crm-big .crm-card{padding:22px}
 .crm-main .crm-big .crm-lead{color:var(--muted,#a4b2c6);margin:0 0 16px}
@@ -188,7 +186,7 @@
 .crm-main .crm-screen-head h2{margin:0}
 .crm-main .crm-search{display:grid;grid-template-columns:minmax(260px,2fr) minmax(200px,1fr) auto;gap:14px;align-items:end;margin:8px 0 6px}
 .crm-main .crm-search label{display:grid;gap:6px;color:#c7d2e3}
-.crm-main .crm-search input,.crm-main .crm-search select{min-height:64px;padding:0 16px;font:var(--rc-text);border-radius:var(--r-s)}
+.crm-main .crm-search input,.crm-main .crm-search select{min-height:56px;padding:0 16px;font:var(--rc-text);border-radius:var(--r-s)}
 .crm-main .crm-kv-group{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line,#304056)}
 .crm-main .crm-kv{display:flex;justify-content:space-between;gap:12px;font:var(--rc-meta)}
 .crm-main .crm-kv span{color:var(--muted,#a4b2c6)}
@@ -267,7 +265,7 @@
 .crm-day-prompt-box h2{margin:0;font:600 34px/1.2 Inter,sans-serif}
 .crm-day-prompt-box p{margin:0;font:400 20px/1.5 Inter,system-ui,sans-serif}
 .crm-day-prompt-actions{display:grid;gap:12px}
-.crm-day-prompt-actions button{font:600 22px/1.2 Inter,system-ui,sans-serif;min-height:68px;border-radius:var(--r-s);border:1px solid #6B7D95;background:#192a40;color:#f2f6fb;padding:14px 20px;cursor:pointer}
+.crm-day-prompt-actions button{font:600 18px/1.3 Inter,system-ui,sans-serif;min-height:56px;border-radius:var(--r-s);border:1px solid #6B7D95;background:#192a40;color:#f2f6fb;padding:14px 20px;cursor:pointer}
 .crm-day-prompt-actions button.crm-day-prompt-primary{background:#64d8df;border-color:#64d8df;color:#0b1626}
 .crm-day-prompt-actions button:disabled{opacity:.5;cursor:default}
 .crm-day-prompt-actions button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -305,13 +303,13 @@
 /* Cenník: one calm top row (Služby/Produkty beside the search box), prices in the counter-screen blue */
 .crm-catalogue-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;position:sticky;top:8px;z-index:10;margin-bottom:16px}
 .crm-catalogue-top .crm-catalogue-kinds{flex-direction:column;margin:0;gap:10px}
-.crm-catalogue-top .crm-catalogue-kinds button{min-height:62px;min-width:190px;font-size:21px}
+.crm-catalogue-top .crm-catalogue-kinds button{min-height:56px;min-width:190px;font-size:18px}
 .crm-catalogue-top .crm-catalogue-tools{position:static}
 .crm-main .crm-big .crm-price-card .crm-price-value{color:#64d8df}
 @media(max-width:700px){.crm-catalogue-top{grid-template-columns:minmax(0,1fr);position:static}.crm-catalogue-top .crm-catalogue-kinds{flex-direction:row}.crm-catalogue-top .crm-catalogue-kinds button{min-width:0;flex:1}}
 @media(max-height:700px){.crm-catalogue-top{position:static}}
 /* Cenník: category chips fit in one row beside the Služby/Produkty column */
-.crm-catalogue-top .crm-catalogue-kinds button{min-width:150px;font-size:19px;padding:10px 16px}
+.crm-catalogue-top .crm-catalogue-kinds button{min-width:150px;padding:10px 16px}
 .crm-catalogue-top .crm-catalogue-filters{flex-wrap:nowrap;gap:8px;overflow-x:auto}
 .crm-catalogue-top .crm-catalogue-filters button{flex:0 0 auto;min-height:50px;font-size:15px;padding:8px 12px;gap:7px;white-space:nowrap}
 @media(max-width:700px){.crm-catalogue-top .crm-catalogue-filters{flex-wrap:wrap}}
@@ -476,7 +474,7 @@ tr[aria-current="true"] td{background:#102b33}
 .crm-main .crm-reception-grid>.crm-reception-primary{grid-column:span 2;min-height:300px}
 .crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 3;min-height:0;padding:16px 20px}
 .crm-main .crm-reception-grid .crm-reception-small>.crm-tile-icon{width:40px;height:40px;margin-bottom:10px}
-.crm-main .crm-reception-grid .crm-reception-small h3{font-size:22px;margin-bottom:6px}
+.crm-main .crm-reception-grid .crm-reception-small h3{margin-bottom:6px}
 .crm-main .crm-reception-grid .crm-reception-small p{margin:0 0 12px}
 /* Scan, Prišla cvičiť and Prišla nakupovať stay side by side on a tablet; only a narrow window stacks them. */
 @media(max-width:700px){.crm-main .crm-reception-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-main .crm-reception-grid>.crm-reception-primary,.crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 1}.crm-main .crm-reception-grid>.crm-reception-primary:nth-of-type(3){grid-column:1/-1}}
@@ -532,7 +530,6 @@ button.crm-today-chip:hover{border-color:#ffffff40}
  .crm-main .crm-reception-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .crm-main .crm-reception-grid>.crm-reception-primary{grid-column:1/-1;min-height:0}
  .crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 1;min-height:170px;padding:14px}
- .crm-main .crm-reception-grid .crm-reception-small h3{font-size:19px}
  .crm-main .crm-reception-grid .crm-reception-small p{font-size:14px;line-height:1.35;margin-bottom:12px}
  .crm-main .crm-reception-grid .crm-reception-small button{min-height:48px;font-size:16px;padding:0 8px}
 }
@@ -571,16 +568,10 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 
 /* Type scale (2026-12-10): size follows importance and the same level looks the same on every screen.
    Oswald only for page titles and the six reception tile titles, Inter for everything else including every button and price.
-   Level 1 = main action (24px, 88px high), level 2 = other buttons (18px, 56px), level 3 = record upkeep and filters (16px, 44px). */
-.home-shell,.crm-main{--rc-card:600 22px/1.3 Inter,system-ui,sans-serif;--rc-label:400 15px/1.4 Inter,system-ui,sans-serif;--rc-btnmain:700 24px/1.25 Inter,system-ui,sans-serif;--rc-btnminor:600 16px/1.3 Inter,system-ui,sans-serif}
+   Buttons have one size (18px, 56px); only filters, report tabs and quiet links are smaller (16px, 44px). */
+.home-shell,.crm-main{--rc-card:600 22px/1.3 Inter,system-ui,sans-serif;--rc-label:400 15px/1.4 Inter,system-ui,sans-serif;--rc-btnminor:600 16px/1.3 Inter,system-ui,sans-serif}
 .crm-main .crm-big button{min-height:56px;padding:12px 20px}
 .crm-main .crm-big .crm-nav button,.crm-main .crm-nav button{min-height:52px}
-/* Level 1 */
-.crm-main .crm-big .crm-cart-go,.crm-main .crm-reception-grid>.crm-reception-primary .crm-reception-action>button,.crm-main .crm-reception-grid>.crm-reception-primary>button{font:var(--rc-btnmain);min-height:88px}
-/* The two main tiles on Recepcia carry the larger heading; the smaller tiles stay at the card level. */
-.crm-main .crm-big .crm-reception-grid>.crm-reception-primary h3{font:var(--rc-box)}
-/* Level 2 */
-/* Level 3 */
 .crm-main .crm-big .crm-profile-back{font:var(--rc-btnminor);min-height:44px}
 /* Headings: card titles one step under the name and the section titles. */
 .crm-main .crm-big .crm-card h3,.crm-main .crm-big .crm-price-card h4{font:var(--rc-card)}
@@ -591,7 +582,7 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 .crm-main .crm-report-tabs button,.crm-main .crm-report-period-group :is(select,input,button),.crm-main .crm-report-head button,.crm-main .crm-control-center .crm-control-tabs button,.crm-main .crm-control-tabs button{font:600 16px/1.2 var(--rep-text,Inter,system-ui,sans-serif);min-height:44px}
 
 /* Profile history: quieter buttons and less bright text */
-.crm-main .crm-history-foot button{min-height:0;padding:6px 14px;font-size:15px;font-weight:500;color:#c7d2e3;background:transparent}
+.crm-main .crm-history-foot button{min-height:44px;padding:6px 14px;font:var(--rc-btnminor);color:#c7d2e3;background:transparent}
 .crm-main .crm-history strong{font-weight:500;color:#dbe3ef}
 .crm-main .crm-purchase-history td{color:#c7d2e3}
 
@@ -649,7 +640,7 @@ button.crm-today-chip:hover{border-color:#ffffff40}
 
 
 .crm-today-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.crm-main .crm-card .crm-today-filters .crm-today-filter{min-height:44px;padding:0 16px;border-radius:var(--r-m);font:600 16px/1.3 Inter,system-ui,sans-serif;background:transparent;border:1px solid #ffffff30;color:var(--text,#f6f8fd);cursor:pointer}
+.crm-main .crm-card .crm-today-filters .crm-today-filter{min-height:44px;padding:0 16px;font:var(--rc-btnminor);background:transparent;border:1px solid #ffffff30;color:var(--text,#f6f8fd);cursor:pointer}
 .crm-main .crm-card .crm-today-filters .crm-today-filter[aria-pressed=true]{background:var(--pink-fill);border-color:var(--pink-fill);color:#fff}
 
 /* Header info (2026-12-12): weather for today and tomorrow plus name days. In the header from 1200px, otherwise one quiet line under it. */
@@ -676,13 +667,12 @@ button.crm-today-chip:hover{border-color:#ffffff40}
  .crm-main .crm-reception-grid>.crm-reception-primary,.crm-main .crm-reception-grid>.crm-reception-small{grid-column:span 1;min-height:230px;padding:16px}
  .crm-main .crm-reception-grid>.crm-reception-primary:nth-of-type(2){grid-column-start:1}
  .crm-main .crm-reception-grid>.crm-reception-small[data-tone=slate]{min-height:0}
- .crm-main .crm-reception-grid .crm-reception-action h3{font-size:23px}
  .crm-main .crm-reception-grid .crm-reception-action p{font-size:16px;line-height:1.4}
  .crm-main .crm-reception-grid .crm-reception-action>.crm-tile-icon{width:48px;height:48px;margin-bottom:10px}
  /* hsl() on purpose: the light theme generator leaves it alone, the tile is teal with white text in both themes. */
  .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile{grid-column:4;grid-row:1;min-height:90px;flex-direction:row;align-items:center;justify-content:center;gap:16px;border:2px solid hsl(183 66% 63%);background:linear-gradient(135deg,hsl(187 71% 24%),hsl(184 69% 30%));animation:crm-scan-glow 3s ease-in-out infinite}
  .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile>.crm-tile-icon{width:52px;height:52px;margin:0;background:hsl(0 0% 100% / .16);color:hsl(0 0% 100%)}
- .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile h3{margin:0;font-size:25px;color:hsl(0 0% 100%)}
+ .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile h3{margin:0;color:hsl(0 0% 100%)}
  .crm-main .crm-reception-grid>.crm-reception-action.crm-scan-tile p{display:none}
 }
 @keyframes crm-scan-glow{0%,100%{box-shadow:0 0 6px 0 hsl(183 66% 63% / .25)}50%{box-shadow:0 0 0 5px hsl(183 66% 63% / .22),0 0 26px 4px hsl(183 66% 63% / .55)}}
@@ -1209,9 +1199,9 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-profile .crm-profile-back{justify-self:start;color:var(--muted,#a4b2c6);padding-left:0}
 .crm-main .crm-profile .crm-profile-back::before{content:"\2190  " / ""}
 .crm-main .crm-profile-arrive{display:flex;flex-wrap:wrap;gap:12px}
-.crm-main .crm-profile-arrive .crm-profile-go{width:auto;margin:0;padding:0 28px;border-radius:var(--r-m);cursor:pointer}
-.crm-main .crm-profile-arrive .crm-profile-go[data-tone=main]{min-height:88px;font:var(--rc-btnmain);background:var(--pink-fill);border:1px solid var(--pink-fill);color:#fff}
-.crm-main .crm-profile-arrive .crm-profile-go[data-tone=second]{min-height:56px;font:var(--rc-btn);background:transparent;border:1px solid #6b7d95;color:var(--text)}
+.crm-main .crm-profile-arrive .crm-profile-go{width:auto;margin:0;padding:0 28px;cursor:pointer}
+.crm-main .crm-profile-arrive .crm-profile-go[data-tone=main]{background:var(--pink-fill);border:1px solid var(--pink-fill);color:#fff}
+.crm-main .crm-profile-arrive .crm-profile-go[data-tone=second]{background:transparent;border:1px solid #6b7d95;color:var(--text)}
 .crm-main .crm-profile-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:stretch}
 .crm-main .crm-profile .crm-card{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:24px;border-radius:var(--r-m)}
 .crm-main .crm-profile .crm-card h3{font:var(--rc-card);margin:0}
@@ -1294,7 +1284,7 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-profile .crm-link{padding:0}
 
 /* Client list (2026-12-24): same text styles as the client profile. Name = card title, what is left = value, dates = label. Colour only in the status. */
-.crm-main .crm-client-search button{min-height:64px}
+.crm-main .crm-client-search button{min-height:56px}
 .crm-main .crm-view-switch{display:flex;gap:24px;margin:8px 0 12px;border-bottom:1px solid var(--line,#304056)}
 .crm-main .crm-big .crm-view-switch button{width:auto;min-height:48px;margin:0;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font:var(--rc-btn);color:var(--muted,#a4b2c6)}
 .crm-main .crm-big .crm-view-switch button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--pink-text)}
@@ -1326,3 +1316,14 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-health[data-tone=success]{color:#9ae1c0}
 .crm-health[data-tone=warning]{color:#f3ce89}
 .crm-health[data-tone=danger]{color:#ff9ca8}
+
+/* One button system (owner request 2026-12-25): the same look on every screen, whatever box the button is in.
+   Screens outside .crm-big (sign-in, forms, package entry) take the page title from the same token. */
+.crm-main :is(.crm-login,#crm-access) h2,.crm-main>h2{font:var(--rc-page)}
+/* Small buttons: report and calendar controls, catalogue filters, back links of the control center. */
+.crm-main :is(.crm-cal-nav,.crm-cal-seg,.crm-cal-filters,.crm-social-weeks,.crm-social-filter,.ux-column-row,.dash-group)>button:not(.table-title,.campaign-title),.crm-main :is(button.crm-control-back,button.crm-control-refresh),.crm-main .crm-control-center .crm-error button,.crm-main .crm-catalogue-top .crm-catalogue-filters button{font:var(--rc-btnminor);min-height:44px;padding:8px 14px}
+/* Every tile on Recepcia has the same title. */
+.crm-main .crm-reception-grid>.crm-reception-action.crm-card h3{font:600 22px/1.3 Oswald,system-ui,sans-serif}
+.crm-main .crm-today-records .crm-today-client{font-size:18px}
+.crm-main .crm-control-center :is(button,input,select){min-height:44px}
+.crm-main .crm-cal-title{font:var(--rc-card)}
