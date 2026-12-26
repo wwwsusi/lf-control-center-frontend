@@ -3,6 +3,7 @@
 import {purchaseLine} from './crm-purchase.mjs';
 import {isConnectionLoss,createReconnect,WAITING_TEXT,visitPayload,entryTile} from './crm-checkin.mjs';
 import {showToast} from './crm-toast.mjs';
+import {loadCataloguePages} from './crm-catalogue.mjs';
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'],DEFINITIVE=['VALIDATION_ERROR','POLICY_BLOCKED','REVISION_CONFLICT','BUSINESS_REJECTED'];
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
@@ -14,6 +15,8 @@ export function entryAudience(item){
  return category;
 }
 export const entryTitle=item=>{const audience=entryAudience(item);return audience?item.name+' · '+audience:item.name;};
+// Only services sold by the entry belong on this screen. Training, plans, measurements and Zumba are sold under "Prišla nakupovať".
+export const isSingleEntryService=item=>item?.requires_customer!==true&&item?.unit==='vstup';
 export function mountSingleEntry({root,api,onAuthFailure,onDone=()=>{},bannerMs=3000}){
  let live=true,busy=false,items=[],admission=null,leftovers=[],loading=true,ctx=null,notice=null,bannerTimer=0,toast=null,celebrating=false;
  const controller=new AbortController(),signal=controller.signal;
@@ -26,8 +29,8 @@ export function mountSingleEntry({root,api,onAuthFailure,onDone=()=>{},bannerMs=
  }
  async function load(){
   try{
-   const [a,c]=await Promise.all([read({view:'ADMISSIONS'}),read({view:'CATALOGUE'})]);if(!live)return;
-   admission=a.items.find(x=>x.code==='SINGLE_ENTRY')??null;items=c.items.filter(i=>i.requires_customer!==true);
+   const [a,c]=await Promise.all([read({view:'ADMISSIONS'}),loadCataloguePages(api,{kind:'SERVICES',mode:'CATALOGUE',signal})]);if(!live)return;
+   admission=a.items.find(x=>x.code==='SINGLE_ENTRY')??null;items=c.filter(isSingleEntryService);
    if(admission){const e=await read({view:'ENTRY_PURCHASES',admission_id:admission.id});if(!live)return;leftovers=e.items.filter(x=>x.customer_id===null);}
   }catch(error){if(!live||error.name==='AbortError')return;if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}say('error','Možnosti vstupu sa nepodarilo načítať.');}
   finally{if(live){loading=false;render();}}
@@ -65,7 +68,7 @@ export function mountSingleEntry({root,api,onAuthFailure,onDone=()=>{},bannerMs=
    if(!live||error.name==='AbortError')return;
    if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}
    if(verifying&&error.code==='BUSINESS_REJECTED'){say('error',ctx?.saleId?'Vstup nie je dokončený. Dokonči ho v časti Kúpený, ale nezapísaný vstup.':'Zápis sa na serveri nenašiel. Nič sa nezapísalo, vstup môžeš zopakovať.');ctx=null;}
-   else if(DEFINITIVE.includes(error.code)||error.code==='BUSINESS_REJECTED'){say('error','Vstup sa nepodarilo zapísať. Skontroluj pravidlá a skús znova.');ctx=null;}
+   else if(DEFINITIVE.includes(error.code)||error.code==='BUSINESS_REJECTED'){say('error',ctx?.stage==='visit'?'Platba je zapísaná, vstup nie. Nezačínaj odznova: dokonči ho nižšie alebo zruš predaj v časti Dnešné záznamy.':'Vstup sa nepodarilo zapísať. Skontroluj pravidlá a skús znova.');ctx=null;}
    else{ctx.unverified=true;if(isConnectionLoss(error)){reconnect.start();say('error',WAITING_TEXT);}else{reconnect.stop();say('error','Výsledok nie je potvrdený. Over ho, nezapisuj vstup znova.');}}
   }finally{
    busy=false;

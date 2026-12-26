@@ -4,6 +4,7 @@
 import {purchaseLine,purchaseCustomerReference} from './crm-purchase.mjs';
 import {isConnectionLoss,createReconnect,WAITING_TEXT,entryTile} from './crm-checkin.mjs';
 import {showToast} from './crm-toast.mjs';
+import {loadCataloguePages} from './crm-catalogue.mjs';
 const AUTH=['AUTH_REQUIRED','FORBIDDEN','CRM_NOT_ACTIVE'],DEFINITIVE=['VALIDATION_ERROR','POLICY_BLOCKED','REVISION_CONFLICT','BUSINESS_REJECTED'];
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
@@ -18,8 +19,8 @@ export function mountSale({root,api,customer=null,cart=false,kinds=['products'],
  function finish(){if(!live||!celebrating)return;celebrating=false;toast=null;onDone();}
  function say(k,text,sub){if(k==='ok'){celebrating=true;notice=null;toast?.close(true);toast=showToast({text,sub,ms:bannerMs,onClose:finish});return;}notice={kind:k,text,sub};}
  async function load(){
-  for(const [k,view] of [['products','PRODUCT_CATALOGUE'],['services','CATALOGUE']].filter(([k])=>kinds.includes(k))){
-   try{const data=await read({view});if(!live)return;items[k]=data.items.filter(i=>customer||i.requires_customer!==true);}
+  for(const [k,catalogue] of [['products','PRODUCTS'],['services','SERVICES']].filter(([k])=>kinds.includes(k))){
+   try{const all=await loadCataloguePages(api,{kind:catalogue,mode:'CATALOGUE',signal});if(!live)return;items[k]=all.filter(i=>customer||i.requires_customer!==true);}
    catch(error){if(!live||error.name==='AbortError')return;if(AUTH.includes(error.code)){onAuthFailure(error.code);return;}unavailable.add(k);}
   }
   if(!live)return;
