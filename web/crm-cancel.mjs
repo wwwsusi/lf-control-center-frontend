@@ -94,13 +94,13 @@ export function mountCancellation({root,api,role,date,onAuthFailure=()=>{},onCha
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const day=v=>{const [y,m,d]=String(v).split('-').map(Number);return d+'. '+m+'. '+y;};
 export const purchaseCancelText=c=>c.visit_id
- ?['Zruší sa vstup zo '+day(c.visit_on)+'.','Záznam ostane v histórii ako stornovaný.']
+ ?['Zruší sa vstup zo '+day(c.visit_on)+(c.pass_name?': '+c.pass_name:'')+'.',...(c.pass_name?[(c.pass_units?'Vstup sa vráti na permanentku.':'Permanentka ostáva platná.')+(c.pass_restarts?' Jej platnosť začne až ďalším vstupom.':'')]:[]),'Záznam ostane v histórii ako stornovaný.']
  :['Zruší sa celý nákup z '+day(c.sold_on)+': '+c.names+'.',...(Number(c.entries)>0?['Zrušia sa aj zapísané vstupy z tohto nákupu (počet: '+Number(c.entries)+').']:[]),'Klientke vráť '+eur(c.total)+' cez pokladňu.','Záznam ostane v histórii ako stornovaný a z tržieb sa odpočíta v deň nákupu.'];
 export const purchaseCancelRequest=(c,reason,requestId)=>c.visit_id
  ?cancellationRequest({kind:'VISIT',id:c.visit_id,revision:c.revision},c.business_date,reason,requestId)
  :cancellationRequest({kind:'SALE',id:c.sale_id,revision:c.revision,line_fingerprint:c.line_fingerprint},c.business_date,reason,requestId);
 export function mountPurchaseCancellation({root,api,customer,purchase,onBack,onDone,onAuthFailure=()=>{}}){
- let live=true,busy=false,pending=null,reason='REFUND';const controller=new AbortController();
+ let live=true,busy=false,pending=null,reason=purchase.pass_name?'ENTRY_ERROR':'REFUND';const controller=new AbortController();
  function render(){
   if(!live)return;const box=el('section',undefined,'crm-cancel crm-cancel-confirm');box.append(el('h2',purchase.visit_id?'Zrušiť vstup':'Zrušiť nákup'),el('p',customer.name,'crm-note'));
   for(const line of purchaseCancelText(purchase))box.append(el('p',line));
