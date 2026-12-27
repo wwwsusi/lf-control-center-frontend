@@ -3,7 +3,7 @@ const serviceGroups=[
  {key:'entry',label:'Jednorazové vstupy',short:'Vstupy',tone:'cyan',icon:'entry',ids:['LF-SVC-001','LF-SVC-011']},
  {key:'visits',label:'Vstupové permanentky',short:'Vstupové permanentky',tone:'pink',icon:'ticket',ids:['LF-SVC-005','LF-SVC-006','LF-SVC-007','LF-SVC-008']},
  {key:'time',label:'Časové permanentky',short:'Časové permanentky',tone:'violet',icon:'clock',ids:['LF-SVC-002','LF-SVC-012','LF-SVC-003','LF-SVC-004','LF-SVC-009','LF-SVC-010']},
- {key:'training',label:'Tréningy',short:'Tréningy',tone:'amber',icon:'training',ids:['LF-SVC-015','LF-SVC-030']},
+ {key:'training',label:'Tréningy',short:'Tréningy',tone:'amber',icon:'training',ids:['LF-SVC-015','LF-SVC-042','LF-SVC-030']},
  {key:'packages',label:'Balíčky',short:'Balíčky',tone:'green',icon:'product',ids:['LF-SVC-036','LF-SVC-037','LF-SVC-038','LF-SVC-039']},
  {key:'other',label:'Ďalšie služby',short:'Ďalšie služby',tone:'slate',icon:'grid',ids:[]}
 ];

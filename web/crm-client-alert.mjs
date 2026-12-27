@@ -1,6 +1,6 @@
 // What reception should tell the client on arrival: the pass ends soon, the last visits are left, today is her name day.
 // Reads only. The offer opens a purchase with the pass prepared; nothing is written until reception confirms that purchase.
-import {entitlementView,lastValidDay,skDate} from './crm-client-view.mjs';
+import {entitlementView,isTraining,lastValidDay,skDate,unitWords} from './crm-client-view.mjs';
 import {packageBlock,passName} from './crm-checkin.mjs';
 import {todayIso} from './crm-header-info.mjs';
 import {NAMEDAYS_SK} from './crm-namedays-sk.mjs';
@@ -23,9 +23,11 @@ export function clientAlert({customer,entitlements},today=todayIso()){
  const ending=usable.filter(x=>x.view.tone==='warning'&&!packageBlock(x.e)).sort((a,b)=>String(a.e.expires_on??'9').localeCompare(String(b.e.expires_on??'9')))[0]?.e;
  if(!ending)return nameday?{nameday,pass:null}:null;
  const left=isTime(ending)?null:unitsLeft(ending),last=ending.expires_on?lastValidDay(ending.expires_on):null;
- const title=left!==null&&left<=2?(left===1?'Zostáva posledný vstup':'Zostávajú posledné '+left+' vstupy'):'Permanentka končí '+daysText(Math.round((Date.parse(last)-Date.parse(today))/DAY));
- const covered=usable.some(x=>x.e!==ending&&x.view.tone!=='warning');
- return {nameday,pass:{title,detail:passName(ending)+(last?', platí do '+skDate(last).replace(/ /g,'\u00a0'):'')+'.',covered,entitlement:covered||ending.package?null:ending}};
+ const training=isTraining(ending.service_unit),words=unitWords(ending.service_unit);
+ const title=left!==null&&left<=2?(left===1?'Zostáva posledný '+words.one:'Zostávajú posledné '+left+' '+words.few):(training?'Tréningy končia ':'Permanentka končí ')+daysText(Math.round((Date.parse(last)-Date.parse(today))/DAY));
+ // Paid trainings do not include the entry, so they never stand in for a pass, and a pass never for trainings.
+ const covered=usable.some(x=>x.e!==ending&&x.view.tone!=='warning'&&isTraining(x.e.service_unit)===training);
+ return {nameday,pass:{title,detail:passName(ending)+(last?', platí do '+skDate(last).replace(/ /g,'\u00a0'):'')+'.',covered,training,entitlement:covered||ending.package?null:ending}};
 }
 // Pure: the same pass again and, when it is cheaper per month or per visit, one bigger pass of the same category (at most three times the size;
 // the smallest one when several cost the same). Every price and size comes from the catalogue; without the size only the same pass is offered.
@@ -33,10 +35,10 @@ export function renewalOffers(entitlement,catalogue){
  const items=Array.isArray(catalogue)?catalogue:[],same=items.find(i=>i.id===entitlement?.service_id);if(!same)return [];
  const size=i=>{const n=Number(i.pass?.type==='TIME_ACCESS'?i.pass.months:i.pass?.units);return Number.isFinite(n)&&n>0?n:null;};
  const price=i=>Number(i.current_price_eur),each=i=>price(i)/size(i),time=isTime(entitlement),base=size(same);
- const perVisit=i=>time||!size(i)?null:eur(each(i))+' za vstup';
+ const perVisit=i=>time||!size(i)?null:eur(each(i))+' za '+unitWords(i.unit).one;
  const offers=[{item:same,note:perVisit(same)??(same.activation_choices?'Začne platiť až prvým vstupom':null)}];
  if(!base)return offers;
- const better=items.filter(i=>i.id!==same.id&&i.category===same.category&&i.pass?.type===same.pass.type&&size(i)>base&&size(i)<=base*3&&each(i)<each(same)-0.004)
+ const better=items.filter(i=>i.id!==same.id&&i.category===same.category&&isTraining(i.unit)===isTraining(same.unit)&&i.pass?.type===same.pass.type&&size(i)>base&&size(i)<=base*3&&each(i)<each(same)-0.004)
   .sort((a,b)=>Math.abs(each(a)-each(b))<0.004?size(a)-size(b):each(a)-each(b))[0];
  if(better)offers.push({item:better,note:perVisit(better)??'Ušetrí '+eur(price(same)*size(better)/base-price(better))+' za rovnaký čas'});
  return offers;
@@ -48,7 +50,7 @@ export function clientAlertBox({data,api,onRenew,onAuthFailure,compact=false,tod
  const box=el('section',undefined,'crm-client-alert'),{pass}=alert;box.setAttribute('aria-label','Upozornenie pre recepciu');box.dataset.tone=pass?'warning':'info';
  if(!pass){box.append(el('h3','Dnes má meniny'));return box;}
  box.append(el('h3',pass.title),el('p',pass.detail));
- if(pass.covered)box.append(el('p','Ďalšiu permanentku už má kúpenú.'));
+ if(pass.covered)box.append(el('p',pass.training?'Ďalšie tréningy už má kúpené.':'Ďalšiu permanentku už má kúpenú.'));
  if(pass.entitlement&&onRenew){
   const row=el('div',undefined,'crm-client-alert-offers');box.append(row);
   const load=async()=>{

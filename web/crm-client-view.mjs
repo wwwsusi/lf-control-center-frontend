@@ -4,22 +4,27 @@
 export const skDate=v=>{const d=typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?new Date(v.slice(0,10)+'T12:00:00Z'):null;return d&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat('sk-SK',{timeZone:'UTC'}).format(d):'—';};
 // The database stores an exclusive end (expires_on = first day the pass is no longer valid); people read the last valid day.
 export const lastValidDay=v=>{const d=typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?new Date(v.slice(0,10)+'T12:00:00Z'):null;if(!d||!Number.isFinite(d.getTime()))return v;d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);};
+// Counted passes hold entries or, by the unit of the service in the catalogue, trainings. An older server sends no unit: entries.
+const ENTRY_WORDS={one:'vstup',few:'vstupy',many:'vstupov',by:'vstupom',verb:'Zapísať vstup'},TRAINING_WORDS={one:'tréning',few:'tréningy',many:'tréningov',by:'tréningom',verb:'Zapísať tréning'};
+export const isTraining=unit=>unit==='tréning'||unit==='balík tréningov';
+export const unitWords=unit=>isTraining(unit)?TRAINING_WORDS:ENTRY_WORDS;
 export function membershipView(m,today=new Date().toISOString().slice(0,10)){
  if(m===undefined)return {tone:'neutral',chip:'Údaje o permanentke nie sú v zozname',rows:[]};
  if(m===null)return {tone:'neutral',chip:'Bez permanentky',rows:[]};
  const time=m.type==='TIME_ACCESS',total=Number(m.included_units),used=Number(m.consumed),left=time?null:total-used,expired=typeof m.expires_on==='string'&&m.expires_on<=today;
+ const words=unitWords(m.service_unit);
  const soon=!expired&&typeof m.expires_on==='string'&&Date.parse(m.expires_on)-Date.parse(today)<=7*86400000;
  const exhausted=!time&&Number.isFinite(left)&&left<=0,low=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>2&&left>0&&left<=2;
  // A package in the client list: its first day of use and a missed start matter more than the dates of its time pass.
  const pack=m.package?.start_expired?['danger','Nezačatý do '+skDate(m.package.start_by)]:m.package?.not_yet_usable?['neutral','Využitie od '+skDate(m.package.usable_from)]:null;
  const tone=pack?pack[0]:expired||exhausted?'danger':soon||low?'warning':'success';
- const gauge=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>0?{left:Math.max(left,0),total,tone:exhausted?'danger':soon||low?'warning':'success'}:null;
- return {tone,gauge,chip:pack?pack[1]:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým vstupom'],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým vstupom'],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' vstupov':'—']]};
+ const gauge=!time&&Number.isFinite(left)&&Number.isFinite(total)&&total>0?{left:Math.max(left,0),total,...(isTraining(m.service_unit)?{words}:{}),tone:exhausted?'danger':soon||low?'warning':'success'}:null;
+ return {tone,gauge,chip:pack?pack[1]:expired?'Neplatná · vypršala':exhausted?'Neplatná · vyčerpaná':soon||low?'Platná · končí čoskoro':'Platná',rows:[[typeof m.service_name==='string'&&m.service_name.trim()?m.service_name.trim():time?'Časová permanentka':'Permanentka na vstupy',null],['Od',m.activated_on?skDate(m.activated_on):'Aktivuje sa prvým '+words.by],['Do',m.expires_on?skDate(lastValidDay(m.expires_on)):m.activated_on?'—':'Určí sa prvým '+words.by],['Zostáva',time?'Bez limitu vstupov':Number.isFinite(left)?Math.max(left,0)+' z '+total+' '+words.many:'—']]};
 }
 
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
 // Entry gauge: remaining entries as segments (up to 12, then one bar), both ends labelled, colour by the same rule as the validity chip.
-export const gaugeLabel=g=>'Zostáva '+g.left+' z '+g.total+' vstupov';
+export const gaugeLabel=g=>'Zostáva '+g.left+' z '+g.total+' '+(g.words??ENTRY_WORDS).many;
 function gaugeEl(g){
  const wrap=el('div',undefined,'crm-gauge-wrap'),track=el('div',undefined,'crm-gauge'),label=gaugeLabel(g);
  track.setAttribute('role','meter');track.setAttribute('aria-label',label);track.setAttribute('aria-valuetext',label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(g.total));track.setAttribute('aria-valuenow',String(g.left));track.dataset.tone=g.tone;
@@ -50,7 +55,7 @@ export const isCurrentEntitlement=(e,today)=>(!e.status||e.status==='ENABLED')&&
 export function entitlementView(e,today){
  // Entries used before CRM start (opening balance) count together with the visits recorded in CRM.
  const consumed=String(Number(e.consumed||0)+Number(e.opening_used_units||0));
- const view=membershipView({type:e.type_at_purchase,activated_on:e.activated_on,expires_on:e.expires_on,included_units:e.included_units_at_purchase,service_name:e.service_name,consumed},today);
+ const view=membershipView({type:e.type_at_purchase,activated_on:e.activated_on,expires_on:e.expires_on,included_units:e.included_units_at_purchase,service_name:e.service_name,service_unit:e.service_unit,consumed},today);
  const named=e.service_name?{...view,rows:[[e.service_name+(e.origin==='OPENING_BALANCE'?' · prevzatá':''),null],...view.rows.slice(1)]}:view;
  if(e.status&&e.status!=='ENABLED')return {...named,tone:'neutral',chip:'Zrušená'};
  if(!e.package)return named;

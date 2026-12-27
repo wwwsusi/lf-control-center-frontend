@@ -1,4 +1,5 @@
 import {showToast} from './crm-toast.mjs';
+import {isTraining,unitWords} from './crm-client-view.mjs';
 // Visit intent stays in memory. A pending result cannot create another operation.
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 const rev=v=>typeof v==='string'&&/^[1-9][0-9]{0,17}$/.test(v);
@@ -21,9 +22,11 @@ export function packageBlock(e){
  if(e.package.not_yet_usable)return 'Využitie od '+packageDay(e.package.usable_from);
  return e.package.start_expired?'Nezačaté do '+packageDay(e.package.start_by):null;
 }
+// Entries used before CRM (opening balance) count together with the visits recorded in CRM.
+const usedUnits=e=>Number(e.consumed||0)+Number(e.opening_used_units||0);
 export function entryMembershipLabel(e){
- const count='Použiť permanentku · čerpané '+e.consumed+' / '+(e.included_units_at_purchase??'neurčené');
- if(e.validity_value_at_purchase===6&&e.validity_unit_at_purchase==='MONTH')return count+' · '+(!e.activated_on?'Platnosť 6 mesiacov od prvého vstupu':membershipValidityLabel(e));
+ const count=(isTraining(e.service_unit)?'Použiť tréning':'Použiť permanentku')+' · čerpané '+usedUnits(e)+' / '+(e.included_units_at_purchase??'neurčené');
+ if(e.validity_value_at_purchase===6&&e.validity_unit_at_purchase==='MONTH')return count+' · '+(!e.activated_on?'Platnosť 6 mesiacov od prvého '+(isTraining(e.service_unit)?'tréningu':'vstupu'):membershipValidityLabel(e));
  return count+(e.expires_on?' · '+membershipValidityLabel(e):'');
 }
 // One tile design for every way of entering: name, optional detail (price), one action line. Used by single entry and MultiSport.
@@ -36,8 +39,8 @@ export function entryTile({name,detail=null,note=null,action='Zapísať vstup',l
 }
 export function entitlementDetail(e){
  if(e.type_at_purchase==='TIME_ACCESS')return {detail:membershipValidityLabel(e),note:null};
- const total=Number(e.included_units_at_purchase),used=Number(e.consumed);
- return {detail:Number.isFinite(total)&&Number.isFinite(used)?'Zostáva '+(total-used)+' z '+total+' vstupov':'Čerpané '+e.consumed+' vstupov',note:e.expires_on?membershipValidityLabel(e):null};
+ const total=Number(e.included_units_at_purchase),used=usedUnits(e),many=unitWords(e.service_unit).many;
+ return {detail:Number.isFinite(total)&&Number.isFinite(used)?'Zostáva '+(total-used)+' z '+total+' '+many:'Čerpané '+used+' '+many,note:e.expires_on?membershipValidityLabel(e):null};
 }
 export function visitPayload(admission,customer=null,entitlement=null,purchase=null){
  if(!uuid(admission?.id)||!rev(admission?.revision))throw Error('INVALID_ADMISSION');
@@ -96,7 +99,7 @@ export function mountCheckin({root,api,customer=null,onBack,onAuthFailure,onVisi
    for(const a of admissions){
     if(a.code==='MULTISPORT')grid.append(entryTile({name:'MultiSport',label:'Zapísať MultiSport vstup',disabled:state.busy,onClick:()=>writer.submit(visitPayload(a,customer))}));
     else if(a.code==='ENTITLEMENT'&&customer){
-     for(const e of [...entitlements].sort(runningFirst).filter(x=>x.status==='ENABLED'&&['VISIT_COUNT','TIME_ACCESS'].includes(x.type_at_purchase))){const blocked=packageBlock(e),shown=entitlementDetail(e);grid.append(entryTile({name:passName(e),...shown,...(blocked?{note:blocked,action:'Zatiaľ nedostupné'}:{}),label:'Zapísať vstup · '+(e.type_at_purchase==='TIME_ACCESS'?passName(e):'permanentka na vstupy'),disabled:state.busy||blocked!==null,onClick:()=>writer.submit(visitPayload(a,customer,e))}));}
+     for(const e of [...entitlements].sort(runningFirst).filter(x=>x.status==='ENABLED'&&['VISIT_COUNT','TIME_ACCESS'].includes(x.type_at_purchase))){const blocked=packageBlock(e),shown=entitlementDetail(e);grid.append(entryTile({name:passName(e),action:unitWords(e.service_unit).verb,...shown,...(blocked?{note:blocked,action:'Zatiaľ nedostupné'}:{}),label:unitWords(e.service_unit).verb+' · '+(e.type_at_purchase==='TIME_ACCESS'||isTraining(e.service_unit)?passName(e):'permanentka na vstupy'),disabled:state.busy||blocked!==null,onClick:()=>writer.submit(visitPayload(a,customer,e))}));}
     }
    }
    if(grid.children.length)root.append(grid);
