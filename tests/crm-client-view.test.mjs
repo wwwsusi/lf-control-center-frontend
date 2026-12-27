@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState} from '../web/crm-client-view.mjs';
+import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState,paperRows} from '../web/crm-client-view.mjs';
 test('visit and purchase labels read like the counter speaks',()=>{
  assert.equal(visitLabel({admission_code:'ENTITLEMENT'}),'Permanentka');assert.equal(visitLabel({admission_code:'SINGLE_ENTRY'}),'Jednorazový vstup');assert.equal(visitLabel({admission_code:'MULTISPORT'}),'MultiSport');assert.equal(visitLabel({admission_code:'X'}),'Návšteva');
  assert.equal(purchaseLabel({lines:[{name:'PRO8 500 g',quantity:'2.000'},{name:'Shaker 600 ml',quantity:'1'}]}),'PRO8 500 g × 2, Shaker 600 ml');assert.equal(purchaseLabel({lines:[]}),'Nákup');
@@ -86,4 +86,10 @@ test('"končí čoskoro" only for the last 7 days or the last 2 visits of a mult
  assert.deepEqual([timed('2026-12-19').chip,timed('2026-12-19').tone],['Platná · končí čoskoro','warning']);
  assert.deepEqual([timed('2026-12-20').chip,timed('2026-12-20').tone],['Platná','success']);
  assert.deepEqual([timed('2026-12-12').chip,timed('2026-12-12').tone],['Neplatná · vypršala','danger']);
+});
+test('dates from paper cards are listed newest first and stay apart from CRM purchases and visits',()=>{
+ assert.deepEqual(paperRows(undefined),{buys:[],visits:[]});
+ const rows=paperRows([{service_name:'20 vstupov',purchased_on:'2026-08-30',amount_eur:null,visits:['2026-09-01','2026-09-03']},{service_name:'Osobné tréningy 10+1',purchased_on:'2026-09-02',amount_eur:'180.00',visits:['2026-09-02','2026-09-02']},{service_name:'Mesačná',purchased_on:null,visits:[]}]);
+ assert.deepEqual(rows.buys,[{date:'2026-09-02',what:'Osobné tréningy 10+1',amount:'180.00'},{date:'2026-08-30',what:'20 vstupov',amount:null}]);
+ assert.deepEqual(rows.visits.map(v=>v.date),['2026-09-03','2026-09-02','2026-09-02','2026-09-01']);
 });
