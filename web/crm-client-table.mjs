@@ -1,6 +1,6 @@
 // Table view of the client list for the owner/admin: basic fields, status of the permanentka, last visit, registration, total spent,
 // with text, status, last-visit and minimum-spent filters and sortable columns. Filters work on the rows that are loaded.
-import {skDate,lastValidDay,membershipView,clientCountLabel} from './crm-client-view.mjs';
+import {skDate,lastValidDay,membershipView,clientCountLabel,clientSpent} from './crm-client-view.mjs';
 const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);if(cls)x.className=cls;return x;};
 const eur=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(v));
 const DAY=86400000;
@@ -23,7 +23,7 @@ export function filterClients(items,f,today){
    if(f.visit==='7'&&(d===null||d>7))return false;
    if(f.visit==='30'&&(d===null||d>30))return false;
    if(f.visit==='over30'&&(d===null||d<=30))return false;}
-  if(min!==null&&Number.isFinite(min)){const spent=Number(i.owner_summary?.total_spent_eur);if(!Number.isFinite(spent)||spent<min)return false;}
+  if(min!==null&&Number.isFinite(min)){const spent=clientSpent(i.owner_summary);if(!spent||spent.total<min)return false;}
   return true;
  });
 }
@@ -31,7 +31,7 @@ const SORTERS={
  name:i=>String(i.name??'').toLowerCase(),contact:i=>String(i.phone||i.email||'').toLowerCase(),
  status:(i,t)=>({active:0,soon:1,waiting:2,invalid:3,none:4,unknown:5})[statusKey(i.membership,t)],
  expires:i=>i.membership?.expires_on??'',left:i=>unitsLeft(i.membership)??Infinity,
- last:i=>i.last_visit_on??'',registered:i=>i.owner_summary?.registered_on??'',spent:i=>Number(i.owner_summary?.total_spent_eur??-1)
+ last:i=>i.last_visit_on??'',registered:i=>i.owner_summary?.registered_on??'',spent:i=>clientSpent(i.owner_summary)?.total??-1
 };
 export function sortClients(items,key,dir,today){
  const f=SORTERS[key]??SORTERS.name;
@@ -59,7 +59,7 @@ export function mountClientTable({root,state,onOpen,onLoadAll,today=new Date().t
   if(key==='left')return el('span',m&&!m.package?(m.type==='TIME_ACCESS'?'Bez limitu':Math.max(unitsLeft(m),0)+' z '+Number(m.included_units)):'—');
   if(key==='last')return el('span',i.last_visit_on?skDate(i.last_visit_on):'—');
   if(key==='registered')return el('span',o?.registered_on?skDate(o.registered_on):'—');
-  if(key==='spent')return el('span',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur):'—');
+  if(key==='spent'){const spent=clientSpent(o);return el('span',spent?eur(spent.total):'—');}
   return el('span','—');
  }
  function draw(){

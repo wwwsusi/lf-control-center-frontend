@@ -1242,6 +1242,7 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-data-grid>span{font:var(--rc-label);color:var(--muted,#a4b2c6)}
 .crm-main .crm-data-grid>strong{font:600 18px/1.4 Inter,system-ui,sans-serif;color:var(--text);min-width:0;overflow-wrap:anywhere}
 .crm-main .crm-data-grid .crm-data-wide{grid-column:1/-1}
+.crm-main .crm-data-grid .crm-spent-note{display:block;font-weight:400}
 .crm-main .crm-data-grid .crm-email-consent{grid-column:auto;gap:2px}
 /* the tap area stays 44px, but the row takes only one line of text; the text (not the box) gives the baseline for the "Novinky" label */
 .crm-main .crm-data-grid .crm-check{min-height:0;padding:10px 0;margin:-10px 0;color:var(--text);font:600 18px/1.4 Inter,system-ui,sans-serif}

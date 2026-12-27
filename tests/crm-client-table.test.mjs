@@ -42,3 +42,8 @@ test('a package that starts later is neither valid nor invalid, and shows no sin
  assert.equal(unitsLeft(m({package:pack})),null);
  assert.deepEqual(filterClients([row('A',{membership:p({})}),...rows],{status:'waiting'},today).map(r=>r.name),['A']);
 });
+test('money spent in the table, its filter and its order include paper purchases',()=>{
+ const items=[row('Eva Papier',{owner_summary:{total_spent_eur:'0',paper_spent_eur:'227.00',paper_unpriced:'0'}}),row('Fero Iba CRM',{owner_summary:{total_spent_eur:'100.00',paper_spent_eur:'0',paper_unpriced:'0'}})];
+ assert.deepEqual(filterClients(items,{q:'',status:'',visit:'',minSpent:'200'},'2026-11-10').map(i=>i.name),['Eva Papier']);
+ assert.deepEqual(sortClients(items,'spent',-1,'2026-11-10').map(i=>i.name),['Eva Papier','Fero Iba CRM']);
+});
