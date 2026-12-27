@@ -12,7 +12,7 @@ import {showToast} from './crm-toast.mjs';
 import {mountPurchase} from './crm-purchase.mjs?v=20261021-customer-link';
 import {mountSingleEntry} from './crm-single-entry.mjs';
 import {mountSale} from './crm-sale.mjs';
-import {skDate,lastValidDay,membershipView,mountClientProfile,detectSearchMode} from './crm-client-view.mjs';
+import {skDate,lastValidDay,membershipView,unitWords,mountClientProfile,detectSearchMode} from './crm-client-view.mjs';
 import {clientAlertBox} from './crm-client-alert.mjs';
 import {mountClientTable} from './crm-client-table.mjs';
 import {pinKeyFor,mountScanner,attachReader,parseCardCode} from './crm-scan.mjs';
@@ -108,7 +108,7 @@ function clientCard(item){
  card.append(contact);
  if(view.rows.length){const row=l=>view.rows.find(r=>r[0]===l)?.[1],pass=node('div',undefined,'crm-client-pass');
   pass.append(node('span',view.rows[0][0]));if(!item.membership.package)pass.append(node('strong',row('Zostáva')||'—'));card.append(pass);}
- const foot=node('div',undefined,'crm-client-foot'),until=item.membership?.package?.start_expired?'':item.membership?.expires_on?'Platí do '+skDate(lastValidDay(item.membership.expires_on)):item.membership&&!item.membership.activated_on?'Začne platiť prvým vstupom':'';
+ const foot=node('div',undefined,'crm-client-foot'),until=item.membership?.package?.start_expired?'':item.membership?.expires_on?'Platí do '+skDate(lastValidDay(item.membership.expires_on)):item.membership&&!item.membership.activated_on?'Začne platiť prvým '+unitWords(item.membership.service_unit).by:'';
  foot.append(node('span','Naposledy '+(item.last_visit_on?skDate(item.last_visit_on):'—')));if(until)foot.append(node('span',until));
  foot.append(button('Otvoriť klientku',()=>customer(item.id)));card.append(foot);return card;
 }

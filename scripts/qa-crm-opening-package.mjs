@@ -3,6 +3,7 @@ import {chromium,webkit,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const css=await readFile(new URL('../web/crm.css',import.meta.url),'utf8'),module=await readFile(new URL('../web/crm-opening-pass.mjs',import.meta.url),'utf8');
+const viewModule=await readFile(new URL('../web/crm-client-view.mjs',import.meta.url),'utf8');
 const browser=await (process.env.LF_UX_BROWSER==='webkit'?webkit:chromium).launch(process.env.LF_BROWSER_EXECUTABLE?{executablePath:process.env.LF_BROWSER_EXECUTABLE}:{});
 const visit=(name,units,...nos)=>({name,type:'VISIT_COUNT',months:null,units,grants:nos.map(grant_no=>({grant_no,units:units/nos.length}))}),time=(name,months)=>({name,type:'TIME_ACCESS',months,units:null,grants:[{grant_no:1,units:null}]});
 const id=n=>'80000000-0000-4000-8000-00000000000'+n;
@@ -19,6 +20,7 @@ try{
   await page.route('**/*',async route=>{const url=new URL(route.request().url());assert.equal(url.origin,'https://crm.test');
    if(url.pathname==='/crm.css')return route.fulfill({contentType:'text/css',body:css});
    if(url.pathname==='/crm-opening-pass.mjs')return route.fulfill({contentType:'text/javascript',body:module});
+   if(url.pathname==='/crm-client-view.mjs')return route.fulfill({contentType:'text/javascript',body:viewModule});
    await route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="sk" data-theme="${theme}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/crm.css"><style>*{box-sizing:border-box}body{margin:0;padding:16px;background:#0b1a2e;color:#f2f4f8;font:18px Inter,system-ui,sans-serif}html[data-theme=light] body{background:#fff;color:#14213a}</style><body><main id="root" class="crm-main"></main><script type="module">
     import {mountOpeningPass} from '/crm-opening-pass.mjs';
     mountOpeningPass({root:document.querySelector('#root'),customer:{id:'${id(1)}',revision:'3',name:'Testovacia Klientka'},services:${JSON.stringify(services)},packages:${JSON.stringify(mode==='off'?[]:packages(mode==='after'))},entitlement:${JSON.stringify(entitlement)},onBack(){},onSaved(){document.title='saved';},onAuthFailure(){throw Error('auth');},
