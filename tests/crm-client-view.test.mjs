@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState,paperRows} from '../web/crm-client-view.mjs';
+import {visitLabel,purchaseLabel,entitlementView,skDate,membershipView,isCurrentEntitlement,purchaseState,paperRows,clientSpent} from '../web/crm-client-view.mjs';
 test('visit and purchase labels read like the counter speaks',()=>{
  assert.equal(visitLabel({admission_code:'ENTITLEMENT'}),'Permanentka');assert.equal(visitLabel({admission_code:'SINGLE_ENTRY'}),'Jednorazový vstup');assert.equal(visitLabel({admission_code:'MULTISPORT'}),'MultiSport');assert.equal(visitLabel({admission_code:'X'}),'Návšteva');
  assert.equal(purchaseLabel({lines:[{name:'PRO8 500 g',quantity:'2.000'},{name:'Shaker 600 ml',quantity:'1'}]}),'PRO8 500 g × 2, Shaker 600 ml');assert.equal(purchaseLabel({lines:[]}),'Nákup');
@@ -92,4 +92,17 @@ test('dates from paper cards are listed newest first and stay apart from CRM pur
  const rows=paperRows([{service_name:'20 vstupov',purchased_on:'2026-08-30',amount_eur:null,visits:['2026-09-01','2026-09-03']},{service_name:'Osobné tréningy 10+1',purchased_on:'2026-09-02',amount_eur:'180.00',visits:['2026-09-02','2026-09-02']},{service_name:'Mesačná',purchased_on:null,visits:[]}]);
  assert.deepEqual(rows.buys,[{date:'2026-09-02',what:'Osobné tréningy 10+1',amount:'180.00'},{date:'2026-08-30',what:'20 vstupov',amount:null}]);
  assert.deepEqual(rows.visits.map(v=>v.date),['2026-09-03','2026-09-02','2026-09-02','2026-09-01']);
+});
+test('money spent adds paper purchases to CRM purchases and says what is missing',()=>{
+ const plain=v=>v&&{...v,note:v.note.replace(/\u00a0/g,' ')};
+ assert.equal(clientSpent(undefined),null);assert.equal(clientSpent({registered_on:'2026-01-01'}),null);
+ assert.deepEqual(plain(clientSpent({total_spent_eur:'7.10',paper_spent_eur:'227.20',paper_unpriced:'0'},true)),{total:234.3,note:'z toho 227,20 € z papiera'});
+ assert.deepEqual(plain(clientSpent({total_spent_eur:'7.00',paper_spent_eur:'47.00',paper_unpriced:'2'},true)),{total:54,note:'z toho 47,00 € z papiera · 2 nákupy z papiera bez sumy'});
+ assert.deepEqual(clientSpent({total_spent_eur:'0',paper_spent_eur:'47.00',paper_unpriced:'0'},true),{total:47,note:'z papiera'});
+ assert.deepEqual(clientSpent({total_spent_eur:'0',paper_spent_eur:'0',paper_unpriced:'0'},true),{total:0,note:''});
+ assert.deepEqual(clientSpent({total_spent_eur:'7.00'},true),{total:7,note:'bez nákupov z papiera'});assert.deepEqual(clientSpent({total_spent_eur:'7.00'}),{total:7,note:''});
+});
+test('a paper purchase without a date is listed after the dated ones',()=>{
+ const rows=paperRows([{service_name:'Mesačná',purchased_on:null,bought:true,amount_eur:'47.00',visits:[]},{service_name:'20 vstupov',purchased_on:'2026-08-30',bought:true,amount_eur:'108.00',visits:[]}]);
+ assert.deepEqual(rows.buys,[{date:'2026-08-30',what:'20 vstupov',amount:'108.00'},{date:null,what:'Mesačná',amount:'47.00'}]);
 });

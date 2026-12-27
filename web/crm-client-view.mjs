@@ -51,9 +51,22 @@ export const PURCHASE_STATE={ACTIVE:['Platná','success'],USED:['Využitá','neu
 export const purchaseState=p=>PURCHASE_STATE[p?.state]??null;
 // Dates copied from paper cards: shown under the CRM history, never mixed into it (they are not CRM sales or visits).
 export function paperRows(paper){
- const list=Array.isArray(paper)?paper:[],name=p=>p.service_name??'Permanentka',newest=(a,b)=>a.date<b.date?1:a.date>b.date?-1:0;
- return {buys:list.filter(p=>p.purchased_on).map(p=>({date:p.purchased_on,what:name(p),amount:p.amount_eur??null})).sort(newest),
+ const list=Array.isArray(paper)?paper:[],name=p=>p.service_name??'Permanentka',newest=(a,b)=>(a.date??'')<(b.date??'')?1:(a.date??'')>(b.date??'')?-1:0;
+ // A purchase without a date on paper (often a gift) is still listed, after the dated ones.
+ return {buys:list.filter(p=>p.purchased_on||p.bought).map(p=>({date:p.purchased_on??null,what:name(p),amount:p.amount_eur??null})).sort(newest),
   visits:list.flatMap(p=>(p.visits??[]).map(date=>({date,what:name(p)}))).sort(newest)};
+}
+// "Minula spolu" = purchases made in CRM plus the amounts paid on paper cards. The server keeps the two apart, because Reporting has
+// the paper sales in its weekly totals already. An older server does not send paper_spent_eur; then only CRM purchases are known.
+export function clientSpent(o,hasPaper=false){
+ if(!o||o.total_spent_eur===undefined||o.total_spent_eur===null)return null;
+ const cents=v=>Math.round(Number(v||0)*100),paper=cents(o.paper_spent_eur),unpriced=Number(o.paper_unpriced||0),notes=[];
+ if(o.paper_spent_eur===undefined){if(hasPaper)notes.push('bez nákupov z papiera');}
+ else{
+  if(paper>0)notes.push(cents(o.total_spent_eur)?'z toho '+eur(paper/100)+' z papiera':'z papiera');
+  if(unpriced>0)notes.push(unpriced+' '+(unpriced===1?'nákup':unpriced<5?'nákupy':'nákupov')+' z papiera bez sumy');
+ }
+ return {total:(cents(o.total_spent_eur)+paper)/100,note:notes.join(' · ')};
 }
 export const purchaseLabel=p=>(p.lines??[]).map(l=>l.name+(Number(l.quantity)>1?' × '+Number(l.quantity):'')).join(', ')||'Nákup';
 // The profile box lists only services the client can use now. Cancelled, expired and used-up ones stay in the purchase history.
@@ -186,7 +199,8 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
   label.append(box,text);wrap.append(label,hint,notice,retry);grid2.append(el('span','Novinky'),wrap);draw();
  }
  if(owner){const o=data.owner_summary;
-  row('Klientkou od',o?.registered_on?skDate(o.registered_on):null);row('Minula spolu',o&&o.total_spent_eur!==undefined&&o.total_spent_eur!==null?eur(o.total_spent_eur)+(paper.buys.length?' (bez nákupov z papiera)':''):null);
+  row('Klientkou od',o?.registered_on?skDate(o.registered_on):null);
+  const spent=clientSpent(o,paper.buys.length>0),value=el('strong',spent?eur(spent.total):'—');if(spent?.note)value.append(el('span',spent.note,'crm-note crm-spent-note'));grid2.append(el('span','Minula spolu'),value);
   if(!o)grid2.append(el('p','Údaje o registrácii a útrate zatiaľ server neposiela.','crm-note crm-data-wide'));}
  info.append(grid2);
  if(onCard||onBody){const foot=el('div',undefined,'crm-profile-links');if(onCard)foot.append(link('Karta s QR kódom',onCard));if(onBody)foot.append(link('Meranie tela',onBody));info.append(foot);}
@@ -206,7 +220,7 @@ export function mountClientProfile({root,api,data,owner=false,onVisit,onShop,onE
  const buyRow=p=>{const tr=el('tr'),st=purchaseState(p),state=el('td');if(p?.state==='CANCELLED')tr.dataset.state='cancelled';if(st){const chip=el('span',st[0],'crm-chip-status');chip.dataset.tone=st[1];state.append(chip);}else state.textContent='—';const what=el('td',purchaseLabel(p));if(onCancelPurchase&&p.cancel)what.append(link('Zrušiť predaj',()=>onCancelPurchase(p.cancel),'crm-pass-edit crm-history-cancel crm-danger'));tr.append(el('td',skDate(p.business_date)),what,state,el('td',p.total!==undefined?eur(p.total):'—','crm-amount'));return tr;};
  function paperPart(rows,title){
   const box=el('div',undefined,'crm-paper-history'),ul=el('ul',undefined,'crm-history'),foot=el('div',undefined,'crm-history-foot');
-  const item=r=>{const li=el('li');li.append(el('strong',skDate(r.date)),el('span',r.what+(r.amount!==null&&r.amount!==undefined?' · '+eur(r.amount):'')));return li;};
+  const item=r=>{const li=el('li');li.append(el('strong',r.date?skDate(r.date):'Bez dátumu'),el('span',r.what+(r.amount!==null&&r.amount!==undefined?' · '+eur(r.amount):'')));return li;};
   ul.append(...rows.slice(0,5).map(item));box.append(el('h3',title),ul);
   if(rows.length>5){foot.append(button('Zobraziť všetky z papiera ('+rows.length+')',()=>{ul.replaceChildren(...rows.map(item));foot.remove();},'crm-link'));box.append(foot);}
   return box;
