@@ -985,6 +985,8 @@ html[data-theme=light] .crm-main .crm-profile .crm-purchase-history th{color:var
 html[data-theme=light] .crm-main .crm-profile .crm-purchase-history td{color:var(--text);border-top:1px solid var(--line,#c5cdd8)}
 html[data-theme=light] .crm-main .crm-profile .crm-purchase-history tr[data-state=cancelled] td{color:var(--muted,#34537f)}
 html[data-theme=light] .crm-main .crm-profile .crm-purchase-history .crm-chip-status{border:0;background:none}
+html[data-theme=light] .crm-main .crm-profile .crm-paper-history{border-top:1px solid var(--line,#c5cdd8)}
+html[data-theme=light] .crm-main .crm-profile .crm-paper-history h3{color:var(--text)}
 html[data-theme=light] .crm-main .crm-profile .crm-purchase-history{border:0}
 @media(max-width:600px){html[data-theme=light] .crm-main .crm-profile .crm-purchase-history tr{border-top:1px solid var(--line,#c5cdd8)}}
 @media(max-width:600px){html[data-theme=light] .crm-main .crm-profile .crm-purchase-history tr:first-child{border-top:0}}
@@ -1264,6 +1266,9 @@ html[data-theme=light] .crm-price-card{background:#fafbfc}
 .crm-main .crm-profile .crm-purchase-history .crm-chip-status{padding:0;border:0;background:none;font:400 15px/1.4 Inter,system-ui,sans-serif}
 .crm-main .crm-profile .crm-purchase-history td .crm-history-cancel{display:block;margin:2px 0 0;white-space:nowrap}
 .crm-main .crm-profile .crm-history-foot{padding-top:8px}
+.crm-main .crm-profile .crm-paper-history{margin-top:16px;padding-top:12px;border-top:1px solid var(--line,#304056)}
+.crm-main .crm-profile .crm-paper-history h3{margin:0 0 4px;font:600 18px/1.4 Inter,system-ui,sans-serif;color:var(--text)}
+.crm-main .crm-profile .crm-paper-history strong{min-width:120px}
 @media(max-width:480px){.crm-main .crm-data-grid{grid-template-columns:1fr;gap:0}.crm-main .crm-data-grid>strong,.crm-main .crm-data-grid .crm-email-consent{margin-bottom:8px}.crm-main .crm-profile .crm-card{padding:16px}.crm-main .crm-profile-arrive .crm-profile-go{flex:1 1 100%}}
 .crm-main .crm-profile-boxhead{min-height:44px}
 .crm-main .crm-profile .crm-purchase-history{border:0;border-radius:0}
