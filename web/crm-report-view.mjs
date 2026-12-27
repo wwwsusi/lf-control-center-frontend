@@ -50,9 +50,10 @@ export function monthChanges(weeks,key,allWeeks=weeks){
  return {weekly,cumulative,latest:part(last),previous:prev?part(prev):null,first:first?part(first):null,rows:[['Zmena mesačná',weekly,prev?part(last)+' / '+part(prev):''],['Zmena kum',cumulative,first?part(last)+' / '+part(first):'']]};
 }
 const weekdayIndex=date=>(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
+// The label comes from the date itself: stored labels differ between imported weeks ("Deň 2026-12-21" and others).
 export function dailySeries(facts,weeks){
  const win=new Map(weeks.map(w=>[w.period_start,w]));
- return facts.filter(f=>f.dimension==='DAY'&&win.has(f.period_start)&&(!win.get(f.period_start).partial||(f.key>=win.get(f.period_start).from&&f.key<=win.get(f.period_start).to))).sort((a,b)=>a.key<b.key?-1:1).map(f=>({date:f.key,label:f.label,value:f.units,weekend:weekdayIndex(f.key)>=5}));
+ return facts.filter(f=>f.dimension==='DAY'&&win.has(f.period_start)&&(!win.get(f.period_start).partial||(f.key>=win.get(f.period_start).from&&f.key<=win.get(f.period_start).to))).sort((a,b)=>a.key<b.key?-1:1).map(f=>({date:f.key,label:f.key.split('-').reverse().join('.'),value:f.units,weekend:weekdayIndex(f.key)>=5}));
 }
 // Entry mix per day (key "YYYY-MM-DD:CODE"). A missing type stays null; it is never treated as zero.
 const MIX_CODES={ENTITLEMENT:'membership',SINGLE_ENTRY:'single',MULTISPORT:'multisport'};
@@ -85,6 +86,9 @@ export function monthKeyOfWeek(periodStart){
  return Number.isFinite(date.getTime())?date.toISOString().slice(0,7):null;
 }
 export function monthLabel(key){return MONTH_FORMAT.format(new Date(key+'-01T00:00:00Z'));}
+// "december 2026" -> "12/2026" for a narrow axis; any other label stays as it is.
+const MONTH_SHORT=new Map(Array.from({length:12},(_,i)=>[monthLabel('2026-'+String(i+1).padStart(2,'0')).split(' ')[0],i+1]));
+export function shortAxisLabel(label){const [name,year]=String(label).split(' '),month=MONTH_SHORT.get(name);return month&&/^\d{4}$/.test(year??'')?month+'/'+year:String(label);}
 export function aggregateByMonth(weeks){
  const groups=new Map();
  for(const w of weeks){const key=monthKeyOfWeek(w.period_start);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w);}
@@ -126,13 +130,14 @@ export function tableModel(weeks,daily,grain,metric,dailyMixRows=[],context={}){
  }else if(grain==='month'){
   full=aggregateByMonth(weeks).map(r=>({...r,id:r.key}));shown=new Set(full.map(r=>r.id));
  }else{
-  full=allWeeks.map(w=>({id:w.period_start,label:w.label,visits:w.visits,total:w.total,productUnits:w.productUnits,trainingUnits:w.trainingUnits,passUnits:w.passUnits}));
+  const cut=new Map(weeks.filter(w=>w.partial).map(w=>[w.period_start,w])); // a cut week shows its own days, never the whole week's numbers
+  full=allWeeks.map(w=>cut.get(w.period_start)??w).map(w=>({partial:Boolean(w.partial),id:w.period_start,label:w.label,visits:w.visits,total:w.total,productUnits:w.productUnits,trainingUnits:w.trainingUnits,passUnits:w.passUnits}));
   shown=new Set(weeks.map(w=>w.period_start));
  }
  const columns=tableMetricsFor(grain,allMix.length>0);
  const metricKey=columns.some(m=>m.key===metric)?metric:'visits';
  const out=[];
- full.forEach((r,i)=>{if(!shown.has(r.id))return;out.push({label:r.label,values:Object.fromEntries(columns.map(c=>[c.key,r[c.key]??null])),changePrev:i===0?null:percentChange(r[metricKey],full[i-1][metricKey]),changeFirst:percentChange(r[metricKey],full[0][metricKey])});});
+ full.forEach((r,i)=>{if(!shown.has(r.id))return;out.push({label:r.label,values:Object.fromEntries(columns.map(c=>[c.key,r[c.key]??null])),changePrev:i===0||r.partial?null:percentChange(r[metricKey],full[i-1][metricKey]),changeFirst:r.partial?null:percentChange(r[metricKey],full[0][metricKey])});});
  out.reverse(); // newest first; full is ordered by period_start, so year boundaries sort correctly; changes were computed above
  const words=GRAIN_WORDS[grain]??GRAIN_WORDS.week;
  return {rows:out,columns,metricKey,headers:{prev:'Zmena '+words.adj,first:'Zmena kum'},note:'Zmena '+words.adj+' = oproti predchádzajúcemu '+(grain==='month'?'mesiacu':grain==='day'?'dňu':'týždňu')+'; Zmena kum = oproti '+(full[0]?.label??'prvému riadku')+'. Oba stĺpce sa vzťahujú na ukazovateľ vybraný nad tabuľkou. N/A = chýbajúci alebo nulový základ.',firstLabel:full[0]?.label??null};
@@ -195,6 +200,21 @@ const LABEL_CHAR_W=6.4; // letters are narrower than digits
 export const formatNumberRound=v=>finite(v)?nf().format(Math.round(v)):'N/A';
 // Short form for small charts: 64, 153, 1,5k, 2,2k.
 export const formatCompactNumber=v=>!finite(v)?'N/A':Math.abs(v)>=1000?new Intl.NumberFormat('sk-SK',{maximumFractionDigits:1}).format(Math.round(v/100)/10)+'k':nf().format(Math.round(v));
+// Every column gets its own label: full text (months always as 12/2026, so neighbouring charts match), else short text, else written vertically. Labels are skipped only when even a
+// vertical one has no room (many days on a phone).
+const MIN_LABEL_SLOT=14;
+export function axisLabels(labels,shortLabels,slot){
+ const width=list=>Math.max(0,...list.map(l=>String(l).length))*LABEL_CHAR_W+12,full=labels.map(shortAxisLabel),short=shortLabels??full;
+ if(width(full)<=slot)return {shown:full,every:1,vertical:false,padB:28};
+ if(width(short)<=slot)return {shown:short,every:1,vertical:false,padB:28};
+ if(slot>=MIN_LABEL_SLOT)return {shown:short,every:1,vertical:true,padB:Math.ceil(width(short))+4};
+ return {shown:short,every:Math.ceil(width(short)/slot),vertical:false,padB:28};
+}
+function putAxisLabel(svg,axis,i,x,H){
+ if(i%axis.every!==0)return;
+ const top=H-axis.padB+8;
+ svg.append(axis.vertical?svgNode('text',{x:x+4,y:top,transform:'rotate(-90 '+(x+4)+' '+top+')','text-anchor':'end',class:'crm-chart-axis'},axis.shown[i]):svgNode('text',{x,y:H-8,'text-anchor':'middle',class:'crm-chart-axis'},axis.shown[i]));
+}
 function responsive(wrap,baseWidth,draw){
  draw(baseWidth);
  if(typeof ResizeObserver!=='function')return;
@@ -205,12 +225,12 @@ function responsive(wrap,baseWidth,draw){
 }
 // series: [{name,color,values:[number|null]}]; stacked stacks them; bands marks weekend columns.
 export function columnChart({labels,shortLabels,series,stacked=false,format=formatCount,axisFormat,valueFormat,bands=[],ariaLabel,size='normal'}){
- const compact=size==='compact',wrap=node('div',undefined,'crm-chart'),H=compact?170:270,vf=valueFormat??format;
+ const compact=size==='compact',wrap=node('div',undefined,'crm-chart'),plotH=compact?142:242,vf=valueFormat??format;
  const legend=node('ul',undefined,'crm-legend');for(const s of series){const li=node('li');const sw=node('i');sw.style.background=s.color;li.append(sw,s.name);legend.append(li);}
  const all=series.flatMap(s=>s.values.filter(finite)),sums=stacked?labels.map((_,i)=>series.every(s=>finite(s.values[i]))?series.reduce((n,s)=>n+s.values[i],0):null):[];
  const scale=niceScale(all.length?Math.min(...all):0,Math.max(1,...sums.filter(finite),...all)),min=scale.min,span=(scale.max-scale.min)||1;
  const ticks=[];for(let t=scale.min;t<=scale.max+scale.step/2;t+=scale.step)ticks.push(Math.round(t*100)/100);
- const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=8,padB=28;
+ const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=8;
  // Value texts of the bars (and of the column totals when stacked), used to decide how to write them.
  const texts=series.flatMap(s=>s.values.filter(finite).map(v=>vf(v))),sumTexts=sums.filter(finite).map(v=>vf(v));
  const longest=Math.max(0,...texts.map(t=>t.length),...sumTexts.map(t=>t.length));
@@ -221,13 +241,14 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
   // instead of letting numbers overlap.
   const flatSlot=(W0-padL-padR)/Math.max(labels.length,1),flatRoom=stacked||group===1?flatSlot-2:flatSlot*0.7/group,flat=(stacked?[...sumTexts]:[...texts]).every(t=>t.length*CHAR_W+2<=flatRoom);
   const minBar=compact?12:MIN_BAR,needW=padL+padR+Math.max(labels.length,1)*(group*minBar/0.7),rotated=!flat&&longest>0&&(!compact||needW<=W0+2),W=rotated&&!compact?Math.max(W0,Math.ceil(needW)):W0; // small charts never scroll: they drop the numbers (hover shows them) when 12 px per bar is not available
+  const slot=(W-padL-padR)/Math.max(labels.length,1),axis=axisLabels(labels,shortLabels,slot),padB=axis.padB,H=plotH+padB;
   const padT=rotated?Math.min(130,Math.ceil(longest*ROT_CHAR_W)+14):24,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
   const innerW=W-padL-padR,svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':ariaLabel,class:'crm-chart-svg'});
   if(W>W0)svg.style.width=W+'px';
   wrap.style.overflowX=W>W0?'auto':'';
   ticks.forEach((t,i)=>{const yy=y(t);svg.append(svgNode('line',{x1:padL,x2:W-padR,y1:yy,y2:yy,class:'crm-chart-grid'}),svgNode('text',{x:padL-6,y:yy+4,'text-anchor':'end',class:'crm-chart-axis'},tickText[i]));});
   if(!all.length){svg.append(svgNode('text',{x:padL+innerW/2,y:padT+innerH/2,'text-anchor':'middle',class:'crm-chart-na'},'N/A · údaje zatiaľ nemáme'));wrap.replaceChildren(...(series.length>1?[legend]:[]),svg);return;}
-  const slot=innerW/Math.max(labels.length,1),useShort=shortLabels&&Math.max(...labels.map(l=>String(l).length))*LABEL_CHAR_W+8>slot,shown=useShort?shortLabels:labels,labelW=Math.max(...shown.map(l=>String(l).length))*LABEL_CHAR_W+8,every=Math.max(1,Math.ceil(labelW/slot)),bar=Math.max(2,Math.min(56,slot*0.7/group));
+  const bar=Math.max(2,Math.min(56,slot*0.7/group));
   const fits=(text,room)=>text.length*CHAR_W+2<=room;
   // Writes one value above (or, for a negative bar, below) its bar: flat if the chart is flat, else vertical.
   const put=(text,cx,yTop,yBase,neg,room)=>{
@@ -248,7 +269,7 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
     else put(text,x+bar/2,yTop,yBase,val<0,group===1?slot-2:bar);
    });
    if(stacked&&finite(sums[i])){const yt=y(sums[i]);put(vf(sums[i]),x0,yt,yt,false,slot-2);}
-   if(i%every===0)svg.append(svgNode('text',{x:x0,y:H-8,'text-anchor':'middle',class:'crm-chart-axis'},shown[i]));
+   putAxisLabel(svg,axis,i,x0,H);
   });
   wrap.replaceChildren(...(series.length>1?[legend]:[]),svg);
  };
@@ -258,17 +279,16 @@ export function columnChart({labels,shortLabels,series,stacked=false,format=form
 
 // Line chart for rates over time. series: [{name,color,values:[number|null]}]. A null value breaks the line (never drawn as zero).
 export function lineChart({labels,series,format=formatCount,axisFormat,valueFormat,ariaLabel}){
- const wrap=node('div',undefined,'crm-chart'),H=270,vf=valueFormat??format;
+ const wrap=node('div',undefined,'crm-chart'),innerH=218,vf=valueFormat??format;
  const legend=node('ul',undefined,'crm-legend');for(const s of series){const li=node('li');const sw=node('i');sw.style.background=s.color;li.append(sw,s.name);legend.append(li);}
  const all=series.flatMap(s=>s.values.filter(finite));
  const scale=niceScale(all.length?Math.min(...all):0,Math.max(1,...all)),min=scale.min,span=(scale.max-scale.min)||1;
  const ticks=[];for(let t=scale.min;t<=scale.max+scale.step/2;t+=scale.step)ticks.push(Math.round(t*100)/100);
- const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=14,padT=24,padB=28,innerH=H-padT-padB,y=t=>padT+innerH-((t-min)/span)*innerH;
+ const tickText=ticks.map(t=>(axisFormat??format)(t)),padL=Math.max(30,Math.max(...tickText.map(t=>t.length))*CHAR_W+12),padR=14,padT=24,y=t=>padT+innerH-((t-min)/span)*innerH;
  const draw=W=>{
-  const innerW=W-padL-padR,svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':ariaLabel,class:'crm-chart-svg'});
+  const slot=(W-padL-padR)/Math.max(labels.length,1),axis=axisLabels(labels,undefined,slot),H=padT+innerH+axis.padB,x=i=>padL+slot*i+slot/2,svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':ariaLabel,class:'crm-chart-svg'});
   ticks.forEach((t,i)=>{const yy=y(t);svg.append(svgNode('line',{x1:padL,x2:W-padR,y1:yy,y2:yy,class:'crm-chart-grid'}),svgNode('text',{x:padL-6,y:yy+4,'text-anchor':'end',class:'crm-chart-axis'},tickText[i]));});
-  const slot=innerW/Math.max(labels.length,1),labelW=Math.max(...labels.map(l=>String(l).length))*LABEL_CHAR_W+8,every=Math.max(1,Math.ceil(labelW/slot)),x=i=>padL+slot*i+slot/2;
-  labels.forEach((label,i)=>{if(i%every===0)svg.append(svgNode('text',{x:x(i),y:H-8,'text-anchor':'middle',class:'crm-chart-axis'},label));});
+  labels.forEach((_,i)=>putAxisLabel(svg,axis,i,x(i),H));
   for(const s of series){
    let run=[];const flush=()=>{if(run.length>1)svg.append(svgNode('polyline',{points:run.map(p=>p[0]+','+p[1]).join(' '),fill:'none',stroke:s.color,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));run=[];};
    s.values.forEach((v,i)=>{if(finite(v))run.push([x(i),y(v)]);else flush();});flush();

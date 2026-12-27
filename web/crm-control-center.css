@@ -354,7 +354,7 @@
 .crm-main .crm-report-table td,.crm-main .crm-report-table tbody th{font-size:15px}
 .crm-main .crm-social-weeks button,.crm-main .crm-social-filter button{font-size:15px;padding:7px 12px}
 /* Equal mini charts under the overview KPI cards, so the cards above them line up as well. */
-.crm-main .crm-mini-chart{min-height:212px;display:flex;flex-direction:column;justify-content:flex-end}
+.crm-main .crm-mini-chart{min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
 .crm-main .crm-kpi-grid[data-n] .crm-kpi{min-height:204px}
 .crm-main .crm-chart-grid[data-n]>.crm-chart-card{min-height:376px}
 

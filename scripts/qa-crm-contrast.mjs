@@ -87,6 +87,12 @@ try{
    const inner=page.locator('.crm-control-tabs button,.crm-report-tabs button');
    for(let i=1;i<await inner.count();i++){await inner.nth(i).click();await check(view+'-'+(i+1));}
   }
+  // December cuts W49: every weekly chart of the overview must still name the same whole weeks, each of them.
+  await open('reporting');await page.locator('.crm-report-tabs button').first().click();
+  await page.getByLabel('Mesiac',{exact:true}).selectOption('2026-12');await expect(page.locator('.crm-mini-chart')).toHaveCount(4);
+  await check('reporting-december');
+  const axes=await page.evaluate(()=>[...document.querySelectorAll('.crm-chart-svg')].map(svg=>[...svg.querySelectorAll('.crm-chart-axis')].map(t=>t.textContent).filter(t=>/^W\d/.test(t)).join()).filter(Boolean));
+  if(axes.length<6||new Set(axes).size!==1)problems.push(`${theme} ${width}: weekly charts show different weeks: ${axes.join(' | ')}`);
   await open('reception');await tile('Cenník');await check('cennik');
   await open('reception');await tile('Zoznam klientov');await check('klientky');
   if(errors.length)problems.push(`${theme} ${width}: ${errors.join('; ')}`);
