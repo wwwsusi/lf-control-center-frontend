@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {monthChanges,percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS} from '../web/crm-report-view.mjs';
+import {monthChanges,percentChange,formatPercent,formatEuro,formatCount,normalizeFacts,weekModel,sumKnown,changes,dailySeries,weekdayAverages,productRanking,salesSplitSeries,monthKeyOfWeek,aggregateByMonth,visitsSeries,mixSeries,tableModel,TABLE_METRICS,dailyMix,tableMetricsFor,formatCompactNumber,weekdayChartData,formatOneDecimal,SERIES_COLORS,axisLabels,shortAxisLabel} from '../web/crm-report-view.mjs';
 
 const row=(week,start,extra={})=>({week,period_start:start,period_end:start,visits:100,membership:50,single:40,multisport:10,recorded_sales:500,report_value:550,multisport_receivable:50,product_cost:null,product_profit:null,...extra});
 
@@ -271,4 +271,25 @@ test('monthChanges with one selected week compares the whole month of that week,
  const result=monthChanges([all[5]],'visits',all);
  assert.equal(Math.round(result.weekly*100)/100,100);// November 400 vs October 200, not 200 vs 200
  assert.equal(result.latest.includes('(2 týž.)'),true);
+});
+
+test('every column gets a label: full, short, then vertical; labels are skipped only without room',()=>{
+ const weeks=['W50','W51','W52'],months=['november 2026','december 2026'];
+ assert.deepEqual(axisLabels(weeks,undefined,80),{shown:weeks,every:1,vertical:false,padB:28});
+ const narrow=axisLabels(weeks,undefined,18);assert.equal(narrow.every,1);assert.equal(narrow.vertical,true);
+ assert.deepEqual(axisLabels(months,undefined,200).shown,['11/2026','12/2026']);
+ assert.ok(axisLabels(weeks,undefined,5).every>1);
+ assert.equal(shortAxisLabel('W50'),'W50');assert.equal(shortAxisLabel('01.12'),'01.12');
+});
+
+test('a cut week in the table shows only its own days and no change against whole weeks',()=>{
+ const whole=weekModel([{week:48,period_start:'2026-11-23',period_end:'2026-11-29',visits:100},{week:49,period_start:'2026-11-30',period_end:'2026-12-06',visits:140}]);
+ const cut=weekModel([{week:49,period_start:'2026-11-30',period_end:'2026-12-06',from:'2026-12-01',to:'2026-12-06',partial:true,visits:88}]);
+ const [row]=tableModel(cut,[],'week','visits',[],{weeks:whole}).rows;
+ assert.equal(row.values.visits,88);assert.match(row.label,/^W49 · 1\. 12\./);assert.equal(row.changePrev,null);assert.equal(row.changeFirst,null);
+});
+
+test('daily labels come from the date, whatever label the imported week stored',()=>{
+ const facts=[{period_start:'2026-12-21',dimension:'DAY',key:'2026-12-21',label:'Deň 2026-12-21',units:26}],weeks=[{period_start:'2026-12-21'}];
+ assert.deepEqual(visitsSeries(weeks,dailySeries(facts,weeks),'day').labels,['21.12']);
 });
